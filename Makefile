@@ -18,6 +18,8 @@ BE_PORT    := 3000
         migrate migrations shell dbshell \
         createsuperuser \
         cv-test-pdf \
+        content-export content-import content-publish \
+        bundle-export bundle-import \
         prod-up prod-down prod-logs
 
 # ── Docker image ────────────────────────────────────────────────
@@ -116,6 +118,28 @@ createsuperuser:
 cv-test-pdf:
 	$(MANAGE) gen_test_cv --output /app/test_cv.pdf
 	@echo "→ test_cv.pdf written to repo root"
+
+# ── Content sync (Wagtail pages ⇄ content/*.json) ───────────────
+# export writes via the bind mount as the container's user; chown the files
+# back to the host user afterwards so they stay editable.
+content-export:
+	$(MANAGE) export_content
+	$(DC) exec web chown -R $(shell id -u):$(shell id -g) /app/content
+
+content-import:
+	$(MANAGE) import_content
+
+content-publish:
+	$(MANAGE) import_content --publish
+
+# Zip bundle incl. images/documents (same as the admin Content bundle page).
+bundle-export:
+	$(MANAGE) export_bundle -o /app/content-bundle.zip
+	$(DC) exec web chown $(shell id -u):$(shell id -g) /app/content-bundle.zip
+	@echo "→ content-bundle.zip written to repo root"
+
+bundle-import:
+	$(MANAGE) import_bundle /app/content-bundle.zip
 
 # ── Production ──────────────────────────────────────────────────
 prod-up:

@@ -1,0 +1,64 @@
+{
+  "type": "portfolio",
+  "title": "PAARTA & PAASTA",
+  "slug": "paarta-paasta",
+  "live": true,
+  "seo_title": "",
+  "search_description": "",
+  "subtitle": "A web atlas for exploring homorepeats, codon usage and taxonomy across annotated genomes.",
+  "result_metric": "",
+  "tech_stack": "",
+  "problem": "",
+  "approach": "",
+  "outcome": "",
+  "external_url": "",
+  "github_url": "https://github.com/rafaelmdc",
+  "date": null,
+  "cover_image": {
+    "$image": "Screenshot_20260113_151926",
+    "$id": 1
+  },
+  "card_image": {
+    "$image": "Screenshot_20260113_151926",
+    "$id": 1
+  },
+  "tags": [
+    "celery",
+    "codon-usage",
+    "comparative-genomics",
+    "django",
+    "nextflow",
+    "redis"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "value": {
+        "text": "<p data-block-key=\"704z9\">A web atlas platform for exploring homorepeats, codon usage, taxonomy, provenance, and repeat-length statistics across annotated genomes, powered by pipeline infrastructure.</p>",
+        "alignment": "left"
+      },
+      "id": "8c9d049d-0cb8-4335-821c-69ff74e78d00"
+    },
+    {
+      "type": "image",
+      "value": {
+        "image": {
+          "$image": "Screenshot_20260113_151926",
+          "$id": 1
+        },
+        "style": "plain",
+        "aspect": "auto",
+        "radius": "lg",
+        "shadow": "sm",
+        "caption": "Atlas overview",
+        "link_url": "",
+        "alignment": "wide",
+        "width_pct": 100,
+        "open_in_new": false,
+        "alt_override": "",
+        "caption_spacing": "sm"
+      },
+      "id": "3310ce53-00e4-40c4-85a4-5f5dfb07b491"
+    }
+  ]
+}

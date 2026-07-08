@@ -1,0 +1,49 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Content bundle{% endblock %}
+
+{% block content %}
+  {% include "wagtailadmin/shared/headers/slim_header.html" with title="Content bundle" icon="download" %}
+
+  <div class="nice-padding">
+    <p style="max-width: 50em;">
+      Download every portfolio project and blog post — including their images
+      and documents — as a single zip you can edit offline, then upload it back.
+      Pages are matched by slug: new ones are created and existing ones get a new
+      draft revision. Nothing is deleted, and the live site is untouched until
+      you publish (or tick the box below).
+    </p>
+
+    <h2>Download</h2>
+    <p>
+      <a class="button button-primary" href="{% url 'content_bundle_download' %}">
+        Download content bundle (.zip)
+      </a>
+    </p>
+
+    <h2 style="margin-top: 2em;">Upload</h2>
+    <form method="post" enctype="multipart/form-data" action="{% url 'content_bundle_upload' %}">
+      {% csrf_token %}
+      <ul class="fields">
+        <li>
+          <div class="field">
+            <label for="id_bundle">Bundle file (.zip)</label>
+            <div class="field-content">
+              <input type="file" name="bundle" id="id_bundle" accept=".zip" required>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div class="field boolean_field">
+            <div class="field-content">
+              <label for="id_publish">
+                <input type="checkbox" name="publish" id="id_publish" value="1">
+                Publish immediately (otherwise imported as drafts)
+              </label>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <button type="submit" class="button button-primary">Upload &amp; import</button>
+    </form>
+  </div>
+{% endblock %}

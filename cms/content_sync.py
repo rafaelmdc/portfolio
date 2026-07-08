@@ -1,0 +1,287 @@
+"""
+Serialisation helpers for the export_content / import_content commands.
+
+Pages round-trip through JSON files under content/ so page copy can be
+generated or edited outside Wagtail (e.g. by an LLM or a script) and then
+imported back as draft revisions. StreamField bodies are stored in their
+native JSON form, except that image/document chooser values are replaced by
+portable references — {"$image": "<title>", "$id": <pk>} — so files remain
+meaningful across databases and can be written by hand without knowing pks.
+
+On import, references resolve by pk first (exact same-DB round trip), then by
+title; unresolvable references become null with a warning rather than failing
+the whole import.
+"""
+from __future__ import annotations
+
+import json
+
+from wagtail import blocks
+from wagtail.documents import get_document_model
+from wagtail.documents.blocks import DocumentChooserBlock
+from wagtail.images import get_image_model
+from wagtail.images.blocks import ImageChooserBlock
+
+
+class RefResolver:
+    """Translate chooser values between DB pks and portable title refs."""
+
+    def __init__(self, direction, warn=None, file_sink=None, file_source=None):
+        assert direction in ("export", "import")
+        self.direction = direction
+        self.warn = warn or (lambda msg: None)
+        self._images = get_image_model()
+        self._documents = get_document_model()
+        # Optional hooks for bundling the underlying files (see content_bundle):
+        #   file_sink(key, obj)   -> dict merged into the ref on export
+        #   file_source(key, ref) -> pk of a newly created object on import
+        self.file_sink = file_sink
+        self.file_source = file_source
+
+    # -- generic machinery ---------------------------------------------------
+
+    def _to_ref(self, model, key, pk):
+        if pk is None:
+            return None
+        obj = model.objects.filter(pk=pk).first()
+        if obj is None:
+            self.warn(f"{key} pk={pk} no longer exists; exporting as null")
+            return None
+        ref = {f"${key}": obj.title, "$id": obj.pk}
+        if self.file_sink:
+            ref.update(self.file_sink(key, obj) or {})
+        return ref
+
+    def _to_pk(self, model, key, ref):
+        if ref is None:
+            return None
+        if isinstance(ref, int):  # raw pk is accepted too
+            ref = {"$id": ref, f"${key}": ""}
+        pk, title = ref.get("$id"), ref.get(f"${key}")
+        if pk and model.objects.filter(pk=pk).exists():
+            return pk
+        if title:
+            obj = model.objects.filter(title=title).order_by("pk").first()
+            if obj:
+                return obj.pk
+        if self.file_source:  # not in DB — create it from the bundled file
+            created = self.file_source(key, ref)
+            if created:
+                return created
+        self.warn(f"could not resolve {key} reference {ref!r}; using null")
+        return None
+
+    # -- per-type entry points -----------------------------------------------
+
+    def image(self, value):
+        if self.direction == "export":
+            return self._to_ref(self._images, "image", value)
+        return self._to_pk(self._images, "image", value)
+
+    def document(self, value):
+        if self.direction == "export":
+            return self._to_ref(self._documents, "document", value)
+        return self._to_pk(self._documents, "document", value)
+
+
+def transform_stream(stream_block, raw, resolver):
+    """Walk raw StreamField JSON guided by the block definitions, translating
+    chooser values via the resolver. Unknown block types pass through as-is."""
+    out = []
+    for child in raw or []:
+        if not isinstance(child, dict) or "type" not in child:
+            continue
+        block_def = stream_block.child_blocks.get(child["type"])
+        item = {
+            "type": child["type"],
+            "value": transform_value(block_def, child.get("value"), resolver),
+        }
+        if child.get("id"):
+            item["id"] = child["id"]
+        out.append(item)
+    return out
+
+
+def transform_value(block_def, value, resolver):
+    if block_def is None:
+        return value
+    if isinstance(block_def, blocks.StreamBlock):
+        return transform_stream(block_def, value, resolver)
+    if isinstance(block_def, blocks.StructBlock):
+        if not isinstance(value, dict):
+            return value
+        return {
+            k: transform_value(block_def.child_blocks.get(k), v, resolver)
+            for k, v in value.items()
+        }
+    if isinstance(block_def, blocks.ListBlock):
+        result = []
+        for item in value or []:
+            if isinstance(item, dict) and item.get("type") == "item":
+                new = {
+                    "type": "item",
+                    "value": transform_value(
+                        block_def.child_block, item.get("value"), resolver
+                    ),
+                }
+                if item.get("id"):
+                    new["id"] = item["id"]
+                result.append(new)
+            else:  # legacy plain-list format
+                result.append(transform_value(block_def.child_block, item, resolver))
+        return result
+    if isinstance(block_def, ImageChooserBlock):
+        return resolver.image(value)
+    if isinstance(block_def, DocumentChooserBlock):
+        return resolver.document(value)
+    return value
+
+
+# ---------------------------------------------------------------------------
+# Page-type specs: which fields round-trip, and how.
+# ---------------------------------------------------------------------------
+
+PORTFOLIO_FIELDS = [
+    "subtitle", "result_metric", "tech_stack",
+    "problem", "approach", "outcome",
+    "external_url", "github_url",
+]
+
+BLOG_FIELDS = [
+    "intro", "featured", "reading_time_minutes", "hero_caption",
+]
+
+PAGE_SPECS = {
+    "portfolio": {
+        "fields": PORTFOLIO_FIELDS,
+        "date_fields": ["date"],
+        "image_fields": ["cover_image", "card_image"],
+    },
+    "blog": {
+        "fields": BLOG_FIELDS,
+        "date_fields": ["date"],
+        "image_fields": ["hero_image", "card_image"],
+    },
+}
+
+
+def page_to_dict(page, page_type, resolver=None):
+    """Serialise a page (typically get_latest_revision_as_object) to a dict.
+
+    Pass a bundle-aware resolver (file_sink set) to also collect image/document
+    file bytes; otherwise chooser values export as title/id refs only.
+    """
+    spec = PAGE_SPECS[page_type]
+    resolver = resolver or RefResolver("export")
+    body_block = type(page)._meta.get_field("body").stream_block
+
+    data = {
+        "type": page_type,
+        "title": page.title,
+        "slug": page.slug,
+        "live": page.live,
+        "seo_title": page.seo_title,
+        "search_description": page.search_description,
+    }
+    for f in spec["fields"]:
+        data[f] = getattr(page, f)
+    for f in spec["date_fields"]:
+        v = getattr(page, f)
+        data[f] = v.isoformat() if v else None
+    for f in spec["image_fields"]:
+        img = getattr(page, f)
+        data[f] = resolver.image(img.pk) if img else None
+    data["tags"] = sorted(t.name for t in page.tags.all())
+    data["body"] = transform_stream(body_block, page.body.raw_data, resolver)
+    return data
+
+
+def apply_dict_to_page(page, data, warn, resolver=None):
+    """Copy file data onto a (specific) page instance. Does not save.
+
+    Pass a bundle-aware resolver (file_source set) to create images/documents
+    from bundled file bytes when they are not already in the DB.
+    """
+    page_type = data["type"]
+    spec = PAGE_SPECS[page_type]
+    resolver = resolver or RefResolver("import", warn=warn)
+    body_block = type(page)._meta.get_field("body").stream_block
+
+    page.title = data["title"]
+    page.seo_title = data.get("seo_title") or ""
+    page.search_description = data.get("search_description") or ""
+    for f in spec["fields"]:
+        if f in data and data[f] is not None:
+            setattr(page, f, data[f])
+    for f in spec["date_fields"]:
+        if f in data:
+            setattr(page, f, data[f] or None)
+    for f in spec["image_fields"]:
+        if f in data:
+            setattr(page, f + "_id", resolver.image(data[f]))
+    if "tags" in data:
+        page.tags.set(data["tags"] or [])
+    if "body" in data:
+        page.body = json.dumps(
+            transform_stream(body_block, data["body"], resolver)
+        )
+    return page
+
+
+def page_models():
+    """slug -> (page model, index/parent model). Imported lazily to avoid any
+    import-time coupling to the models module."""
+    from cms.models import (
+        BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage,
+    )
+    return {
+        "portfolio": (PortfolioProjectPage, PortfolioIndexPage),
+        "blog": (BlogPage, BlogIndexPage),
+    }
+
+
+def validate_page_data(data):
+    """Raise ValueError if a page dict can't be imported. Returns its type."""
+    page_type = data.get("type")
+    if page_type not in page_models():
+        raise ValueError(
+            f"unknown page type {page_type!r} (expected one of "
+            f"{', '.join(page_models())})"
+        )
+    for key in ("title", "slug"):
+        if not data.get(key):
+            raise ValueError(f"missing required field {key!r}")
+    if page_type == "blog" and not data.get("date"):
+        raise ValueError("blog posts require a 'date' (YYYY-MM-DD)")
+    return page_type
+
+
+def upsert_page(data, publish, warn, resolver=None):
+    """Create or update a page from a data dict, as a new revision.
+
+    New pages are created unpublished under the matching index page; existing
+    pages (matched by slug) get a fresh draft revision. Never deletes.
+    Returns (page, created). Raises ValueError on bad data.
+    """
+    page_type = validate_page_data(data)
+    model, index_model = page_models()[page_type]
+
+    existing = model.objects.filter(slug=data["slug"]).first()
+    creating = existing is None
+    if creating:
+        parent = index_model.objects.first()
+        if parent is None:
+            raise ValueError(
+                f"no {index_model.__name__} exists to create the page under"
+            )
+        page = model(slug=data["slug"], title=data["title"], live=False)
+        apply_dict_to_page(page, data, warn, resolver)
+        parent.add_child(instance=page)
+    else:
+        page = existing.get_latest_revision_as_object()
+        apply_dict_to_page(page, data, warn, resolver)
+
+    revision = page.save_revision()
+    if publish:
+        revision.publish()
+    return page, creating
