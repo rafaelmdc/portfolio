@@ -48,6 +48,26 @@ def _page_querysets(page_type="all"):
     return {page_type: all_models[page_type]}
 
 
+def _iter_pages(page_type="all", page_id=None):
+    """Yield (type, page) for the requested pages. page_id selects a single
+    page (across both types); page_type narrows to one type."""
+    for ptype, model in _page_querysets(page_type).items():
+        qs = model.objects.all()
+        if page_id is not None:
+            qs = qs.filter(pk=page_id)
+        for page in qs:
+            yield ptype, page
+
+
+def list_pages():
+    """[(type, id, title, slug), …] of everything exportable — for pickers."""
+    rows = [
+        (ptype, page.pk, page.title, page.slug)
+        for ptype, page in _iter_pages("all")
+    ]
+    return sorted(rows, key=lambda r: (r[0], r[2].lower()))
+
+
 # ---------------------------------------------------------------------------
 # Export
 # ---------------------------------------------------------------------------
@@ -81,24 +101,25 @@ class _FileCollector:
         return {"$file": arcname}
 
 
-def build_bundle(page_type="all"):
-    """Return the bundle for the given page type(s) as zip bytes."""
+def build_bundle(page_type="all", page_id=None):
+    """Return a bundle as zip bytes. Defaults to every page; pass page_id for a
+    single page, or page_type to narrow to one type. A one-page bundle imports
+    exactly like a full one — upload upserts each page independently by slug."""
     collector = _FileCollector()
     resolver = RefResolver("export", file_sink=collector.sink)
 
     pages_meta = []
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for ptype, model in _page_querysets(page_type).items():
-            for page in model.objects.all():
-                latest = page.get_latest_revision_as_object() or page.specific
-                data = page_to_dict(latest, ptype, resolver=resolver)
-                arcname = f"pages/{ptype}/{page.slug}.json"
-                zf.writestr(
-                    arcname,
-                    json.dumps(data, indent=2, ensure_ascii=False) + "\n",
-                )
-                pages_meta.append({"type": ptype, "slug": page.slug, "path": arcname})
+        for ptype, page in _iter_pages(page_type, page_id):
+            latest = page.get_latest_revision_as_object() or page.specific
+            data = page_to_dict(latest, ptype, resolver=resolver)
+            arcname = f"pages/{ptype}/{page.slug}.json"
+            zf.writestr(
+                arcname,
+                json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+            )
+            pages_meta.append({"type": ptype, "slug": page.slug, "path": arcname})
 
         for arcname, blob in collector.files.items():
             zf.writestr(arcname, blob)

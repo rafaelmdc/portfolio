@@ -16,9 +16,33 @@
     <h2>Download</h2>
     <p>
       <a class="button button-primary" href="{% url 'content_bundle_download' %}">
-        Download content bundle (.zip)
+        Download everything (.zip)
       </a>
     </p>
+
+    <p style="margin-top: 1.5em;">…or grab a single page (its images travel with it).
+       A one-page zip uploads back exactly like the full one — it only touches that page.</p>
+    <table class="listing" style="max-width: 50em;">
+      <thead>
+        <tr><th>Type</th><th>Page</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for p in pages %}
+          <tr>
+            <td>{{ p.type }}</td>
+            <td>{{ p.title }} <span class="w-text-text-meta">/{{ p.slug }}</span></td>
+            <td style="text-align: right;">
+              <a class="button button-small button-secondary"
+                 href="{% url 'content_bundle_download' %}?page={{ p.id }}&slug={{ p.slug }}">
+                Download
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No portfolio or blog pages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
 
     <h2 style="margin-top: 2em;">Upload</h2>
     <form method="post" enctype="multipart/form-data" action="{% url 'content_bundle_upload' %}">
