@@ -1,0 +1,194 @@
+{
+  "type": "blog",
+  "title": "Every block, rendered",
+  "slug": "every-block-demo",
+  "live": true,
+  "seo_title": "",
+  "search_description": "",
+  "intro": "A demo post that uses every StreamField block type to validate the headless renderer.",
+  "featured": true,
+  "reading_time_minutes": 4,
+  "hero_caption": "",
+  "date": "2026-05-12",
+  "hero_image": {
+    "$image": "Screenshot_20260113_151926",
+    "$id": 1
+  },
+  "card_image": {
+    "$image": "Screenshot_20260113_151926",
+    "$id": 1
+  },
+  "tags": [
+    "bioinformatics",
+    "demo",
+    "python"
+  ],
+  "body": [
+    {
+      "type": "heading",
+      "value": {
+        "text": "Headings and text",
+        "level": "h2"
+      },
+      "id": "e52acf5d-9045-4fc4-bb53-674064955953"
+    },
+    {
+      "type": "paragraph",
+      "value": {
+        "text": "<p data-block-key=\"jzngb\">This paragraph has <b>bold</b>, <i>italic</i> and a <a href=\"https://example.com\">link</a>, plus a list:</p><ul><li data-block-key=\"dmide\">One</li><li data-block-key=\"r1fij\">Two</li></ul>",
+        "alignment": "left"
+      },
+      "id": "0318ddef-1eb5-4c49-95e1-3c02acb41f94"
+    },
+    {
+      "type": "quote",
+      "value": "Curiosity leads the way.",
+      "id": "bd8e86e6-803d-4f30-ae8b-7e942a4ba7bc"
+    },
+    {
+      "type": "callout",
+      "value": {
+        "text": "<p data-block-key=\"tncoo\">Callouts highlight asides.</p>",
+        "style": "tip",
+        "title": "Tip"
+      },
+      "id": "279cd518-e4ac-4bc3-82be-1944de31a554"
+    },
+    {
+      "type": "code",
+      "value": {
+        "code": "def detect_polyq(seq):\r\n    return seq.count('Q')",
+        "style": "terminal",
+        "title": "pipeline.py",
+        "language": "python"
+      },
+      "id": "22a7713d-0c59-4eb9-9169-8feaa834b432"
+    },
+    {
+      "type": "image",
+      "value": {
+        "image": {
+          "$image": "Screenshot_20260113_151926",
+          "$id": 1
+        },
+        "style": "plain",
+        "aspect": "auto",
+        "radius": "lg",
+        "shadow": "sm",
+        "caption": "An inline image",
+        "link_url": "",
+        "alignment": "center",
+        "width_pct": 80,
+        "open_in_new": false,
+        "alt_override": "",
+        "caption_spacing": "sm"
+      },
+      "id": "e36b6fd3-c500-4692-80c6-c8df73500823"
+    },
+    {
+      "type": "gallery",
+      "value": {
+        "title": "Gallery",
+        "images": [
+          {
+            "type": "item",
+            "value": {
+              "$image": "Screenshot_20260113_151926",
+              "$id": 1
+            },
+            "id": "5470c75b-cbbc-4ca9-848f-5ea0cb486a04"
+          },
+          {
+            "type": "item",
+            "value": {
+              "$image": "Screenshot_20260113_151926",
+              "$id": 1
+            },
+            "id": "881cc099-d88f-44f0-997f-5c12b5a18c58"
+          }
+        ],
+        "autoplay": true,
+        "width_pct": 100
+      },
+      "id": "0c049133-d25b-4af3-926f-4c24af1ab620"
+    },
+    {
+      "type": "embed",
+      "value": {
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "align": "center",
+        "style": "card",
+        "width": "md",
+        "caption": "A video"
+      },
+      "id": "5dc2f06b-4ef3-40fb-bd48-75ff928b08c3"
+    },
+    {
+      "type": "button",
+      "value": {
+        "url": "https://example.com",
+        "text": "Read the paper",
+        "variant": "primary"
+      },
+      "id": "2b504016-1349-4aea-bbe6-b887ce370f9a"
+    },
+    {
+      "type": "divider",
+      "value": null,
+      "id": "2456b6d4-fe6c-4046-af63-666686990902"
+    },
+    {
+      "type": "spacer",
+      "value": "md",
+      "id": "cc385b85-3c55-4640-8cfb-5069282eb76d"
+    },
+    {
+      "type": "section",
+      "value": {
+        "inner": [
+          {
+            "type": "heading",
+            "value": {
+              "text": "Nested section",
+              "level": "h3"
+            },
+            "id": "08be82e1-b2da-4e4a-9228-ca77d73005db"
+          },
+          {
+            "type": "paragraph",
+            "value": {
+              "text": "<p data-block-key=\"6tonk\">Blocks can nest inside a section.</p>",
+              "alignment": "left"
+            },
+            "id": "53af53ed-b112-4cae-83e8-4e61d3320a7c"
+          }
+        ],
+        "background": "soft"
+      },
+      "id": "c8715c39-a5b0-40bc-a2a5-01b27a2456e5"
+    },
+    {
+      "type": "pdfs",
+      "value": {
+        "title": "Downloads",
+        "documents": [
+          {
+            "type": "item",
+            "value": {
+              "note": "IJUP 2025",
+              "label": "Poster",
+              "document": {
+                "$document": "Demo PDF",
+                "$id": 2
+              },
+              "open_in_new": true
+            },
+            "id": "f59c6b89-7857-4236-8a7a-485f3e61b86b"
+          }
+        ],
+        "description": "Supporting files"
+      },
+      "id": "bb70a881-0984-406f-9d96-a1ce65a52b4a"
+    }
+  ]
+}
