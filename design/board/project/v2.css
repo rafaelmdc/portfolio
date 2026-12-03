@@ -409,3 +409,13 @@ sup.fn{cursor:help;padding:0 2px}
 .dock-me::after{content:"▍";display:inline-block;margin-left:2px;animation:blink 1.1s steps(1) infinite}
 .dock{box-shadow:0 0 0 1px rgba(167,139,250,.35),0 14px 34px -12px rgba(0,0,0,.85)}
 @media (prefers-reduced-motion:reduce){.dock-me::after{animation:none}.dock-all{animation:none!important}}
+
+/* v2.17 · Uses as one interactive environment file */
+.yml{padding:16px 20px 20px;font:500 14px/1.9 var(--mono);color:var(--panel-ink);overflow-x:auto}
+.yl{white-space:pre}
+.yg{margin-top:12px}
+.yi{display:grid;grid-template-columns:minmax(260px,auto) minmax(0,1fr) auto;gap:18px;align-items:baseline;white-space:nowrap;transition:opacity .2s}
+.yi:hover{background:rgba(167,139,250,.08)}
+.yd{white-space:normal}
+.yu{color:#5FD39A;font-size:12.5px}
+@container (max-width:900px){.yi{grid-template-columns:minmax(0,1fr);gap:0;white-space:normal;padding-block:4px}.yu{padding-left:2ch}.yd{padding-left:2ch}}

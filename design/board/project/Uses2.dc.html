@@ -9,118 +9,96 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#6A4FBF}a:hover{color:#1E2029}
+a{color:#A78BFA}
 </style>
 </helmet>
 <div class="m rails {{themeClass}}">
-<dc-import name="Nav2" active="uses" hint-size="100%,68px"></dc-import>
+<dc-import name="Nav2" active="uses" hint-size="100%,42px"></dc-import>
 
-<header class="wrap w-wide doc" style="padding-block: 72px 40px">
-  <div style="display: flex; flex-direction: column; gap: 18px">
-    <p class="prompt">conda env export --name rafael</p>
-    <h1 class="t-title typed-now" style="--n: 41; max-width: 16ch"><span class="ch" style="--i: 0">W</span><span class="ch" style="--i: 1">h</span><span class="ch" style="--i: 2">a</span><span class="ch" style="--i: 3">t</span> <span class="ch" style="--i: 5">I</span> <span class="ch" style="--i: 7">u</span><span class="ch" style="--i: 8">s</span><span class="ch" style="--i: 9">e</span><span class="ch" style="--i: 10">,</span> <span class="ch" style="--i: 12">a</span><span class="ch" style="--i: 13">n</span><span class="ch" style="--i: 14">d</span> <span class="hl"><span class="ch" style="--i: 16">w</span><span class="ch" style="--i: 17">h</span><span class="ch" style="--i: 18">e</span><span class="ch" style="--i: 19">r</span><span class="ch" style="--i: 20">e</span> <span class="ch" style="--i: 22">i</span><span class="ch" style="--i: 23">t</span> <span class="ch" style="--i: 25">e</span><span class="ch" style="--i: 26">a</span><span class="ch" style="--i: 27">r</span><span class="ch" style="--i: 28">n</span><span class="ch" style="--i: 29">e</span><span class="ch" style="--i: 30">d</span> <span class="ch" style="--i: 32">i</span><span class="ch" style="--i: 33">t</span><span class="ch" style="--i: 34">s</span> <span class="ch" style="--i: 36">p</span><span class="ch" style="--i: 37">l</span><span class="ch" style="--i: 38">a</span><span class="ch" style="--i: 39">c</span><span class="ch" style="--i: 40">e</span></span></h1>
-    <p class="t-lede">The tools behind the projects on this site. Each one links to the work it was used in, so you can see it in action rather than take my word for it.</p>
-  </div>
-  <aside class="margin" style="display: flex; flex-direction: column; gap: 14px; padding-top: 40px">
-    <p class="note"><span class="n">a</span>Filter by a project to see its whole stack.</p>
-    <p class="note"><span class="n">b</span>Last updated · Dec 2026</p>
-  </aside>
+<header class="wrap" style="padding-block: 72px 32px; display: flex; flex-direction: column; gap: 18px">
+  <p class="prompt">cat environment.yml</p>
+  <h1 class="t-title typed-now" style="--n: 41; max-width: 26ch"><span class="ch" style="--i: 0">W</span><span class="ch" style="--i: 1">h</span><span class="ch" style="--i: 2">a</span><span class="ch" style="--i: 3">t</span> <span class="ch" style="--i: 4">I</span> <span class="ch" style="--i: 5">u</span><span class="ch" style="--i: 6">s</span><span class="ch" style="--i: 7">e</span><span class="ch" style="--i: 8">,</span> <span class="ch" style="--i: 9">a</span><span class="ch" style="--i: 10">n</span><span class="ch" style="--i: 11">d</span> <span class="ch" style="--i: 12">w</span><span class="ch" style="--i: 13">h</span><span class="ch" style="--i: 14">e</span><span class="ch" style="--i: 15">r</span><span class="ch" style="--i: 16">e</span> <span class="ch" style="--i: 17">i</span><span class="ch" style="--i: 18">t</span> <span class="ch" style="--i: 19">e</span><span class="ch" style="--i: 20">a</span><span class="ch" style="--i: 21">r</span><span class="ch" style="--i: 22">n</span><span class="ch" style="--i: 23">e</span><span class="ch" style="--i: 24">d</span> <span class="ch" style="--i: 25">i</span><span class="ch" style="--i: 26">t</span><span class="ch" style="--i: 27">s</span> <span class="ch" style="--i: 28">p</span><span class="ch" style="--i: 29">l</span><span class="ch" style="--i: 30">a</span><span class="ch" style="--i: 31">c</span><span class="ch" style="--i: 32">e</span></h1>
+  <p class="t-lede">The tools behind the projects on this site, as the environment file I would hand you. Pick a project to see its stack light up.</p>
+  <p class="meta">last updated · Dec 2026 · entries come from the repositories; [brackets] are yours to fill in</p>
 </header>
 
-<section class="wrap w-wide" style="padding-bottom: 36px">
-  <div class="win"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">environment.yml</span><span style="margin-left: auto">conda env create -f environment.yml</span></div>
-<pre><span class="k">name</span>: rafael
-<span class="k">channels</span>:
-  - conda-forge
-  - bioconda
-<span class="k">dependencies</span>:
-  - nextflow        <span class="c"># COMENI, PAARTA/PAASTA, disease spread</span>
-  - python          <span class="c"># most of everything</span>
-  - r-base          <span class="c"># airway microbiome stats</span>
-  - networkx        <span class="c"># multilayer transport networks</span>
-  - django          <span class="c"># atlases, Cladewright, this site's CMS</span>
-  - postgresql      <span class="c"># the web apps</span>
-  - <span class="y">curiosity</span>       <span class="c"># unpinned, always latest</span></pre></div>
-</section>
-<section class="wrap w-wide" style="padding-bottom: 28px">
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 22px; border-bottom: 1px solid var(--border)" role="group" aria-label="Filter by project">
-    <sc-for list="{{projects}}" as="p" hint-placeholder-count="6">
+<section class="wrap" style="padding-bottom: 96px">
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px" role="group" aria-label="Filter by project">
+    <sc-for list="{{projects}}" as="p" hint-placeholder-count="8">
       <button type="button" class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button>
     </sc-for>
   </div>
-</section>
-
-<section class="wrap w-wide" style="padding-bottom: 96px">
-  <div class="g2" style="gap: 28px">
-    <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
-      <div class="card" style="padding: 24px 26px; display: flex; flex-direction: column; gap: 6px">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px">
-          <h2 class="t-sub"><span style="display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: {{c.bg}}; margin-right: 10px; vertical-align: 2px"></span>{{c.heading}}</h2>
-          <span class="meta">{{c.count}}</span>
-        </div>
-        <sc-for list="{{c.items}}" as="i" hint-placeholder-count="4">
-          <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--border); opacity: {{i.o}}">
-            <span style="font-weight: 600; font-size: 16px">{{i.name}}</span>
-            <span class="meta" style="text-align: right">{{i.used}}</span>
-            <span class="t-small" style="grid-column: 1 / -1">{{i.detail}}</span>
+  <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">environment.yml</span><span style="margin-left: auto">{{summary}}</span></div>
+    <div class="yml">
+      <div class="yl"><span class="k">name</span>: rafael</div>
+      <div class="yl"><span class="k">channels</span>: [conda-forge, bioconda]</div>
+      <div class="yl"><span class="k">dependencies</span>:</div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <div class="yl yg"><span class="c">  # ── {{g.heading}} </span><span class="c" style="opacity: .6">{{g.rule}}</span></div>
+        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+          <div class="yl yi" style="opacity: {{i.o}}">
+            <span class="yn">  - <span style="color: {{i.color}}">{{i.name}}</span></span>
+            <span class="c yd"># {{i.detail}}</span>
+            <span class="yu">{{i.used}}</span>
           </div>
         </sc-for>
-      </div>
-    </sc-for>
+      </sc-for>
+      <div class="yl" style="margin-top: 10px"><span class="s">  - curiosity</span>  <span class="c"># unpinned, always latest</span></div>
+    </div>
   </div>
-  <p class="meta" style="padding-top: 22px">Stack entries come from your repositories. Items in [brackets] are yours to fill in from the CMS.</p>
 </section>
 
-<section class="wrap w-wide">
-  <div class="stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-block: 56px; border-top: 1px solid var(--border)">
-    <div style="display: flex; flex-direction: column; gap: 8px"><p class="meta">Next</p><h2 class="t-section typed" style="--n: 33; max-width: 20ch"><span class="ch" style="--i: 0">S</span><span class="ch" style="--i: 1">e</span><span class="ch" style="--i: 2">e</span> <span class="ch" style="--i: 4">t</span><span class="ch" style="--i: 5">h</span><span class="ch" style="--i: 6">e</span><span class="ch" style="--i: 7">s</span><span class="ch" style="--i: 8">e</span> <span class="ch" style="--i: 10">t</span><span class="ch" style="--i: 11">o</span><span class="ch" style="--i: 12">o</span><span class="ch" style="--i: 13">l</span><span class="ch" style="--i: 14">s</span> <span class="hl"><span class="ch" style="--i: 16">d</span><span class="ch" style="--i: 17">o</span><span class="ch" style="--i: 18">i</span><span class="ch" style="--i: 19">n</span><span class="ch" style="--i: 20">g</span> <span class="ch" style="--i: 22">a</span><span class="ch" style="--i: 23">c</span><span class="ch" style="--i: 24">t</span><span class="ch" style="--i: 25">u</span><span class="ch" style="--i: 26">a</span><span class="ch" style="--i: 27">l</span> <span class="ch" style="--i: 29">w</span><span class="ch" style="--i: 30">o</span><span class="ch" style="--i: 31">r</span><span class="ch" style="--i: 32">k</span></span></h2></div>
+<section class="wrap">
+  <div class="stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-block: 56px; border-top: 1px dashed var(--border)">
+    <h2 class="t-section">See these tools doing actual work</h2>
     <a class="btn" href="Work2.dc.html">cd ~/work</a>
   </div>
 </section>
 <dc-import name="Footer2" hint-size="100%,300px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"$preview":{"width":1440,"height":2700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1900}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { proj: 'All' }; }
   renderVals() {
     const theme = this.props.theme ?? 'dark';
     const C = [
-      { heading: 'Pipelines and analysis', bg: 'var(--hl)', items: [
-        ['Nextflow', 'Workflow engine for the genome-scale runs; COMENI emits plain Nextflow.', ['COMENI', 'PAARTA & PAASTA', 'Disease spread']],
-        ['Python', 'Most of my code: pipelines, planners, simulations.', ['COMENI', 'Braidworks', 'PAARTA & PAASTA', 'Disease spread']],
-        ['uv', 'Python environments and packaging.', ['Braidworks']],
-        ['NetworkX', 'Multilayer transport-network simulation.', ['Disease spread']],
-        ['R', 'Statistics and microbiome analysis.', ['Airway microbiome']] ] },
-      { heading: 'Web and apps', bg: 'var(--sky)', items: [
-        ['Django and Wagtail', 'Atlases, the Cladewright backend, and this site’s CMS.', ['PAARTA & PAASTA', 'Cladewright', 'This site']],
-        ['React, TypeScript and Next.js', 'Interfaces, from COMENI’s builder to this site.', ['COMENI', 'Cladewright', 'This site']],
-        ['D3', 'The trees in Cladewright.', ['Cladewright']],
-        ['Tailwind', 'Styling for the front ends.', ['Cladewright', 'This site']] ] },
-      { heading: 'Data and infrastructure', bg: 'var(--mint)', items: [
-        ['PostgreSQL', 'The main database behind the web apps.', ['COMENI', 'Cladewright']],
-        ['Celery and Redis', 'Background jobs for the atlas.', ['PAARTA & PAASTA']],
-        ['Docker', 'Every project ships as an image.', ['COMENI', 'PAARTA & PAASTA', 'This site']],
-        ['Kubernetes and Argo CD', 'A homelab cluster in Porto that deploys this site.', ['This site']] ] },
-      { heading: 'Desk', bg: 'var(--peach)', items: [
-        ['Fedora Linux and zsh', 'Daily driver.', []],
-        ['[Your editor]', '[What you write code in, and why]', []],
-        ['[Your laptop or desktop]', '[Hardware you do the work on]', []],
-        ['[A notebook or app for notes]', '[Where ideas live before they become code]', []] ] }
+      ['pipelines and analysis', [
+        ['nextflow', 'workflow engine for the genome-scale runs; COMENI emits plain Nextflow', ['COMENI', 'PAARTA & PAASTA', 'Disease spread']],
+        ['python', 'most of my code: pipelines, planners, simulations', ['COMENI', 'Braidworks', 'PAARTA & PAASTA', 'Disease spread']],
+        ['uv', 'python environments and packaging', ['Braidworks']],
+        ['networkx', 'multilayer transport-network simulation', ['Disease spread']],
+        ['r-base', 'statistics and microbiome analysis', ['Airway microbiome']]]],
+      ['web and apps', [
+        ['django + wagtail', 'atlases, the Cladewright backend, this site’s CMS', ['PAARTA & PAASTA', 'Cladewright', 'This site']],
+        ['react + typescript + next.js', 'interfaces, from COMENI’s builder to this site', ['COMENI', 'Cladewright', 'This site']],
+        ['d3', 'the trees in Cladewright', ['Cladewright']],
+        ['tailwind', 'styling for the front ends', ['Cladewright', 'This site']]]],
+      ['data and infrastructure', [
+        ['postgresql', 'the main database behind the web apps', ['COMENI', 'Cladewright']],
+        ['celery + redis', 'background jobs for the atlas', ['PAARTA & PAASTA']],
+        ['docker', 'every project ships as an image', ['COMENI', 'PAARTA & PAASTA', 'This site']],
+        ['kubernetes + argo-cd', 'a homelab cluster in Porto that deploys this site', ['This site']]]],
+      ['desk', [
+        ['fedora + zsh', 'daily driver', []],
+        ['[your editor]', '[what you write code in, and why]', []],
+        ['[your machine]', '[the hardware the work happens on]', []]]]
     ];
     const cur = this.state.proj;
     const names = ['All', 'COMENI', 'PAARTA & PAASTA', 'Braidworks', 'Cladewright', 'Disease spread', 'Airway microbiome', 'This site'];
+    let hits = 0;
+    const groups = C.map(([heading, items]) => ({ heading, rule: '─'.repeat(Math.max(4, 44 - heading.length)),
+      items: items.map(([name, detail, used]) => { const on = cur === 'All' || used.includes(cur); if (on && cur !== 'All') hits++;
+        return { name, detail, used: used.length ? '→ ' + used.join(' · ') : '', o: on ? 1 : 0.25, color: name.startsWith('[') ? 'var(--muted)' : 'var(--ink)' }; }) }));
+    const total = C.reduce((n, g) => n + g[1].length, 0);
     return {
-      themeClass: theme === 'dark' ? 'dark' : '',
+      themeClass: theme === 'light' ? 'light' : '',
       projects: names.map(n => ({ label: n, pressed: String(n === cur), cls: n === cur ? 'pill on' : 'pill', pick: () => this.setState({ proj: n }) })),
-      cats: C.map(c => {
-        const items = c.items.map(([name, detail, used]) => ({ name, detail, used: used.length ? used.slice(0, 2).join(' · ') + (used.length > 2 ? ` +${used.length - 2}` : '') : '', o: cur === 'All' || used.includes(cur) ? 1 : 0.28 }));
-        const n = cur === 'All' ? items.length : c.items.filter(i => i[2].includes(cur)).length;
-        return { heading: c.heading, bg: c.bg, items, count: `${n} item${n === 1 ? '' : 's'}` };
-      })
+      groups, summary: cur === 'All' ? `${total} packages` : `${hits} of ${total} used by ${cur}`
     };
   }
 }
