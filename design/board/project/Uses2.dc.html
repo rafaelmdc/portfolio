@@ -41,7 +41,7 @@ a{color:#A78BFA}
         <div class="yl yg"><span class="c">  # ── {{g.heading}} </span><span class="c" style="opacity: .6">{{g.rule}}</span></div>
         <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
           <div class="yl yi" style="opacity: {{i.o}}">
-            <span class="yn">  - <span style="color: {{i.color}}">{{i.name}}</span></span>
+            <span class="yn">  <span style="color: #8E90A6">-</span> <span style="color: {{i.color}}; font-weight: 600">{{i.name}}</span></span>
             <span class="c yd"># {{i.detail}}</span>
             <span class="yu">{{i.used}}</span>
           </div>
@@ -93,10 +93,10 @@ class Component extends DCLogic {
     let hits = 0;
     const groups = C.map(([heading, items]) => ({ heading, rule: '─'.repeat(Math.max(4, 44 - heading.length)),
       items: items.map(([name, detail, used]) => { const on = cur === 'All' || used.includes(cur); if (on && cur !== 'All') hits++;
-        return { name, detail, used: used.length ? '→ ' + used.join(' · ') : '', o: on ? 1 : 0.25, color: name.startsWith('[') ? 'var(--muted)' : 'var(--ink)' }; }) }));
+        return { name, detail, used: used.length ? '→ ' + used.join(' · ') : '', o: on ? 1 : 0.25, color: name.startsWith('[') ? '#8E90A6' : '#E8E8F0' }; }) }));
     const total = C.reduce((n, g) => n + g[1].length, 0);
     return {
-      themeClass: theme === 'light' ? 'light' : '',
+      themeClass: theme === 'dark' ? 'dark' : '',
       projects: names.map(n => ({ label: n, pressed: String(n === cur), cls: n === cur ? 'pill on' : 'pill', pick: () => this.setState({ proj: n }) })),
       groups, summary: cur === 'All' ? `${total} packages` : `${hits} of ${total} used by ${cur}`
     };
