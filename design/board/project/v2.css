@@ -323,3 +323,7 @@
 .wrow:hover .gthumb{border-color:var(--primary)}
 .wrow .gthumb{width:168px}
 @container (max-width:640px){.wrow{grid-template-columns:104px minmax(0,1fr);gap:14px}.wrow .gthumb{width:104px}}
+
+/* v2.11 · post types read as tags */
+.ktag{display:inline-flex;align-items:center;font:600 12px/1 var(--mono);padding:4px 8px;border:1px solid;background:color-mix(in srgb,currentColor 12%,transparent)}
+.ktag::before{content:"#";opacity:.6;margin-right:1px}

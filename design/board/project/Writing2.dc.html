@@ -49,14 +49,14 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       </div>
       <sc-for list="{{years}}" as="y" hint-placeholder-count="2">
         <div style="padding-top: 18px">
-          <p class="meta" style="padding-bottom: 6px; color: var(--ink)"><span style="color: var(--nG)">tag</span> v{{y.year}}</p>
+          <p style="padding-bottom: 10px"><span class="badge"><span>⎇ tag</span><span style="background: var(--peach); color: var(--ink); font-weight: 600">v{{y.year}}</span></span></p>
           <sc-for list="{{y.posts}}" as="w" hint-placeholder-count="4">
             <a href="Post2.dc.html" class="wrow">
               <img class="gthumb" src="{{w.img}}" alt="">
               <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
                 <span style="font-family: var(--display); font-weight: 700; letter-spacing: -.02em; font-size: 21px; line-height: 1.25; color: var(--ink)">{{w.title}}</span>
                 <span class="t-small">{{w.dek}}</span>
-                <span class="meta"><span style="color: var(--nG)">{{w.hash}}</span> · {{w.kind}} · {{w.meta}}</span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px"><span class="ktag" style="color: {{w.kc}}; border-color: {{w.kc}}">{{w.kind}}</span><span class="meta"><span style="color: var(--nG)">{{w.hash}}</span> · {{w.meta}}</span></span>
               </span>
             </a>
           </sc-for>
@@ -106,8 +106,9 @@ class Component extends DCLogic {
     const map = { 'All': null, 'Essays': 'essay', 'Field notes': 'field note', 'TIL': 'til' };
     const list = P.filter(p => !map[cur] || p[1] === map[cur]);
     const HS = ['a3f9c21', '7be0d4e', '19c8f02', 'e44b7a9', '0c2d91f', '5f13ab6'];
+    const KC = { 'essay': 'var(--primary)', 'field note': 'var(--nA)', 'til': 'var(--nC)' };
     const IM = ['02fae85d74e68ca7165ea9ced03c1238', '5d14dab35f1b909f90b37ee3c93273d6', '4b6cfddd47d61ec6a79cebb44514e635', '8f930d4b969c611f4f55bc3809b48361', 'c3264126ab493c05e8fa3a6283ce3b35', 'cb467b1a8aa49342ad16e9f89b361be3'];
-    const years = ['2026', '2025'].map(y => ({ year: y, posts: list.filter(p => p[0] === y).map(p => ({ img: '/_blob/' + IM[P.indexOf(p)], hash: HS[P.indexOf(p)], kind: p[1], bg: BG[p[1]], title: p[2], dek: p[3], meta: p[4] })) })).filter(y => y.posts.length);
+    const years = ['2026', '2025'].map(y => ({ year: y, posts: list.filter(p => p[0] === y).map(p => ({ kc: KC[p[1]], img: '/_blob/' + IM[P.indexOf(p)], hash: HS[P.indexOf(p)], kind: p[1], bg: BG[p[1]], title: p[2], dek: p[3], meta: p[4] })) })).filter(y => y.posts.length);
     const mm = [{ k: 'f', w: '100%' }];
     years.forEach(y => { mm.push({ k: 'h', w: '40%' }); y.posts.forEach(() => { mm.push({ k: '', w: '92%' }); mm.push({ k: '', w: '64%' }); mm.push({ k: '', w: '30%' }); }); });
     const nEntries = years.reduce((n, y) => n + y.posts.length, 0);
