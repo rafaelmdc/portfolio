@@ -50,7 +50,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap w-wide" style="position: relative; padding-bottom: 72px">
+<section class="wrap w-mid" style="position: relative; padding-bottom: 72px">
   <div class="gb gb-load enter" style="animation-delay: 3.7s">
     <div class="hdr"><span><b>rafael.v2026</b> · chrR:2,019–2,026 · 4 tracks</span><span>a career, in a genome browser</span></div>
     <div class="row" style="min-height: 34px"><div class="lab">year</div><div class="trk"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="8"><span style="position: absolute; left: {{t.x}}; top: 0; bottom: 0; border-left: 1px solid var(--border)"></span><span style="position: absolute; left: {{t.x}}; top: 9px; padding-left: 6px; font: 500 11.5px var(--mono); color: var(--muted)">{{t.y}}</span></sc-for></div></div>
@@ -104,18 +104,14 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div class="g2">
       <sc-for list="{{featured}}" as="p" hint-placeholder-count="2">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
-          <div style="border-bottom: 1px solid var(--border)"><div class="prev"><span class="pp">$</span> head README.md
-<span class="pt"># {{p.title}}</span>
-<span class="pd">{{p.sub}}</span>
-
-<span class="pk">stack:</span> {{p.stack}}</div></div>
+          <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: #0D0E14; overflow: hidden"><img src="{{p.img}}" alt="{{p.title}}" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
           <div style="padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 10px">
             <p class="fasta">&gt;<b>{{p.id}}</b> | {{p.meta}}</p>
             <h3 class="t-sub">{{p.title}}</h3>
-            <p class="t-small">{{p.sub}}</p>
             <div class="lang" style="margin-top: 6px"><sc-for list="{{p.lang}}" as="l" hint-placeholder-count="3"><span style="width: {{l.w}}; background: {{l.c}}"></span></sc-for></div>
             <div class="langkey"><sc-for list="{{p.lang}}" as="l" hint-placeholder-count="3"><span><i style="background: {{l.c}}"></i>{{l.n}}</span></sc-for></div>
           </div>
+          <div class="prev readme"><span class="l"><span class="pp">$</span> head README.md</span><span class="l pd">{{p.sub}}</span><span class="l"><span class="pk">stack:</span> {{p.stack}}</span></div>
         </a>
       </sc-for>
     </div>
@@ -245,8 +241,8 @@ class Component extends DCLogic {
       themeClass: theme === 'dark' ? 'dark' : '',
       rain,
       featured: [
-        { id: 'PAARTA_PAASTA', lang: [{ n: 'Nextflow', w: '40%', c: 'var(--nA)' }, { n: 'Python', w: '35%', c: 'var(--nC)' }, { n: 'Django', w: '25%', c: 'var(--nG)' }], title: 'PAARTA & PAASTA', meta: 'genomes | pipeline+atlas', sub: 'A Nextflow pipeline and a web atlas for browsing homorepeats, codon usage, taxonomy and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'comparative genomics'], stack: 'Nextflow · Django · Celery · Redis', fig: 'repeats', figcap: 'Fig. 1 · repeat length by lineage' },
-        { id: 'AIRWAY_16S', lang: [{ n: 'R', w: '55%', c: 'var(--nC)' }, { n: 'Nextflow', w: '30%', c: 'var(--nA)' }, { n: 'Python', w: '15%', c: 'var(--nT)' }], title: 'A shared airway-microbiome signal', meta: 'microbiome | meta-analysis', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis', 'reproducibility'], stack: '16S · R · reproducible workflow', fig: 'forest', figcap: 'Fig. 1 · effect per cohort' }
+        { img: '/_blob/171f30c4972192369490d62c12efae60', id: 'PAARTA_PAASTA', lang: [{ n: 'Nextflow', w: '40%', c: 'var(--nA)' }, { n: 'Python', w: '35%', c: 'var(--nC)' }, { n: 'Django', w: '25%', c: 'var(--nG)' }], title: 'PAARTA & PAASTA', meta: 'genomes | pipeline+atlas', sub: 'A Nextflow pipeline and a web atlas for browsing homorepeats, codon usage, taxonomy and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'comparative genomics'], stack: 'Nextflow · Django · Celery · Redis', fig: 'repeats', figcap: 'Fig. 1 · repeat length by lineage' },
+        { img: '/_blob/e6fab591fbd173ac4e3ce56891931c74', id: 'AIRWAY_16S', lang: [{ n: 'R', w: '55%', c: 'var(--nC)' }, { n: 'Nextflow', w: '30%', c: 'var(--nA)' }, { n: 'Python', w: '15%', c: 'var(--nT)' }], title: 'A shared airway-microbiome signal', meta: 'microbiome | meta-analysis', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis', 'reproducibility'], stack: '16S · R · reproducible workflow', fig: 'forest', figcap: 'Fig. 1 · effect per cohort' }
       ],
       rest: [
         { year: 'tool', title: 'Braidworks', sub: 'A typed planner that finds and executes routes between biological data sources.', src: true },

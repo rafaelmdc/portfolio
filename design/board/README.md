@@ -66,3 +66,26 @@ rebuild the canvas elsewhere:
 `assets/portrait.ascii.txt` is the 72×36 ASCII rendering of the portrait
 (ramp ` .:-=+*#%@`); it is already inlined in `Main2.dc.html` and
 `Loading2.dc.html`, and is kept here as the source.
+
+### Covers and thumbnails (`assets/covers/`)
+
+`comeni.png` is the real cover from the live project page. The other project
+covers and all `post-*.png` thumbnails are generated placeholders, drawn from
+each project's subject, until real images are uploaded in the CMS.
+
+| Old URL | File |
+|---|---|
+| `/_blob/c8d8c0153af5fd8bc1782f9a7e250375` | `assets/covers/comeni.png` |
+| `/_blob/7a74102442bf1aaa3832c151df00b9dd` | `assets/covers/braidworks.png` |
+| `/_blob/171f30c4972192369490d62c12efae60` | `assets/covers/paarta-paasta.png` |
+| `/_blob/f5714fb164e8cf399a84d81275afb536` | `assets/covers/netsci-disease-spread.png` |
+| `/_blob/3de816b5db71ffb113b6633b321192e0` | `assets/covers/cladewright.png` |
+| `/_blob/dd1143894884c15e811e3d0dca84ebae` | `assets/covers/allerbiome.png` |
+| `/_blob/e6fab591fbd173ac4e3ce56891931c74` | `assets/covers/airway-microbiome-meta-analysis.png` |
+| `/_blob/283ce34315a3c4183cc2214f694f3e36` | `assets/covers/coimbra-neuroplasticity-ai.png` |
+| `/_blob/02fae85d74e68ca7165ea9ced03c1238` | `assets/covers/post-metadata.png` |
+| `/_blob/5d14dab35f1b909f90b37ee3c93273d6` | `assets/covers/post-polyq.png` |
+| `/_blob/4b6cfddd47d61ec6a79cebb44514e635` | `assets/covers/post-taxonomy.png` |
+| `/_blob/8f930d4b969c611f4f55bc3809b48361` | `assets/covers/post-vocab.png` |
+| `/_blob/c3264126ab493c05e8fa3a6283ce3b35` | `assets/covers/post-bench.png` |
+| `/_blob/cb467b1a8aa49342ad16e9f89b361be3` | `assets/covers/post-nextflow.png` |

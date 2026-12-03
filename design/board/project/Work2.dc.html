@@ -68,17 +68,13 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div class="g3">
       <sc-for list="{{shown}}" as="p" hint-placeholder-count="6">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
-          <div style="border-bottom: 1px solid var(--border)"><div class="prev"><span class="pp">$</span> head README.md
-<span class="pt"># {{p.title}}</span>
-<span class="pd">{{p.sub}}</span>
-
-<span class="pk">stack:</span> {{p.stack}}</div></div>
+          <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: #0D0E14; overflow: hidden"><img src="{{p.img}}" alt="{{p.title}}" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
           <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 9px; flex: 1">
             <p class="fasta">&gt;<b>{{p.id}}</b> | {{p.kind}}</p>
             <h3 class="t-sub">{{p.title}}</h3>
-            <p class="t-small" style="flex: 1">{{p.sub}}</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px"><sc-for list="{{p.tags}}" as="t" hint-placeholder-count="3"><span class="chip">{{t}}</span></sc-for></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{p.tags}}" as="t" hint-placeholder-count="3"><span class="chip">{{t}}</span></sc-for></div>
           </div>
+          <div class="prev readme"><span class="l"><span class="pp">$</span> head README.md</span><span class="l pd">{{p.sub}}</span><span class="l"><span class="pk">stack:</span> {{p.stack}}</span></div>
         </a>
       </sc-for>
     </div>
@@ -112,8 +108,9 @@ class Component extends DCLogic {
       { title: 'AllerBiome', cat: 'Microbiome', kind: 'Design proposal', fig: 'stacked', cap: 'Fig. · composition by study', sub: 'Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.', tags: ['evidence synthesis'], stack: 'Study design' },
       { title: 'Neuroplasticity and learning in the age of AI', cat: 'Outreach', kind: 'Science communication', fig: 'network', cap: 'Fig. · a week at iiiUC', sub: 'A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.', tags: ['scicomm', 'neuroscience'], stack: 'Outreach' }
     ];
+    const IMG = {"COMENI": "c8d8c0153af5fd8bc1782f9a7e250375", "Braidworks": "7a74102442bf1aaa3832c151df00b9dd", "PAARTA & PAASTA": "171f30c4972192369490d62c12efae60", "Disease spread on Europe’s transport network": "f5714fb164e8cf399a84d81275afb536", "Cladewright": "3de816b5db71ffb113b6633b321192e0", "AllerBiome": "dd1143894884c15e811e3d0dca84ebae", "A shared airway-microbiome signal": "e6fab591fbd173ac4e3ce56891931c74", "Neuroplasticity and learning in the age of AI": "283ce34315a3c4183cc2214f694f3e36"};
     const cur = this.state.cat, grid = this.state.view === 'grid';
-    const shown = P.filter(p => cur === 'All' || p.cat === cur).map((p, i) => ({ ...p, n: String(i + 1), id: p.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '').toUpperCase().slice(0, 22) }));
+    const shown = P.filter(p => cur === 'All' || p.cat === cur).map((p, i) => ({ ...p, n: String(i + 1), img: '/_blob/' + IMG[p.title], id: p.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '').toUpperCase().slice(0, 22) }));
     const cats = ['All', 'Tools', 'Genomes', 'Microbiome', 'Outreach'];
     return {
       themeClass: theme === 'dark' ? 'dark' : '',

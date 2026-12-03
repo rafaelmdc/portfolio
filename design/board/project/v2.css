@@ -309,3 +309,11 @@
 .prev .pt{color:#E8E8F0;font-weight:700}
 .prev .pd{color:#9293A8}
 .prev .pk{color:#A78BFA}
+
+/* v2.9 · README sits at the bottom of a project card */
+.prev.readme{margin-top:auto;min-height:0;padding:14px 18px 16px;border-top:1px solid var(--border);white-space:normal;font-size:12.5px;line-height:1.65}
+.prev .l{display:block}
+.prev .l+.l{margin-top:4px}
+.glog.tr{grid-template-columns:18px 76px minmax(0,1fr) 168px auto}
+.gthumb{width:168px;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--border);align-self:center;display:block}
+@container (max-width:900px){.glog.tr{grid-template-columns:14px minmax(0,1fr) 120px}.glog.tr .h,.glog.tr .meta{display:none}.gthumb{width:120px}}
