@@ -327,3 +327,9 @@
 /* v2.11 · post types read as tags */
 .ktag{display:inline-flex;align-items:center;font:600 12px/1 var(--mono);padding:4px 8px;border:1px solid;background:color-mix(in srgb,currentColor 12%,transparent)}
 .ktag::before{content:"#";opacity:.6;margin-right:1px}
+
+/* v2.12 · sidenotes show their number and light up from the text */
+.note .n{display:inline;font:600 12.5px var(--mono);color:var(--primary);margin-right:6px}
+.note{transition:color .2s,background-color .2s}
+sup.fn{cursor:help;padding:0 2px}
+.doc:has(.fn1:hover) .nt1,.doc:has(.fn2:hover) .nt2,.doc:has(.fn3:hover) .nt3{color:var(--ink);background:var(--sel)}

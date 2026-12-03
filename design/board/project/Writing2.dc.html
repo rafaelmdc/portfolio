@@ -49,7 +49,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       </div>
       <sc-for list="{{years}}" as="y" hint-placeholder-count="2">
         <div style="padding-top: 18px">
-          <p style="padding-bottom: 10px"><span class="badge"><span>⎇ tag</span><span style="background: var(--peach); color: var(--ink); font-weight: 600">v{{y.year}}</span></span></p>
+          <p class="meta" style="padding-bottom: 6px; color: var(--ink)"><span style="color: var(--nG)">tag</span> v{{y.year}}</p>
           <sc-for list="{{y.posts}}" as="w" hint-placeholder-count="4">
             <a href="Post2.dc.html" class="wrow">
               <img class="gthumb" src="{{w.img}}" alt="">
