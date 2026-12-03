@@ -262,3 +262,11 @@
 .curlbar{transform-origin:left;transform:scaleX(0);animation:cb 1.6s steps(40) forwards}
 @keyframes cb{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.in-at,.fade-at{opacity:1!important;animation:none!important}.ascii,.scan-t{clip-path:none!important;animation:none!important}.out-at{display:none}}
+
+/* v2.5 · the boot covers the whole page, then the page builds itself */
+.boot{position:fixed;inset:0;z-index:50}
+.m .enter{opacity:0;animation:enter .7s cubic-bezier(.2,.7,.2,1) forwards;animation-timeline:auto}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gb-load .feat{animation:grow-x .55s cubic-bezier(.2,.7,.2,1) both;animation-timeline:auto;animation-delay:calc(4s + var(--i) * .09s)}
+.gb-load .flab{opacity:0;animation:ldin .3s ease forwards;animation-delay:calc(4.3s + var(--i) * .09s)}
+@media (prefers-reduced-motion:reduce){.m .enter,.gb-load .flab{opacity:1!important;animation:none!important;transform:none!important}.gb-load .feat{animation:none!important;transform:translateY(-50%)!important}}

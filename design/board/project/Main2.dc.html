@@ -16,9 +16,6 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </style>
 </helmet>
 <div class="m {{themeClass}}">
-<dc-import name="Nav2" active="home" hint-size="100%,68px"></dc-import>
-
-<section style="position: relative; overflow: hidden">
   <div class="boot" aria-hidden="true">
     <div style="animation-delay: .1s">rafael.os 2026.12 (tty1)</div>
     <div style="animation-delay: .45s">[ <span class="ok">  OK  </span> ] Mounted /home/rafael</div>
@@ -27,9 +24,12 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div style="animation-delay: 1.5s">[ <span class="wn"> WARN </span> ] useless-facts cache is full</div>
     <div style="animation-delay: 1.95s">rafael login: guest<span class="cursor"></span></div>
   </div>
+<div class="enter" style="animation-delay: 3.25s"><dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import></div>
+
+<section style="position: relative; overflow: hidden">
   <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000); mask-image: linear-gradient(90deg, transparent, #000 45%, #000)"><sc-for list="{{cols}}" as="c" hint-placeholder-count="30"><span class="rcol" style="left: {{c.x}}; color: {{c.color}}; opacity: {{c.o}}; animation-duration: {{c.d}}; animation-delay: {{c.dl}}">{{c.t}}</span></sc-for></div>
   <div class="wrap g2" style="position: relative; gap: 56px; align-items: center; padding-block: 88px 96px">
-    <div style="display: flex; flex-direction: column; gap: 26px">
+    <div class="enter" style="display: flex; flex-direction: column; gap: 26px; animation-delay: 3.4s">
       <p class="prompt">whoami <span style="color: var(--ink)">→ rafael · MSc Bioinformatics · biology ∩ data</span></p>
       <h1 class="t-hero" style="max-width: 14ch">I turn biological questions into <span class="hl">reproducible code.</span><span class="cursor" aria-hidden="true"></span></h1>
       <p class="t-lede">Hi, I’m <strong style="color: var(--ink); font-weight: 600">Rafael Correia</strong>. I build pipelines, atlases and tools that let scientists see exactly how a result was made, and check it.</p>
@@ -41,7 +41,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <span class="meta"><span style="color: var(--ink)">Now</span> · MSc at FCUP, gut-microbiome research at ESS Porto</span>
       </div>
     </div>
-    <div class="win" style="position: relative">
+    <div class="win enter" style="position: relative; animation-delay: 3.3s">
       <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">rafael.jpg</span><span style="margin-left: auto">526 × 526 · RGB</span></div>
       <div style="position: relative; aspect-ratio: 1 / 1; container-type: inline-size; background: #0B0C10; overflow: hidden"><pre class="ascii" aria-hidden="true" style="position: absolute; inset: 0; margin: 0; font-size: 2.3cqi; animation-delay: 3.2s">{{ascii}}</pre><img class="fade-at" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia in a lab coat" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: 4.5s"></div>
       <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #262838; font: 500 12px var(--mono); color: #8E90A6"><span>species: <span style="color: #5FD39A">Homo sapiens</span></span><span>loc: 41.15°N 8.61°W</span></div>
@@ -50,13 +50,13 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="wrap" style="padding-bottom: 72px">
-  <div class="gb">
+  <div class="gb gb-load enter" style="animation-delay: 3.7s">
     <div class="hdr"><span><b>rafael.v2026</b> · chrR:2,019–2,026 · 4 tracks</span><span>a career, in a genome browser</span></div>
     <div class="row" style="min-height: 34px"><div class="lab">year</div><div class="trk"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="8"><span style="position: absolute; left: {{t.x}}; top: 0; bottom: 0; border-left: 1px solid var(--border)"></span><span style="position: absolute; left: {{t.x}}; top: 9px; padding-left: 6px; font: 500 11.5px var(--mono); color: var(--muted)">{{t.y}}</span></sc-for></div></div>
     <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
       <div class="row" style="min-height: 58px"><div class="lab"><span style="color: {{tr.color}}">■</span> {{tr.name}}</div>
         <div class="trk" style="color: {{tr.color}}">
-          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: 38%"></span><span class="flab" style="left: {{f.x}}; top: calc(38% + 10px)">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: 0; bottom: 0; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></sc-for>
+          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: 38%; --i: {{f.i}}"></span><span class="flab" style="left: {{f.x}}; top: calc(38% + 10px)">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: 0; bottom: 0; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></sc-for>
         </div>
       </div>
     </sc-for>
@@ -220,6 +220,7 @@ class Component extends DCLogic {
       { name: 'projects', color: 'var(--primary)', f: [{ x: X(2025.1), w: W(2025.1, 2026.9), label: 'COMENI · Braidworks · PAARTA · Cladewright …', o: 0.85, span: '8 projects', info: 'pipelines, atlases, a game, a meta-analysis · see ~/work' }] }
     ];
     const allF = tracks.flatMap(t => t.f);
+    allF.forEach((f, i) => { f.i = i; });
     tracks.forEach(t => t.f.forEach(f => { f.pick = () => this.setState({ sel: f.label }); }));
     const sel = allF.find(f => f.label === this.state.sel) || allF[0];
     const FACTS = ['An octopus has three hearts, and two of them stop while it swims.', 'Strawberries are not berries. Bananas are.', 'Wombats produce cube-shaped droppings.', 'Tardigrades have survived exposure to the vacuum of space.', 'A teaspoon of soil holds more microbes than there are people on Earth.'];
