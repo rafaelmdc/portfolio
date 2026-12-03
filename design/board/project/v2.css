@@ -274,7 +274,7 @@
 /* ═════════ v2.6 · real typing, and quiet motion for inner pages ═════════ */
 /* turn off the old clip-path reveal on headings that now type */
 .m .typed,.m .typed-now{animation:none!important;clip-path:none!important}
-.ch{white-space:pre}
+.ch{white-space:normal}
 /* page titles type on load, one character at a time */
 .typed-now .ch{opacity:0;animation:chr .01s linear forwards;animation-delay:calc(var(--d, .35s) + var(--i) * 34ms)}
 .typed-now::after{content:"";display:inline-block;width:.5em;height:.9em;margin-left:.1em;vertical-align:-.06em;background:var(--primary);opacity:0;animation:chr .01s linear forwards,blink 1.1s steps(1) infinite;animation-delay:calc(var(--d, .35s) + var(--n) * 34ms),calc(var(--d, .35s) + var(--n) * 34ms)}
