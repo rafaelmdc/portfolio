@@ -435,3 +435,10 @@ sup.fn{cursor:help;padding:0 2px}
 .yn{white-space:pre}
 .yd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yi:hover .yd{white-space:normal}
+
+/* v2.20 · scroll-linked reveals always finish, even at the very end of a page */
+@supports (animation-timeline: view()){
+  .t-section:not(.typed){animation-range:entry 0% entry 100%}
+  .m .card,.m .win,.m .gb{animation-range:entry 0% entry 100%}
+  .feat{animation-range:entry 0% entry 100%}
+}
