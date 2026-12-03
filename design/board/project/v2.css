@@ -295,3 +295,7 @@
 @keyframes strand-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media (max-width:1100px){.rails::before,.rails::after{display:none}}
 @media (prefers-reduced-motion:reduce){.typed-now .ch,.sec .typed .ch{opacity:1!important;animation:none!important}.typed-now::after{opacity:1;animation:none}.typed-now .hl,.sec .typed .hl{background-color:var(--sel)!important;animation:none!important}.rails::before,.rails::after{animation:none!important}}
+
+/* v2.7 · rain loops seamlessly and reaches the first divider */
+.rcol{top:0;animation:rfall linear infinite}
+@keyframes rfall{from{transform:translateY(-50%)}to{transform:translateY(0)}}

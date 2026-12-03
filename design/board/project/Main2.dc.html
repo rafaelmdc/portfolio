@@ -26,8 +26,9 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 <div class="enter" style="animation-delay: 3.25s"><dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import></div>
 
-<section style="position: relative; overflow: hidden">
-  <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000); mask-image: linear-gradient(90deg, transparent, #000 45%, #000)"><sc-for list="{{cols}}" as="c" hint-placeholder-count="30"><span class="rcol" style="left: {{c.x}}; color: {{c.color}}; opacity: {{c.o}}; animation-duration: {{c.d}}; animation-delay: {{c.dl}}">{{c.t}}</span></sc-for></div>
+<div style="position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); mask-composite: intersect"><sc-for list="{{cols}}" as="c" hint-placeholder-count="30"><span class="rcol" style="left: {{c.x}}; color: {{c.color}}; opacity: {{c.o}}; animation-duration: {{c.d}}; animation-delay: {{c.dl}}">{{c.t}}</span></sc-for></div>
+<section style="position: relative">
   <div class="wrap g2" style="position: relative; gap: 56px; align-items: center; padding-block: 88px 96px">
     <div class="enter" style="display: flex; flex-direction: column; gap: 26px; animation-delay: 3.4s">
       <p class="prompt">whoami <span style="color: var(--ink)">→ rafael · MSc Bioinformatics · biology ∩ data</span></p>
@@ -49,14 +50,14 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom: 72px">
+<section class="wrap" style="position: relative; padding-bottom: 72px">
   <div class="gb gb-load enter" style="animation-delay: 3.7s">
     <div class="hdr"><span><b>rafael.v2026</b> · chrR:2,019–2,026 · 4 tracks</span><span>a career, in a genome browser</span></div>
     <div class="row" style="min-height: 34px"><div class="lab">year</div><div class="trk"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="8"><span style="position: absolute; left: {{t.x}}; top: 0; bottom: 0; border-left: 1px solid var(--border)"></span><span style="position: absolute; left: {{t.x}}; top: 9px; padding-left: 6px; font: 500 11.5px var(--mono); color: var(--muted)">{{t.y}}</span></sc-for></div></div>
     <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
-      <div class="row" style="min-height: 58px"><div class="lab"><span style="color: {{tr.color}}">■</span> {{tr.name}}</div>
+      <div class="row" style="min-height: {{tr.h}}"><div class="lab"><span style="color: {{tr.color}}">■</span> {{tr.name}}</div>
         <div class="trk" style="color: {{tr.color}}">
-          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: 38%; --i: {{f.i}}"></span><span class="flab" style="left: {{f.x}}; top: calc(38% + 10px)">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: 0; bottom: 0; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></sc-for>
+          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: {{f.top}}; --i: {{f.i}}"></span><span class="flab" style="left: {{f.x}}; top: {{f.ltop}}">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: {{f.btop}}; height: 38px; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></sc-for>
         </div>
       </div>
     </sc-for>
@@ -64,8 +65,9 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       <span style="color: var(--primary)">▸ {{sel.label}}</span><span style="color: var(--ink)">{{sel.span}}</span><span style="color: var(--muted)">{{sel.info}}</span>
     </div>
   </div>
-  <p class="note" style="margin-top: 10px">click a feature · tracks come from the CV snippets in the CMS; project features use each page's dates</p>
+  <p class="note" style="margin-top: 10px">click a feature · tracks come from the CV snippets in the CMS · project positions are illustrative until wired to each page’s dates</p>
 </section>
+</div>
 
 <section class="sec">
   <div class="wrap">
@@ -210,15 +212,24 @@ class Component extends DCLogic {
     let h = 3; const r = () => (h = h * 16807 % 2147483647) / 2147483647;
     const rain = Array.from({ length: 900 }, () => 'ACGT'[Math.floor(r() * 4)]).join('');
     const NC = ['var(--nA)', 'var(--nC)', 'var(--nG)', 'var(--nT)'];
-    const cols = Array.from({ length: 34 }, (_, i) => ({ x: `${(i / 34 * 100).toFixed(1)}%`, color: NC[i % 4], o: (0.10 + r() * 0.16).toFixed(2), d: `${(14 + r() * 18).toFixed(1)}s`, dl: `-${(r() * 20).toFixed(1)}s`, t: Array.from({ length: 46 }, () => 'ACGT'[Math.floor(r() * 4)]).join('') }));
-    const X = y => `${((y - 2019) / 8 * 100).toFixed(2)}%`, W = (a, b) => `${((b - a) / 8 * 100).toFixed(2)}%`;
+    const cols = Array.from({ length: 34 }, (_, i) => ({ x: `${(i / 34 * 100).toFixed(1)}%`, color: NC[i % 4], o: (0.10 + r() * 0.16).toFixed(2), d: `${(14 + r() * 18).toFixed(1)}s`, dl: `-${(r() * 20).toFixed(1)}s`, t: (q => q + q)(Array.from({ length: 80 }, () => 'ACGT'[Math.floor(r() * 4)]).join('')) }));
+    const X = y => `${((y - 2019) / 8 * 100).toFixed(2)}%`, W = (a, b) => `calc(${((b - a) / 8 * 100).toFixed(2)}% - 4px)`;
     const ticks = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map(y => ({ y: String(y), x: X(y) }));
     const tracks = [
       { name: 'education', color: 'var(--nC)', f: [{ x: X(2019), w: W(2019, 2022), label: 'Biotech course', o: 1, span: '2019–2022', info: 'Technological Course in Biotechnology · Colégio Internato dos Carvalhos' }, { x: X(2022), w: W(2022, 2025), label: 'BSc Biology', o: 1, span: '2022–2025', info: 'Faculdade de Ciências da Universidade do Porto' }, { x: X(2025), w: W(2025, 2026.9), label: 'MSc Bioinformatics', o: 1, span: '2025–present', info: 'Faculdade de Ciências da Universidade do Porto' }] },
       { name: 'research', color: 'var(--nA)', f: [{ x: X(2021), w: W(2021, 2022), label: 'ICBAS', o: 1, span: '2021–2022', info: 'Research trainee · compounds from Aspergillus stellatus' }, { x: X(2024), w: W(2024, 2025), label: 'i3S · polyQ', o: 1, span: '2024–2025', info: 'Research trainee · polyglutamine pipelines across Deuterostome genomes' }, { x: X(2025), w: W(2025, 2026.9), label: 'ESS · gut microbiome', o: 1, span: '2025–present', info: 'Researcher · microbiome and neurological/psychiatric disorders' }] },
       { name: 'awards', color: 'var(--nG)', f: [{ x: X(2024.7), w: '10px', label: 'IJUP Best Poster', o: 1, span: '18th IJUP', info: 'Best Poster Communication · polyQ work' }] },
-      { name: 'projects', color: 'var(--primary)', f: [{ x: X(2025.1), w: W(2025.1, 2026.9), label: 'COMENI · Braidworks · PAARTA · Cladewright …', o: 0.85, span: '8 projects', info: 'pipelines, atlases, a game, a meta-analysis · see ~/work' }] }
+      { name: 'projects', color: 'var(--primary)', lanes: 4, f: [
+        { lane: 0, x: X(2024.3), w: W(2024.3, 2024.7), label: 'Neuro · AI', o: 0.9, span: 'illustrative dates', info: 'Maria de Sousa scholarship · iiiUC and European Researchers’ Night' },
+        { lane: 0, x: X(2025.3), w: W(2025.3, 2026.9), label: 'COMENI', o: 1, span: 'illustrative dates', info: 'auditable workspace for Nextflow pipelines · flagship' },
+        { lane: 1, x: X(2025.4), w: W(2025.4, 2026.2), label: 'Braidworks', o: 0.9, span: 'illustrative dates', info: 'typed planner for routes between biological data sources' },
+        { lane: 1, x: X(2026.3), w: W(2026.3, 2026.9), label: 'Cladewright', o: 0.9, span: 'illustrative dates', info: 'daily taxonomy game that builds a phylogeny from each answer' },
+        { lane: 2, x: X(2024.6), w: W(2024.6, 2025.6), label: 'PAARTA & PAASTA', o: 0.9, span: 'illustrative dates', info: 'homorepeat pipeline and atlas across annotated genomes' },
+        { lane: 2, x: X(2025.8), w: W(2025.8, 2026.4), label: 'AllerBiome', o: 0.9, span: 'illustrative dates', info: 'design proposal for traceable allergy-microbiome evidence' },
+        { lane: 3, x: X(2025.2), w: W(2025.2, 2026.0), label: 'Airway 16S', o: 0.9, span: 'illustrative dates', info: '33 public 16S cohorts, one pre-specified microbial balance' },
+        { lane: 3, x: X(2026.1), w: W(2026.1, 2026.8), label: 'Disease spread', o: 0.9, span: 'illustrative dates', info: 'multilayer simulation over Europe’s air, land and ferry networks' }] }
     ];
+    tracks.forEach(t => { const L = t.lanes || 1; t.h = `${24 + L * 44}px`; t.f.forEach(f => { const c = 22 + (f.lane || 0) * 44; f.top = `${c}px`; f.ltop = `${c + 10}px`; f.btop = `${c - 12}px`; }); });
     const allF = tracks.flatMap(t => t.f);
     allF.forEach((f, i) => { f.i = i; });
     tracks.forEach(t => t.f.forEach(f => { f.pick = () => this.setState({ sel: f.label }); }));
