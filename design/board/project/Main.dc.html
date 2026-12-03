@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rafael Correia, home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./marginalia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav" active="home" hint-size="100%,68px"></dc-import>
+
+<section style="position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0; font: 500 15px/2.1 var(--mono); color: var(--primary); opacity: 0.09; letter-spacing: 1.2em; word-break: break-all; padding: 12px; pointer-events: none">{{rain}}</div>
+  <div class="wrap g2" style="position: relative; gap: 56px; align-items: center; padding-block: 88px 96px">
+    <div style="display: flex; flex-direction: column; gap: 26px">
+      <p class="meta" style="color: var(--primary); letter-spacing: .06em">§0 — MSc Bioinformatics · biology ∩ data</p>
+      <h1 class="t-hero" style="max-width: 14ch">I turn biological questions into <span class="hl">reproducible code.</span></h1>
+      <p class="t-lede">Hi, I’m <strong style="color: var(--ink); font-weight: 600">Rafael Correia</strong>. I build pipelines, atlases and tools that let scientists see exactly how a result was made, and check it.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <a class="btn" href="Work.dc.html">↗ See the work</a>
+        <a class="btn-ghost" href="About.dc.html">↓ Timeline and CV</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 6px">
+        <span class="meta"><span style="color: var(--ink)">Now</span> · MSc at FCUP, gut-microbiome research at ESS Porto</span>
+      </div>
+    </div>
+    <div style="position: relative">
+      <img src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia in a lab coat" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow)">
+      <span class="pin" style="left: -18px; bottom: 44px"><b>1</b>still owns a lab coat</span>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">§1 — Flagship</p>
+    <a href="Case.dc.html" class="plate" style="color: var(--ink)">
+      <div style="position: relative; border-radius: 16px; overflow: hidden; background: #0E1016; border: 1px solid var(--border); box-shadow: var(--shadow); padding: 18px">
+        <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI pipeline builder with an RNA-seq workflow" style="display: block; width: 100%; height: auto; border-radius: 8px">
+        <span class="pin" style="top: 32%; left: 6%"><b>1</b>tools declared as contracts</span>
+        <span class="pin" style="top: 62%; left: 40%"><b>2</b>open choices wait for you</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="meta">Pipelines and tools · 2025–now · alpha</p>
+        <h2 class="t-title">COMENI</h2>
+        <p style="font-size: 19px; line-height: 1.55; color: var(--soft)">An auditable workspace for building Nextflow pipelines, where <span class="hl">every step records why it was chosen</span>.</p>
+        <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; font-size: 15px">
+          <span class="meta" style="padding-top: 3px">problem</span><span style="color: var(--soft)">Pipeline builders hide why a step or parameter was picked.</span>
+          <span class="meta" style="padding-top: 3px">my part</span><span style="color: var(--soft)">Product and technical design, Python packages, React UI, APIs.</span>
+          <span class="meta" style="padding-top: 3px">result</span><span style="color: var(--soft)">Plain Nextflow, plus a portable record of every decision.</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px"><span class="cite">[case study]</span><span class="cite">[source]</span><span class="cite">[docs]</span></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">§2 — Selected work</p>
+    <div class="stack-sm" style="display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 32px">
+      <h2 class="t-section" style="max-width: 20ch">Tools, atlases and analyses, <span class="hl">mostly about checking things</span></h2>
+      <a href="Work.dc.html">All work →</a>
+    </div>
+    <div class="g2">
+      <sc-for list="{{featured}}" as="p" hint-placeholder-count="2">
+        <a href="Case.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
+          <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border)"><dc-import name="Figure" kind="{{p.fig}}" caption="{{p.figcap}}" hint-size="100%,100%"></dc-import></div>
+          <div style="padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 10px">
+            <p class="meta">{{p.meta}}</p>
+            <h3 class="t-sub">{{p.title}}</h3>
+            <p class="t-small">{{p.sub}}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 7px; padding-top: 4px"><sc-for list="{{p.tags}}" as="t" hint-placeholder-count="3"><span class="chip">{{t}}</span></sc-for></div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+    <div style="margin-top: 36px">
+      <sc-for list="{{rest}}" as="r" hint-placeholder-count="5">
+        <a href="Case.dc.html" class="biblio" style="color: var(--ink)">
+          <span class="meta yr">{{r.year}}</span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.25">{{r.title}}</span><span class="t-small">{{r.sub}}</span></span>
+          <span style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end"><span class="cite">[case]</span><sc-if value="{{r.src}}" hint-placeholder-val="{{ true }}"><span class="cite">[source]</span></sc-if></span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">§3 — How I got here</p>
+    <div class="doc">
+      <div>
+        <h2 class="t-section" style="max-width: 18ch; margin-bottom: 36px">From pipetting to pipelines, <span class="hl">in three moves</span></h2>
+        <div class="g3" style="gap: 32px">
+          <div style="display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--c-bio); padding-top: 16px"><span class="meta">2019–2022</span><h3 class="t-sub">The bench</h3><p class="t-small">Biotechnology course, then a traineeship at ICBAS purifying compounds from <em>Aspergillus stellatus</em>: chromatography, NMR, mass spec.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--primary); padding-top: 16px"><span class="meta">2022–2025</span><h3 class="t-sub">The switch</h3><p class="t-small">BSc Biology at FCUP and a traineeship at i3S writing pipelines for polyglutamine tracts across Deuterostome genomes.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--c-comp); padding-top: 16px"><span class="meta">2025–now</span><h3 class="t-sub">The tools</h3><p class="t-small">MSc Bioinformatics at FCUP, gut-microbiome research at ESS Porto, and COMENI and Braidworks on the side.</p></div>
+        </div>
+      </div>
+      <div class="margin" style="display: flex; flex-direction: column; gap: 22px; padding-top: 96px">
+        <p class="note"><span class="n">a</span>The polyQ work won Best Poster at the 18th IJUP, the University of Porto Young Researchers Meeting.</p>
+        <p class="note"><span class="n">b</span>Every project since has the same itch: I want to see how a number was produced.</p>
+        <a href="About.dc.html" class="note" style="border-color: var(--hl); color: var(--primary)">Full timeline and CV →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">§4 — Writing</p>
+    <div class="doc">
+      <div>
+        <div class="stack-sm" style="display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 20px">
+          <h2 class="t-section">Notes from the lab bench and the terminal</h2>
+          <a href="Writing.dc.html">All writing →</a>
+        </div>
+        <sc-for list="{{posts}}" as="w" hint-placeholder-count="3">
+          <a href="Post.dc.html" style="display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 18px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--border); color: var(--ink)">
+            <span class="chip" style="justify-self: start; background: {{w.bg}}">{{w.kind}}</span>
+            <span style="font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.25">{{w.title}}</span>
+            <span class="meta" style="white-space: nowrap">{{w.meta}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <div class="margin" style="padding-top: 76px">
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: none; background: var(--sky); border-color: transparent">
+          <span class="meta" style="color: var(--ink)">Useless fact #14</span>
+          <p style="font-family: var(--display); font-size: 19px; line-height: 1.3">An octopus has three hearts, and two of them stop while it swims.</p>
+          <span class="meta">A new one every visit.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-block: 56px">
+  <div class="wrap stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center">
+    <span class="meta">Recognition and places</span>
+    <sc-for list="{{proof}}" as="x" hint-placeholder-count="5">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: var(--display); font-weight: 500; font-size: 19px">{{x.a}}</span><span class="meta">{{x.b}}</span></span>
+    </sc-for>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
+    <p class="eyebrow" style="width: 100%; max-width: 520px">§5 — Contact</p>
+    <h2 class="t-title" style="max-width: 18ch">Let’s make scientific research <span class="hl">easier to reproduce.</span></h2>
+    <p class="t-lede" style="text-align: center">Thesis projects, research internships, or a pipeline that needs a second pair of eyes.</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+      <a class="btn" href="About.dc.html">✦ Email me</a><a class="btn-ghost" href="About.dc.html">↗ GitHub</a><a class="btn-ghost" href="About.dc.html">↗ LinkedIn</a><a class="btn-ghost" href="About.dc.html">↓ CV (PDF)</a>
+    </div>
+  </div>
+</section>
+<dc-import name="Footer" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":4300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    let h = 3; const r = () => (h = h * 16807 % 2147483647) / 2147483647;
+    const rain = Array.from({ length: 900 }, () => 'ACGT'[Math.floor(r() * 4)]).join('');
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      rain,
+      featured: [
+        { title: 'PAARTA & PAASTA', meta: 'Evolution and genomes · pipeline + atlas', sub: 'A Nextflow pipeline and a web atlas for browsing homorepeats, codon usage, taxonomy and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'comparative genomics'], fig: 'repeats', figcap: 'Fig. 1 · repeat length by lineage' },
+        { title: 'A shared airway-microbiome signal', meta: 'Microbiome · meta-analysis', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis', 'reproducibility'], fig: 'forest', figcap: 'Fig. 1 · effect per cohort' }
+      ],
+      rest: [
+        { year: 'tool', title: 'Braidworks', sub: 'A typed planner that finds and executes routes between biological data sources.', src: true },
+        { year: 'model', title: 'Disease spread on Europe’s transport network', sub: 'A multilayer simulation of disease spread through air, land and ferry networks.', src: true },
+        { year: 'game', title: 'Cladewright', sub: 'A daily taxonomy game that builds a phylogenetic tree from each answer.', src: true },
+        { year: 'proposal', title: 'AllerBiome', sub: 'A design proposal for turning scattered allergy-microbiome studies into traceable evidence.', src: false },
+        { year: 'outreach', title: 'Neuroplasticity and learning in the age of AI', sub: 'A Maria de Sousa scholarship week at iiiUC, and a bilingual activity for European Researchers’ Night.', src: false }
+      ],
+      posts: [
+        { kind: 'essay', bg: 'var(--hl)', title: 'Why a pipeline should outlive the registry that built it', meta: 'Nov · 8 min' },
+        { kind: 'field note', bg: 'var(--peach)', title: 'What 33 public 16S cohorts taught me about metadata', meta: 'Oct · 3 min' },
+        { kind: 'til', bg: 'var(--mint)', title: 'Counting polyQ tracts without fooling yourself', meta: 'Sep · 2 min' }
+      ],
+      proof: [
+        { a: 'Best Poster, 18th IJUP', b: 'University of Porto' },
+        { a: 'Maria de Sousa scholarship', b: 'iiiUC, Coimbra' },
+        { a: 'i3S', b: 'Research trainee' },
+        { a: 'ESS Porto', b: 'Researcher' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

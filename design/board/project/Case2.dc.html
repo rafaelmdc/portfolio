@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>COMENI case study</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav2" active="work" hint-size="100%,68px"></dc-import>
+
+<header class="wrap" style="padding-block: 64px 36px; display: flex; flex-direction: column; gap: 18px">
+  <a href="Work2.dc.html" class="prompt">cat ~/work/comeni/README.md</a>
+  <h1 class="t-hero" style="font-size: clamp(48px, 7vw, 96px)">COMENI</h1>
+  <p class="t-lede" style="font-size: clamp(19px, 1.8vw, 23px); max-width: 44ch">An auditable workspace for building, reviewing and running Nextflow pipelines, where <span class="hl">every step records why it was chosen</span>.</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="badge"><span>status</span><span style="background: var(--peach); color: var(--ink)">alpha</span></span><span class="badge"><span>role</span><span style="background: var(--sel); color: var(--ink)">lead</span></span><span class="badge"><span>emits</span><span style="background: var(--sky); color: var(--ink)">nextflow</span></span><span class="badge"><span>k8s/batch</span><span style="background: var(--border); color: var(--muted)">planned</span></span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 4px">
+    <span class="meta"><span style="color: var(--ink)">Role</span> · product and technical lead</span>
+    <span class="meta"><span style="color: var(--ink)">Status</span> · alpha, local construction works</span>
+    <span class="meta"><span style="color: var(--ink)">Stack</span> · Nextflow, Python, FastAPI, React, PostgreSQL</span>
+  </div>
+</header>
+
+<section class="wrap" style="padding-bottom: 20px">
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="position: relative; border-radius: 18px; overflow: hidden; background: #0E1016; padding: clamp(14px, 2.4vw, 36px); box-shadow: var(--shadow)">
+      <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder assembling an RNA-seq workflow" style="display: block; width: 100%; height: auto; border-radius: 10px">
+      <span class="pin" style="top: 30%; left: 4%"><b>1</b>inputs declared with their state</span>
+      <span class="pin" style="top: 46%; left: 38%"><b>2</b>STAR → featureCounts, resolved backwards</span>
+      <span class="pin" style="top: 22%; right: 4%"><b>3</b>decision panel</span>
+      <span style="position: absolute; left: 22px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: #ECEAF2; background: rgba(14,16,22,.82); border: 1px solid #383846; border-radius: 99px; padding: 6px 12px">▶ 0:40 · building RNA-seq counts</span>
+    </div>
+    <figcaption class="meta">Fig. 1 · The builder shows the workflow and its data connections while it is being assembled. The loop is a CMS video block with a poster frame.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap" style="padding-block: 40px 20px">
+  <div class="g3 card" style="padding: 26px 28px; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><span class="meta" style="color: var(--primary)">The problem</span><p style="color: var(--soft); font-size: 16px">Pipeline builders hide why a step or parameter was chosen, and model-generated workflows make that worse.</p></div>
+    <div style="display: flex; flex-direction: column; gap: 8px; border-left: 1px solid var(--border); padding-left: 24px"><span class="meta" style="color: var(--primary)">What I built</span><p style="color: var(--soft); font-size: 16px">Tools, measurements and data requirements as declared contracts. Deterministic rules settle supported choices and ask about the rest.</p></div>
+    <div style="display: flex; flex-direction: column; gap: 8px; border-left: 1px solid var(--border); padding-left: 24px"><span class="meta" style="color: var(--primary)">The result</span><p style="color: var(--soft); font-size: 16px">Ordinary Nextflow, plus a portable record of the inputs, decisions and reasons behind it. Usable outside the app.</p></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-block: 56px 40px">
+  <div class="doc">
+    <article class="prose">
+      <p class="meta" style="margin-bottom: 14px">What I own</p>
+      <p>I lead the product and technical design and the work across the Python packages, React interface, APIs, registry schemas, documentation and deployment. The project forced me to turn broad principles such as <span class="hl">reproducibility and human oversight</span> into concrete invariants, diagnostics and tests.</p>
+      <h2 class="t-section" style="margin: 1.4em 0 .5em">The rule I built around</h2>
+      <p>A system should decide only what its evidence supports. COMENI gives tools semantic contracts: not just “this module accepts a BAM”, but which state that BAM must be in, what the module produces, which parameters it exposes and where the declaration came from.<sup class="meta" style="color: var(--primary)">1</sup></p>
+      <p>Closed vocabularies make a misspelt or impossible state fail when the registry loads, rather than halfway through a run.</p>
+      <figure style="margin: 2em 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="aspect-ratio: 16 / 7; border: 1px solid var(--border); border-radius: 14px; overflow: hidden"><dc-import name="Figure2" kind="dag" caption="Fig. 2 · contracts become edges" hint-size="100%,100%"></dc-import></div>
+        <figcaption class="meta">The resolver works backwards from the requested outputs to the available inputs.</figcaption>
+      </figure>
+      <h2 class="t-section" style="margin: 1.4em 0 .5em">Construction is a resolution problem</h2>
+      <p>Contracts become edges in a capability graph; data measurements and cited rules narrow the candidates. <span class="hl">A genuine tie becomes an ambiguity for review.</span> It never becomes a lucky first item from a list.</p>
+      <blockquote style="margin: 1.6em 0; border-left: 3px solid var(--peach); padding-left: 20px"><p style="font-family: var(--display); font-style: italic; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.25; color: var(--ink); margin: 0">The product is not a screenshot of a graph. It is Nextflow plus the evidence needed to understand how it came to exist.</p></blockquote>
+      <h2 class="t-section" style="margin: 1.4em 0 .5em">Where AI is useful, and where I don’t trust it</h2>
+      <p>A model can help interpret an underspecified goal or explain a choice. It cannot invent a tool, state or parameter that the loaded registry does not declare.<sup class="meta" style="color: var(--primary)">2</sup> Model suggestions pass through the same typed boundary as manual choices.</p>
+    </article>
+    <aside class="margin" style="display: flex; flex-direction: column; gap: 26px; padding-top: 34px">
+      <p class="note"><span class="n">↑</span>This is what a hiring reader looks for first, so it sits at the top of the story.</p>
+      <p class="note" style="margin-top: 150px"><span class="n">1</span>In practice: coordinate-sorted, indexed, aligned by STAR, with read groups.</p>
+      <p class="note" style="margin-top: 330px"><span class="n">2</span>The registry is the boundary. Anything outside it is a question for the researcher, not a guess.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: 40px">
+  <div class="card" style="overflow: hidden">
+    <button type="button" onClick="{{toggle}}" aria-expanded="{{openStr}}" style="width: 100%; min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 26px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink)">
+      <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 500; font-size: 26px">The architecture</span><span class="t-small">Mendel, Wiener and the registry, for readers who want the internals.</span></span>
+      <span class="btn-ghost" style="pointer-events: none; min-height: 40px">{{label}}</span>
+    </button>
+    <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+      <div class="prose" style="padding: 0 26px 26px; display: flex; flex-direction: column; gap: 16px">
+        <p>I split construction from execution. Mendel resolves a goal into a saved pipeline, validates the serialisation round trip and emits ordinary Nextflow. Wiener launches that artifact and projects execution events into run state.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span class="chip" style="background: var(--hl)">goal</span><span class="meta">→</span><span class="chip" style="background: var(--sky)">Mendel · resolve</span><span class="meta">→</span><span class="chip">saved pipeline</span><span class="meta">→</span><span class="chip" style="background: var(--peach)">Nextflow</span><span class="meta">→</span><span class="chip" style="background: var(--sky)">Wiener · run</span>
+        </div>
+        <pre style="margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font: 13px/1.6 var(--mono); color: var(--ink)">comeni resolve goals/rnaseq-counts.yaml --registry ./registry
+comeni emit --out pipeline/  # plain main.nf + decisions.json</pre>
+        <p class="meta">Example commands are illustrative; the CMS code block takes the real ones.</p>
+      </div>
+    </sc-if>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: 56px">
+  <div class="doc">
+    <div class="prose">
+      <h2 class="t-section" style="margin-bottom: .5em">Current status</h2>
+      <p>COMENI is alpha, pre-MVP software, and I prefer saying that plainly. Local construction and execution work today. Kubernetes and AWS Batch profiles can be generated but are not yet integrated launch targets.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px"><a class="btn" href="Case2.dc.html">git clone comeni</a><a class="btn-ghost" href="Work2.dc.html">cd ..</a></div>
+    </div>
+    <aside class="margin"><p class="note"><span class="n">i</span>Honest status lines build more trust than polished claims. Keep this section on every case study.</p></aside>
+  </div>
+</section>
+
+<section class="sec" style="padding-block: 56px">
+  <div class="wrap">
+    <p class="meta" style="margin-bottom: 18px">Related</p>
+    <div class="g3">
+      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9"><dc-import name="Figure2" kind="dag" caption="Braidworks" hint-size="100%,100%"></dc-import></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Braidworks</p></a>
+      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9"><dc-import name="Figure2" kind="repeats" caption="PAARTA & PAASTA" hint-size="100%,100%"></dc-import></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">PAARTA &amp; PAASTA</p></a>
+      <a href="Post2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9; background: var(--hl); display: grid; place-items: center; font-family: var(--display); font-size: 22px; padding: 18px; text-align: center">Why a pipeline should outlive its registry</div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Essay · 8 min</p></a>
+    </div>
+  </div>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"technicalOpen":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":4600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: null }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const open = this.state.open ?? (this.props.technicalOpen ?? false);
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      open, openStr: String(open), label: open ? 'Hide ▴' : 'Show ▾',
+      toggle: () => this.setState({ open: !open })
+    };
+  }
+}
+</script>
+</body>
+</html>

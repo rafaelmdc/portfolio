@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Essay</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./marginalia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav" active="writing" hint-size="100%,68px"></dc-import>
+<div style="height: 3px; background: var(--border)"><div style="width: {{progress}}; height: 100%; background: var(--primary)"></div></div>
+
+<header class="wrap" style="padding-block: 72px 44px">
+  <div style="max-width: 820px; display: flex; flex-direction: column; gap: 18px">
+    <a href="Writing.dc.html" class="meta" style="color: var(--primary); letter-spacing: .06em">§ — Writing / essay</a>
+    <h1 class="t-title">Why a pipeline should outlive the registry that built it</h1>
+    <p class="t-lede">What it takes for a generated workflow to stay understandable after the tool that generated it is gone.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 20px"><span class="meta">Nov 2026</span><span class="meta">8 min read</span><span class="meta">pipelines · reproducibility</span></div>
+  </div>
+</header>
+
+<section class="wrap" style="padding-bottom: 56px">
+  <div class="doc">
+    <article class="prose" style="max-width: 700px">
+      <p><span style="float: left; font-family: var(--display); font-size: 74px; line-height: .86; padding: 6px 10px 0 0; color: var(--primary)">E</span>very pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>
+      <p>When I started building COMENI, I gave myself one rule: <span class="hl">the output has to make sense without COMENI.</span> If the tool disappeared tomorrow, a researcher should still be able to read the pipeline and understand how it came to exist.<sup class="meta" style="color: var(--primary)">1</sup></p>
+      <h2 class="t-section" style="margin: 1.4em 0 .5em">A pipeline is a set of decisions</h2>
+      <p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one. Code records the first three. Almost nothing records the fourth.</p>
+      <figure style="margin: 2em 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="aspect-ratio: 16 / 8; border: 1px solid var(--border); border-radius: 14px; overflow: hidden"><dc-import name="Figure" kind="dag" caption="Fig. 1 · each edge carries its reason" hint-size="100%,100%"></dc-import></div>
+        <figcaption class="meta">The same workflow, with every edge annotated by the rule that chose it.</figcaption>
+      </figure>
+      <div style="margin: 1.6em 0; border-radius: 12px; background: var(--sky); padding: 16px 18px; display: flex; gap: 12px">
+        <span class="meta" style="color: var(--ink)">note</span>
+        <p style="margin: 0; font-size: 16px; color: var(--ink)">A decision record does not need to be clever. A small JSON file next to <code style="font-family: var(--mono); font-size: 14px">main.nf</code> is enough, as long as every step points to it.</p>
+      </div>
+      <h2 class="t-section" style="margin: 1.4em 0 .5em">What “outlive” means in practice</h2>
+      <p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool. <span class="hl">A laboratory can archive one artifact</span> and still review it in five years.<sup class="meta" style="color: var(--primary)">2</sup></p>
+      <pre style="margin: 1.4em 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; font: 13.5px/1.6 var(--mono); color: var(--ink)">pipeline/
+├── main.nf            # plain Nextflow
+├── nextflow.config
+└── decisions.json     # why each step is there</pre>
+      <p class="meta">Sample essay, written from your COMENI page to show the reading layout.</p>
+    </article>
+    <aside class="margin" style="display: flex; flex-direction: column; gap: 26px; padding-top: 150px">
+      <p class="note"><span class="n">1</span>This is the same principle behind the “Current status” section on every case study: say what is true now.</p>
+      <p class="note" style="margin-top: 420px"><span class="n">2</span>Five years is roughly how long a PhD lasts, and how long a reviewer may come back with questions.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: 72px">
+  <div class="g2">
+    <a href="Post.dc.html" class="card lift" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; color: var(--ink)"><span class="meta">← Older</span><span style="font-family: var(--display); font-weight: 500; font-size: 21px">A taxonomy game is a phylogeny in disguise</span></a>
+    <a href="Post.dc.html" class="card lift" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; text-align: right; color: var(--ink)"><span class="meta">Newer →</span><span style="font-family: var(--display); font-weight: 500; font-size: 21px">What 33 public 16S cohorts taught me about metadata</span></a>
+  </div>
+  <div class="card stack-sm" style="margin-top: 22px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: none">
+    <p style="font-family: var(--display); font-weight: 500; font-size: 21px">Part of the COMENI story</p>
+    <a class="btn-ghost" href="Case.dc.html">Read the case study →</a>
+  </div>
+</section>
+<dc-import name="Footer" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"progress":{"editor":"range","min":0,"max":100,"step":1,"unit":"%","default":34},"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themeClass: (this.props.theme ?? 'light') === 'dark' ? 'dark' : '', progress: `${this.props.progress ?? 34}%` };
+  }
+}
+</script>
+</body>
+</html>

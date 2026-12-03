@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About and CV</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav2" active="about" hint-size="100%,68px"></dc-import>
+
+<section class="wrap g2" style="gap: 56px; align-items: center; padding-block: 72px 64px">
+  <div style="display: flex; flex-direction: column; gap: 22px">
+    <p class="prompt">cat about.md</p>
+    <h1 class="t-title">I create pipelines that connect biology with <span class="hl">clean, interpretable code.</span></h1>
+    <p class="t-lede">I’m a bioinformatics student interested in using data and code to study biological systems. My work focuses on data-driven biology, bringing informatics and evolutionary insight into structured, reproducible analyses.</p>
+    <blockquote style="margin: 0; border-left: 3px solid var(--peach); padding-left: 18px"><p style="font-family: var(--display); font-style: italic; font-size: 24px; line-height: 1.3">“Equal parts biologist, coder, and a connoisseur of useless facts.”</p></blockquote>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px"><a class="btn" href="About2.dc.html">cat cv.pdf</a><a class="btn-ghost" href="About2.dc.html">mail rafael</a></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 18px">
+    <img src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia" style="display: block; width: 100%; max-width: 440px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); justify-self: end">
+    <div class="win" style="max-width: 440px">
+      <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">neofetch</span></div>
+      <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 14px 16px; font: 13px/1.6 var(--mono)">
+        <pre style="margin: 0; padding: 0; color: #A78BFA; font: 13px/1.25 var(--mono)">  A   T
+   \ /
+    X
+   / \
+  G   C
+   \ /
+    X
+   / \
+  T   A</pre>
+        <div style="display: flex; flex-direction: column"><span><span class="k">rafael</span>@<span class="k">porto</span></span><span class="c">-------------</span>
+          <sc-for list="{{glance}}" as="g" hint-placeholder-count="6"><span><span class="b">{{g.k}}</span>: <span style="color: var(--panel-ink)">{{g.v}}</span></span></sc-for>
+          <span style="display: flex; gap: 0; margin-top: 8px"><span style="width: 18px; height: 12px; background: #5FD39A"></span><span style="width: 18px; height: 12px; background: #7AA2FF"></span><span style="width: 18px; height: 12px; background: #F2B35B"></span><span style="width: 18px; height: 12px; background: #FF7A6E"></span><span style="width: 18px; height: 12px; background: #A78BFA"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">history <span style="color: var(--muted)">· git log --graph</span></p>
+    <div class="doc">
+      <div class="g2" style="gap: 48px">
+        <sc-for list="{{cols}}" as="col" hint-placeholder-count="2">
+          <div>
+            <p class="meta" style="margin-bottom: 20px">// {{col.title}}</p>
+            <div style="border-left: 1px solid var(--border); margin-left: 6px; display: flex; flex-direction: column; gap: 34px">
+              <sc-for list="{{col.items}}" as="t" hint-placeholder-count="3">
+                <div style="position: relative; padding-left: 26px; display: flex; flex-direction: column; gap: 7px">
+                  <span style="position: absolute; left: -7px; top: 7px; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 2px solid var(--primary)"></span>
+                  <h3 class="t-sub" style="font-size: 22px">{{t.title}}</h3>
+                  <span class="chip" style="align-self: flex-start; background: var(--hl)">{{t.years}}</span>
+                  <p class="meta" style="font-style: italic">{{t.place}}</p>
+                  <p style="font-size: 16px; color: var(--soft)">{{t.text}}</p>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <aside class="margin" style="display: flex; flex-direction: column; gap: 22px; padding-top: 40px">
+        <p class="note"><span class="n">a</span>The polyQ pipelines earned a Best Poster Communication distinction at the 18th IJUP.</p>
+        <p class="note" style="margin-top: 120px"><span class="n">b</span>The point where I stopped isolating compounds and started counting them.</p>
+        <p class="note" style="margin-top: 120px"><span class="n">c</span>Biology first, then code. The order shows in how I design tools.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="eyebrow">skills</p>
+    <div class="g2" style="gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h3 class="t-sub"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c-comp); margin-right: 10px; vertical-align: 3px"></span>Computational</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{comp}}" as="s" hint-placeholder-count="8"><span style="font-size: 15px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface)">{{s}}</span></sc-for></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h3 class="t-sub"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c-bio); margin-right: 10px; vertical-align: 3px"></span>Biology</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{bio}}" as="s" hint-placeholder-count="4"><span style="font-size: 15px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface)">{{s}}</span></sc-for></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap g2" style="gap: 40px">
+    <div class="card" style="padding: 26px; display: flex; flex-direction: column; gap: 14px">
+      <p class="meta" style="color: var(--primary)">§3 — Recognition</p>
+      <div style="display: flex; flex-direction: column"><span style="font-family: var(--display); font-weight: 500; font-size: 21px">Best Poster Communication</span><span class="t-small">18th IJUP, University of Porto Young Researchers Meeting</span></div>
+      <div style="display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 14px"><span style="font-family: var(--display); font-weight: 500; font-size: 21px">Maria de Sousa scholarship</span><span class="t-small">A week at iiiUC, Coimbra, and an activity for European Researchers’ Night</span></div>
+    </div>
+    <a href="Uses2.dc.html" class="card lift" style="padding: 26px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); background: var(--mint); border-color: transparent; box-shadow: none">
+      <p class="meta" style="color: var(--ink)">§4 — Uses</p>
+      <h3 class="t-sub">The tools, hardware and software I actually reach for</h3>
+      <p class="t-small" style="color: var(--soft)">Editor, terminal, pipeline stack and the hardware behind them, straight from your Uses page in the CMS.</p>
+      <span style="color: var(--primary); font-weight: 500">See the list →</span>
+    </a>
+  </div>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"$preview":{"width":1440,"height":3600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      glance: [{ k: 'OS', v: 'Fedora Linux' }, { k: 'Shell', v: 'zsh' }, { k: 'Role', v: 'MSc Bioinformatics @ FCUP' }, { k: 'Focus', v: 'genomics · microbiome' }, { k: 'Langs', v: 'Python, R, Rust' }, { k: 'Uptime', v: 'coding since 2021' }, { k: 'Projects', v: '8 shipped' }],
+      cols: [
+        { title: 'research & experience', items: [
+          { title: 'Researcher', years: '2025 — Present', place: 'Escola Superior de Saúde · Porto', text: 'Systematic research on the human gut microbiome and its associations with neurological and psychiatric disorders; a curated microbiome–disease database.' },
+          { title: 'Research Trainee', years: '2024 — 2025', place: 'Instituto de Investigação e Inovação em Saúde · Porto', text: 'Computational pipelines for polyglutamine tracts across Deuterostome genomes, with an SQLite database and statistics on codon usage.' },
+          { title: 'Research Trainee', years: '2021 — 2022', place: 'Instituto de Ciências Biomédicas Abel Salazar · Porto', text: 'Isolating and purifying compounds from Aspergillus stellatus: chromatography, NMR and mass spectrometry.' }
+        ] },
+        { title: 'education', items: [
+          { title: 'Master’s in Bioinformatics', years: '2025 — Present', place: 'Faculdade de Ciências da Universidade do Porto', text: 'Shifting focus toward human health: using analytical tools to study how the microbiome influences disease and wellbeing.' },
+          { title: 'Bachelor of Biology', years: '2022 — 2025', place: 'Faculdade de Ciências da Universidade do Porto', text: 'Evolutionary dynamics and taxonomy, with an informatics minor.' },
+          { title: 'Technological Course in Biotechnology', years: '2019 — 2022', place: 'Colégio Internato dos Carvalhos · Porto', text: 'Laboratory techniques, biomolecular processes and applied life-sciences fundamentals.' }
+        ] }
+      ],
+      comp: ['Python', 'General Bioinformatics', 'SQL & Databases', 'Docker', 'Data Science', 'Git & Version Control', 'Rust', 'R'],
+      bio: ['Genetics & Molecular Biology', 'Organism Biology & Taxonomy', 'Ecology & Evolution', 'Physiology & Microbiology']
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav2" active="work" hint-size="100%,68px"></dc-import>
+
+<header class="wrap doc" style="padding-block: 72px 40px">
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <p class="prompt">ls ~/work <span style="color: var(--ink)">→ 8 projects</span></p>
+    <h1 class="t-title" style="max-width: 16ch">Things I built to <span class="hl">answer a question properly</span></h1>
+    <p class="t-lede">Tools, atlases, analyses and a few things for fun. Each page starts with the problem, says what I owned, and keeps the technical detail one click away.</p>
+  </div>
+  <div class="margin" style="display: flex; flex-direction: column; gap: 14px; padding-top: 40px">
+    <p class="note"><span class="n">a</span>Eight projects across pipelines, microbiome evidence, comparative genomics and outreach.</p>
+    <p class="note"><span class="n">b</span>Everything with a [source] chip is open on GitHub.</p>
+  </div>
+</header>
+
+<section class="wrap" style="padding-bottom: 36px">
+  <div class="stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border)">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Filter by kind">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+        <button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center">
+      <span class="meta" style="margin-right: 6px">{{count}}</span>
+      <button type="button" class="{{gridCls}}" onClick="{{toGrid}}" aria-pressed="{{isGrid}}">Figures</button>
+      <button type="button" class="{{listCls}}" onClick="{{toList}}" aria-pressed="{{isList}}">Bibliography</button>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{showFlagship}}" hint-placeholder-val="{{ true }}">
+<section class="wrap" style="padding-bottom: 40px">
+  <a href="Case2.dc.html" class="card lift plate" style="padding: 22px; color: var(--ink); gap: 36px">
+    <div style="position: relative; border-radius: 12px; overflow: hidden; background: #0E1016; padding: 14px">
+      <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder" style="display: block; width: 100%; height: auto; border-radius: 6px">
+      <span class="pin" style="top: 30%; left: 6%"><b>1</b>contracts as edges</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 12px">
+      <p class="fasta">&gt;<b>COMENI</b> | flagship | status=alpha</p>
+      <h2 class="t-section">COMENI</h2>
+      <p style="color: var(--soft)">An auditable workspace for building, reviewing and running Nextflow pipelines.</p>
+      <p class="meta">Nextflow · Python · FastAPI · React · TypeScript · PostgreSQL</p>
+      <div style="display: flex; gap: 8px"><span class="cite">[case study]</span><span class="cite">[source]</span></div>
+    </div>
+  </a>
+</section>
+</sc-if>
+
+<section class="wrap" style="padding-bottom: 96px">
+  <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+    <div class="g3">
+      <sc-for list="{{shown}}" as="p" hint-placeholder-count="6">
+        <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
+          <div style="aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border)"><dc-import name="Figure2" kind="{{p.fig}}" caption="{{p.cap}}" hint-size="100%,100%"></dc-import></div>
+          <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 9px; flex: 1">
+            <p class="fasta">&gt;<b>{{p.id}}</b> | {{p.kind}}</p>
+            <h3 class="t-sub">{{p.title}}</h3>
+            <p class="t-small" style="flex: 1">{{p.sub}}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px"><sc-for list="{{p.tags}}" as="t" hint-placeholder-count="3"><span class="chip">{{t}}</span></sc-for></div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+    <div>
+      <sc-for list="{{shown}}" as="p" hint-placeholder-count="6">
+        <a href="Case2.dc.html" class="biblio" style="color: var(--ink)">
+          <span class="meta yr">[{{p.n}}]</span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.25">{{p.title}}</span><span class="t-small">{{p.sub}}</span><span class="meta">{{p.kind}} · {{p.stack}}</span></span>
+          <span style="display: flex; gap: 6px"><span class="cite">[case]</span><span class="cite">[source]</span></span>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'All', view: 'grid' }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const P = [
+      { title: 'PAARTA & PAASTA', cat: 'Genomes', kind: 'Pipeline + atlas', fig: 'repeats', cap: 'Fig. · repeat length by lineage', sub: 'A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'celery'], stack: 'Nextflow, Django, Celery, Redis' },
+      { title: 'A shared airway-microbiome signal', cat: 'Microbiome', kind: 'Meta-analysis', fig: 'forest', cap: 'Fig. · balance effect per cohort', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis'], stack: '16S, R, reproducible workflow' },
+      { title: 'Braidworks', cat: 'Tools', kind: 'Tool', fig: 'dag', cap: 'Fig. · a planned route', sub: 'A typed planner that finds and executes routes between biological data sources.', tags: ['python', 'asyncio', 'graph'], stack: 'Python, asyncio, uv' },
+      { title: 'Disease spread on Europe’s transport network', cat: 'Genomes', kind: 'Simulation', fig: 'network', cap: 'Fig. · air, land and ferry layers', sub: 'A multilayer simulation of disease spread through European air, land and ferry networks.', tags: ['networkx', 'epidemiology'], stack: 'Python, NetworkX, Nextflow' },
+      { title: 'Cladewright', cat: 'Outreach', kind: 'Game', fig: 'tree', cap: 'Fig. · today’s tree', sub: 'A daily taxonomy game that builds a phylogenetic tree from each answer.', tags: ['react', 'd3', 'django'], stack: 'React, TypeScript, D3, Django' },
+      { title: 'AllerBiome', cat: 'Microbiome', kind: 'Design proposal', fig: 'stacked', cap: 'Fig. · composition by study', sub: 'Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.', tags: ['evidence synthesis'], stack: 'Study design' },
+      { title: 'Neuroplasticity and learning in the age of AI', cat: 'Outreach', kind: 'Science communication', fig: 'network', cap: 'Fig. · a week at iiiUC', sub: 'A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.', tags: ['scicomm', 'neuroscience'], stack: 'Outreach' }
+    ];
+    const cur = this.state.cat, grid = this.state.view === 'grid';
+    const shown = P.filter(p => cur === 'All' || p.cat === cur).map((p, i) => ({ ...p, n: String(i + 1), id: p.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '').toUpperCase().slice(0, 22) }));
+    const cats = ['All', 'Tools', 'Genomes', 'Microbiome', 'Outreach'];
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      cats: cats.map(c => ({ label: c, pressed: String(c === cur), cls: c === cur ? 'pill on' : 'pill', pick: () => this.setState({ cat: c }) })).map(o => ({ ...o, label: `--${o.label.toLowerCase()}` })),
+      shown, count: `${shown.length + (cur === 'All' || cur === 'Tools' ? 1 : 0)} projects`,
+      showFlagship: cur === 'All' || cur === 'Tools',
+      isGrid: grid, isList: !grid,
+      gridCls: grid ? 'pill on' : 'pill', listCls: grid ? 'pill' : 'pill on',
+      toGrid: () => this.setState({ view: 'grid' }), toList: () => this.setState({ view: 'list' })
+    };
+  }
+}
+</script>
+</body>
+</html>

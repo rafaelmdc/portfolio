@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site footer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./marginalia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="m" style="min-height: 0; background: transparent">
+<footer style="border-top: 1px solid var(--border); background: var(--surface)">
+  <div class="wrap" style="padding-block: 52px 36px; display: flex; flex-direction: column; gap: 36px">
+    <div class="g3" style="grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font: 500 14px var(--mono)">rafael<span style="color: var(--primary)">.duarte-correia</span>()</span>
+        <p class="t-small" style="max-width: 36ch">“Equal parts biologist, coder, and a connoisseur of <span class="hp">useless facts</span>.”</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="meta">Site</span>
+        <a href="Work.dc.html">Work</a><a href="Writing.dc.html">Writing</a><a href="About.dc.html">About and CV</a><a href="Uses.dc.html">Uses</a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="meta">Elsewhere</span>
+        <a href="About.dc.html">GitHub</a><a href="About.dc.html">LinkedIn</a><a href="About.dc.html">ORCID</a><a href="Writing.dc.html">RSS</a>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 18px">
+      <span class="meta">Porto, Portugal · Built with Wagtail and Next.js</span>
+      <span class="meta">Press ⌘K to search</span>
+    </div>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":360}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

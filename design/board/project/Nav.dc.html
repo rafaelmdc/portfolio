@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site navigation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./marginalia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="m" style="min-height: 0; background: transparent">
+<nav aria-label="Main" style="border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 92%, transparent)">
+  <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px">
+    <a href="Main.dc.html" style="font: 500 14px var(--mono); color: var(--ink)">rafael<span style="color: var(--primary)">.duarte-correia</span>()</a>
+    <div class="navlinks">
+      <sc-for list="{{links}}" as="l" hint-placeholder-count="4">
+        <a href="{{l.href}}" aria-current="{{l.current}}" style="font-size: 15px; font-weight: 500; color: {{l.color}}; padding: 4px 2px; background: {{l.bg}}">{{l.label}}</a>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: 500 12px var(--mono); cursor: pointer">Search <span style="border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px">⌘K</span></button>
+      <button type="button" aria-label="Switch theme" style="width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" style="fill: none; stroke: currentColor; stroke-width: 1.5"></circle><path d="M8 1.8 A6.2 6.2 0 0 1 8 14.2 Z" style="fill: currentColor"></path></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","work","writing","about","uses"],"default":"home"},"$preview":{"width":1440,"height":80}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const items = [['work', 'Work', 'Work.dc.html'], ['writing', 'Writing', 'Writing.dc.html'], ['about', 'About', 'About.dc.html'], ['uses', 'Uses', 'Uses.dc.html']];
+    return { links: items.map(([k, label, href]) => ({ label, href, current: k === active ? 'page' : undefined,
+      color: k === active ? 'var(--ink)' : 'var(--muted)',
+      bg: k === active ? 'linear-gradient(var(--hl),var(--hl)) no-repeat 0 86%/100% 42%' : 'none' })) };
+  }
+}
+</script>
+</body>
+</html>

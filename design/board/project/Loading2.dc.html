@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image loading</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="m dark">
+<dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import>
+<header class="wrap" style="padding-block: 56px 32px; display: flex; flex-direction: column; gap: 14px">
+  <p class="prompt">man image-loading</p>
+  <h1 class="t-title">Images don’t have to print row by row</h1>
+  <p class="t-lede">Four ways an image can arrive, all on-theme. Press replay on each. The pixel steps come from the tiny placeholder your site already generates for every image.</p>
+</header>
+<section class="wrap" style="padding-bottom: 72px">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px">
+
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <p class="t-sub">1 · progressive pixels</p>
+      <sc-if value="{{a}}" hint-placeholder-val="{{ true }}">
+        <div class="ld">
+          <img class="pix" src="/_blob/ad4c5fe9272a07ed006b3ee69d00f8e9" alt="">
+          <img class="pix in-at" style="animation-delay: .55s" src="/_blob/516a4e2a482b7958375a75119b4b14cf" alt="">
+          <img class="pix in-at" style="animation-delay: 1.1s" src="/_blob/cd46720812f804a932191cbd16a7eafb" alt="">
+          <img class="fade-at" style="animation-delay: 1.65s" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia">
+        </div>
+      </sc-if>
+      <p class="t-small">16 → 32 → 64 px → full, like a progressive download. Cheap: the 16px step is the placeholder you already have.</p>
+      <button type="button" class="btn-ghost" onClick="{{ra}}" style="align-self: flex-start">replay</button>
+    </div>
+
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <p class="t-sub">2 · ASCII first</p>
+      <sc-if value="{{b}}" hint-placeholder-val="{{ true }}">
+        <div class="ld">
+          <pre class="ascii" aria-hidden="true">{{ascii}}</pre>
+          <img class="fade-at" style="animation-delay: 1.5s" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia">
+        </div>
+      </sc-if>
+      <p class="t-small">The image arrives as ASCII art, like <code>jp2a</code>, then resolves. The ASCII is generated from the placeholder in the browser.</p>
+      <button type="button" class="btn-ghost" onClick="{{rb}}" style="align-self: flex-start">replay</button>
+    </div>
+
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <p class="t-sub">3 · curl download</p>
+      <sc-if value="{{c}}" hint-placeholder-val="{{ true }}">
+        <div class="ld">
+          <img class="fade-at" style="animation-delay: 1.7s" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia">
+          <div class="ov out-at" style="animation-delay: 1.75s; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px; font: 500 12.5px var(--mono); color: #C9CADA; background: #0B0C10">
+            <span><span style="color: #5FD39A">$</span> curl -O rafael.jpg</span>
+            <div style="height: 10px; border: 1px solid #383a50"><div class="curlbar" style="height: 100%; background: #A78BFA"></div></div>
+            <span style="display: flex; justify-content: space-between"><span class="curlpct"></span><span style="color: #8E90A6">25.1 kB · 1.2 MB/s</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <p class="t-small">A real download bar. On the live site the percentage can follow actual bytes for big images; small ones just play it fast.</p>
+      <button type="button" class="btn-ghost" onClick="{{rc}}" style="align-self: flex-start">replay</button>
+    </div>
+
+    <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <p class="t-sub">4 · scan-in (current)</p>
+      <sc-if value="{{d}}" hint-placeholder-val="{{ true }}">
+        <div class="ld">
+          <img class="scan-t" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia">
+        </div>
+      </sc-if>
+      <p class="t-small">Row by row, for comparison. Best kept for figures and charts, where it reads like a plot rendering.</p>
+      <button type="button" class="btn-ghost" onClick="{{rd}}" style="align-self: flex-start">replay</button>
+    </div>
+  </div>
+  <div class="win" style="margin-top: 28px"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">suggested defaults</span></div>
+<pre><span class="b">portraits, project covers</span>  → progressive pixels   <span class="c"># quick, uses the existing placeholder</span>
+<span class="b">hero portrait, first visit</span> → ASCII first          <span class="c"># once, as the signature moment</span>
+<span class="b">large screenshots</span>          → curl download        <span class="c"># honest about real loading time</span>
+<span class="b">figures and charts</span>         → scan-in              <span class="c"># reads like a plot being drawn</span></pre></div>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { a: true, b: true, c: true, d: true }; }
+  renderVals() {
+    const re = k => () => { this.setState({ [k]: false }); setTimeout(() => this.setState({ [k]: true }), 40); };
+    return { ascii: "...................................................::::::::::::::::::::.\n.................................:-:::..:::::::.....::::::::::::::::::::\n..............................-++####*+=------:::.....::::::::::::::::::\n............................:*%#***####%#+------:::...::::::::::::::::::\n...........................:*#=-----==+*%%*=------::..::::::::::::::::::\n...........................+#--------===+%@#------::....::::::::::::::::\n..........................:*+-+++=-=+****#%@*------::...::::::::::::::::\n..........................:##+++**++*+****#@%+-----::..:::::::::::::::::\n..........................:##==+**+=+=+++=+@@*-----::.::::::::::::::::::\n..........................=##---====++====+##+----:::.::::::::::::::::::\n..........................:-+----===*+====+*+==--:::..::::::::::::::::::\n............................----=+******+++===--::....::::::::::::::::::\n..............................:-==+++*+++++=----:.....::::::::::::::::--\n.............................:++--==+++***+=----::....::::::::::::::----\n............................:#@%-+*###%#*+##=-----:::..:::::::::::------\n............................-@@%=-==++++++%@%---------:::::::::::-------\n.........................:::*@@%+=-===+==+%@@+::-----==---:::::---------\n.....................:::::-+#@@@#+-======*@@@+::-------===-:::----------\n.....................:::::::-*@@@#+-----=%@@@=:..::--::-===------------=\n......................::...::-@@@%*+=--=*@@@@=.....--:::-===---------===\n......................:...:..=@@@@#+-==*%@@@@*.....--::---===-------====\n.............................+@@@@%*=-+%@@@@@#.....-=-:---====---=======\n.............................#@@@@@#+-*@@@@@@%:...:-=--=--==============\n.............................%@@@@@@#*+@@@@@@@-..::-=====--=============\n........................... -@@@@@@@@%%@@@@@@@=.:::-=====-==============\n..................:........ +@@@@@@@@@@@@@@@@@*::::-=+==================\n................::::........*@@@@@@@@@@@@@@@@@#::::-=+==++==============\n................:-::.......:%@@@@@@@@@@@@@@@@@#::::-+#*++===============\n.................:-=:......=@@@@@@@@@@@@@@@@@@%::::-+#*++++=============\n.................::-:.....:%@@@@@@@@@@@@@@@@@@%-:---+*+++==-============\n................::--:.....=@@@@@@@@@@@@@@@@@@@@=---=+*+=================\n::..............:--=-....:#@@@@@@@@@@@@@@@@@@@@*---=***++===++==========\n-::::............:-=-....=@@@@@@@@@@@@@@@@@@@@@%=--=**++====++++===++===\n=:::::::........::::-::.:%@@@@@@@@@@@@@@@@@@@@@@*=-=**++++++++++++++++==\n+-::::::::.......::--:..+@@@@@@@@@@@@@@@@@@@@@@@@+-=+++====+++++++++++++\n--::::::::::.....:::=:.-%@@@@@@@@@@@@@@@@@@@@@@@@%=+*+======++++++++++=-", a: this.state.a, b: this.state.b, c: this.state.c, d: this.state.d, ra: re('a'), rb: re('b'), rc: re('c'), rd: re('d') };
+  }
+}
+</script>
+</body>
+</html>

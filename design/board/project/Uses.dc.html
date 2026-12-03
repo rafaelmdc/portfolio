@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Uses</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./marginalia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav" active="uses" hint-size="100%,68px"></dc-import>
+
+<header class="wrap doc" style="padding-block: 72px 40px">
+  <div style="display: flex; flex-direction: column; gap: 18px">
+    <p class="meta" style="color: var(--primary); letter-spacing: .06em">§ — Uses</p>
+    <h1 class="t-title" style="max-width: 16ch">What I use, and <span class="hl">where it earned its place</span></h1>
+    <p class="t-lede">The tools behind the projects on this site. Each one links to the work it was used in, so you can see it in action rather than take my word for it.</p>
+  </div>
+  <aside class="margin" style="display: flex; flex-direction: column; gap: 14px; padding-top: 40px">
+    <p class="note"><span class="n">a</span>Filter by a project to see its whole stack.</p>
+    <p class="note"><span class="n">b</span>Last updated · Dec 2026</p>
+  </aside>
+</header>
+
+<section class="wrap" style="padding-bottom: 28px">
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 22px; border-bottom: 1px solid var(--border)" role="group" aria-label="Filter by project">
+    <sc-for list="{{projects}}" as="p" hint-placeholder-count="6">
+      <button type="button" class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button>
+    </sc-for>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: 96px">
+  <div class="g2" style="gap: 28px">
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+      <div class="card" style="padding: 24px 26px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px">
+          <h2 class="t-sub"><span style="display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: {{c.bg}}; margin-right: 10px; vertical-align: 2px"></span>{{c.heading}}</h2>
+          <span class="meta">{{c.count}}</span>
+        </div>
+        <sc-for list="{{c.items}}" as="i" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--border); opacity: {{i.o}}">
+            <span style="font-weight: 600; font-size: 16px">{{i.name}}</span>
+            <span class="meta" style="text-align: right">{{i.used}}</span>
+            <span class="t-small" style="grid-column: 1 / -1">{{i.detail}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <p class="meta" style="padding-top: 22px">Stack entries come from your repositories. Items in [brackets] are yours to fill in from the CMS.</p>
+</section>
+
+<section class="wrap">
+  <div class="stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-block: 56px; border-top: 1px solid var(--border)">
+    <div style="display: flex; flex-direction: column; gap: 8px"><p class="meta">Next</p><h2 class="t-section" style="max-width: 20ch">See these tools <span class="hl">doing actual work</span></h2></div>
+    <a class="btn" href="Work.dc.html">↗ Browse the work</a>
+  </div>
+</section>
+<dc-import name="Footer" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { proj: 'All' }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const C = [
+      { heading: 'Pipelines and analysis', bg: 'var(--hl)', items: [
+        ['Nextflow', 'Workflow engine for the genome-scale runs; COMENI emits plain Nextflow.', ['COMENI', 'PAARTA & PAASTA', 'Disease spread']],
+        ['Python', 'Most of my code: pipelines, planners, simulations.', ['COMENI', 'Braidworks', 'PAARTA & PAASTA', 'Disease spread']],
+        ['uv', 'Python environments and packaging.', ['Braidworks']],
+        ['NetworkX', 'Multilayer transport-network simulation.', ['Disease spread']],
+        ['R', 'Statistics and microbiome analysis.', ['Airway microbiome']] ] },
+      { heading: 'Web and apps', bg: 'var(--sky)', items: [
+        ['Django and Wagtail', 'Atlases, the Cladewright backend, and this site’s CMS.', ['PAARTA & PAASTA', 'Cladewright', 'This site']],
+        ['React, TypeScript and Next.js', 'Interfaces, from COMENI’s builder to this site.', ['COMENI', 'Cladewright', 'This site']],
+        ['D3', 'The trees in Cladewright.', ['Cladewright']],
+        ['Tailwind', 'Styling for the front ends.', ['Cladewright', 'This site']] ] },
+      { heading: 'Data and infrastructure', bg: 'var(--mint)', items: [
+        ['PostgreSQL', 'The main database behind the web apps.', ['COMENI', 'Cladewright']],
+        ['Celery and Redis', 'Background jobs for the atlas.', ['PAARTA & PAASTA']],
+        ['Docker', 'Every project ships as an image.', ['COMENI', 'PAARTA & PAASTA', 'This site']],
+        ['Kubernetes and Argo CD', 'A homelab cluster in Porto that deploys this site.', ['This site']] ] },
+      { heading: 'Desk', bg: 'var(--peach)', items: [
+        ['Fedora Linux and zsh', 'Daily driver.', []],
+        ['[Your editor]', '[What you write code in, and why]', []],
+        ['[Your laptop or desktop]', '[Hardware you do the work on]', []],
+        ['[A notebook or app for notes]', '[Where ideas live before they become code]', []] ] }
+    ];
+    const cur = this.state.proj;
+    const names = ['All', 'COMENI', 'PAARTA & PAASTA', 'Braidworks', 'Cladewright', 'Disease spread', 'Airway microbiome', 'This site'];
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      projects: names.map(n => ({ label: n, pressed: String(n === cur), cls: n === cur ? 'pill on' : 'pill', pick: () => this.setState({ proj: n }) })),
+      cats: C.map(c => {
+        const items = c.items.map(([name, detail, used]) => ({ name, detail, used: used.length ? used.slice(0, 2).join(' · ') + (used.length > 2 ? ` +${used.length - 2}` : '') : '', o: cur === 'All' || used.includes(cur) ? 1 : 0.28 }));
+        const n = cur === 'All' ? items.length : c.items.filter(i => i[2].includes(cur)).length;
+        return { heading: c.heading, bg: c.bg, items, count: `${n} item${n === 1 ? '' : 's'}` };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

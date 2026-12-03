@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page transitions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A78BFA}
+</style>
+</helmet>
+<div class="m dark">
+<dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import>
+<header class="wrap" style="padding-block: 56px 32px; display: flex; flex-direction: column; gap: 14px">
+  <p class="prompt">man transitions</p>
+  <h1 class="t-title">Moving between pages, terminal style</h1>
+  <p class="t-lede">Three transitions, each played between two real routes. Wagtail only serves the content; Next owns navigation, so these live entirely in the frontend.</p>
+</header>
+
+<section class="wrap" style="padding-bottom: 40px">
+  <div class="g3" style="gap: 22px">
+    <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <p class="t-sub">1 · clear, then type</p>
+      <p class="t-small">The default for every route. The old page wipes upward line by line like <code>clear</code>, and the new one types in from the top.</p>
+      <div class="win" style="height: 220px; position: relative">
+        <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">{{c1.path}}</span></div>
+        <sc-if value="{{c1.showOld}}" hint-placeholder-val="{{ true }}"><pre class="{{c1.oldCls}}" style="position: absolute; left: 0; right: 0; top: 34px">{{c1.oldTxt}}</pre></sc-if>
+        <sc-if value="{{c1.showNew}}" hint-placeholder-val="{{ false }}"><pre class="{{c1.newCls}}" style="position: absolute; left: 0; right: 0; top: 34px">{{c1.newTxt}}</pre></sc-if>
+      </div>
+      <button type="button" class="btn" onClick="{{c1.play}}" style="align-self: flex-start">{{c1.label}}</button>
+    </div>
+
+    <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <p class="t-sub">2 · tmux window switch</p>
+      <p class="t-small">The nav never reloads. Only the green "active window" block slides to its new tab, so the chrome feels persistent.</p>
+      <div style="position: relative; display: flex; background: #11121A; font: 500 13px var(--mono); color: #C9CADA; height: 40px">
+        <span class="vt-morph" style="position: absolute; top: 0; bottom: 0; left: {{tm.left}}; width: 20%; background: #5FD39A"></span>
+        <sc-for list="{{tm.tabs}}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{t.pick}}" style="position: relative; flex: 1; background: transparent; border: 0; cursor: pointer; font: inherit; color: {{t.color}}">{{t.label}}</button></sc-for>
+      </div>
+      <div class="win" style="height: 150px"><pre class="vt-new-type">{{tm.body}}</pre></div>
+      <p class="meta">click a tab</p>
+    </div>
+
+    <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <p class="t-sub">3 · card becomes hero</p>
+      <p class="t-small">Opening a project morphs its card image into the case-study hero, so you can see where you went.</p>
+      <div style="position: relative; height: 254px; border: 1px solid var(--border); background: var(--bg); overflow: hidden">
+        <div class="vt-morph" style="position: absolute; left: {{mo.l}}; top: {{mo.t}}; width: {{mo.w}}; height: {{mo.h}}; background: #0E1016; border: 1px solid #23252F; display: flex; align-items: flex-end; padding: 10px">
+          <span class="vt-morph" style="font: 700 {{mo.fs}} var(--mono); color: #E8E8F0">COMENI</span>
+        </div>
+        <sc-if value="{{mo.grid}}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; left: 52%; top: 12px; right: 12px; bottom: 12px; display: grid; gap: 8px"><span style="border: 1px solid var(--border)"></span><span style="border: 1px solid var(--border)"></span></div>
+        </sc-if>
+      </div>
+      <button type="button" class="btn" onClick="{{mo.toggle}}" style="align-self: flex-start">{{mo.label}}</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom: 72px">
+  <h2 class="t-section" style="margin-bottom: 18px">How to build it</h2>
+  <div class="g2" style="gap: 22px; align-items: start">
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">globals.css</span></div>
+<pre><span class="c">/* 1 · clear, then type (every route) */</span>
+<span class="k">::view-transition-old</span>(root) {
+  animation: clear .3s steps(8) both;
+}
+<span class="k">::view-transition-new</span>(root) {
+  animation: typein .4s steps(12) .1s both;
+}
+<span class="k">@keyframes</span> clear  { to   { clip-path: inset(0 0 100% 0) } }
+<span class="k">@keyframes</span> typein { from { clip-path: inset(0 0 100% 0) } }
+
+<span class="c">/* 2 · the nav persists; only the tab moves */</span>
+<span class="b">.tmux-bar</span>    { view-transition-name: <span class="s">tmux</span>; }
+<span class="b">.tmux-active</span> { view-transition-name: <span class="s">tmux-active</span>; }
+
+<span class="c">/* 3 · card image → case hero (unique per project) */</span>
+<span class="b">.cover</span> { view-transition-name: var(<span class="s">--vt</span>); }
+
+<span class="k">@media</span> (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation: none; }
+}</pre></div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">wiring it to Next</span></div>
+<pre><span class="c">// Your globals.css already has</span>
+<span class="c">// @view-transition { navigation: auto }</span>
+<span class="c">// which only covers full page loads.</span>
+<span class="c">// Client-side routes need the router to</span>
+<span class="c">// start the transition. Next's experimental</span>
+<span class="c">// viewTransition flag + React's ViewTransition</span>
+<span class="c">// component do this; check both against your</span>
+<span class="c">// Next and React versions before relying on it.</span>
+<span class="k">experimental</span>: { <span class="y">viewTransition</span>: <span class="s">true</span> }</pre></div>
+      <p class="note">project pages set --vt: cover-&lt;slug&gt; on both the card and the hero, so the browser knows which two images to morph</p>
+      <p class="note">browsers without the API simply navigate as today, so nothing breaks</p>
+    </div>
+  </div>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { c1: 'idle', c1page: 0, tab: 0, open: false }; }
+  renderVals() {
+    const P = [['~/home', '$ whoami\nrafael · MSc Bioinformatics\n\n## I turn biological questions\n## into reproducible code_'], ['~/work', '$ ls ~/work\nCOMENI/  braidworks/  paarta/\ncladewright/  airway-16s/\n\n## Things I built to answer\n## a question properly_']];
+    const cur = this.state.c1page, nxt = 1 - cur, ph = this.state.c1;
+    const play = () => {
+      if (this.state.c1 !== 'idle') return;
+      this.setState({ c1: 'out' });
+      setTimeout(() => this.setState({ c1: 'in' }), 520);
+      setTimeout(() => this.setState({ c1: 'idle', c1page: nxt }), 1200);
+    };
+    const TABS = ['0:home', '1:work', '2:writing', '3:about', '4:uses'];
+    const BODY = ['$ cat home.md\nI turn biological questions\ninto reproducible code.', '$ ls ~/work\nCOMENI/  braidworks/  paarta/', '$ git log --oneline writing/\na3f9c21 Why a pipeline should outlive…', '$ neofetch\nrafael@porto · Fedora · zsh', '$ cat environment.yml\n- nextflow  - python  - r-base'];
+    const t = this.state.tab, open = this.state.open;
+    return {
+      c1: { path: ph === 'in' ? P[nxt][0] : P[cur][0], showOld: ph !== 'in', showNew: ph === 'in', oldTxt: P[cur][1], newTxt: P[nxt][1], oldCls: ph === 'out' ? 'vt-old-clear' : '', newCls: 'vt-new-type', play, label: `cd ${P[nxt][0]}` },
+      tm: { left: `${t * 20}%`, body: BODY[t], tabs: TABS.map((l, i) => ({ label: l + (i === t ? '*' : ''), color: i === t ? '#0B0C10' : '#C9CADA', pick: () => this.setState({ tab: i }) })) },
+      mo: open ? { l: '0px', t: '0px', w: '100%', h: '100%', fs: '30px', grid: false, label: 'cd ..', toggle: () => this.setState({ open: false }) }
+               : { l: '12px', t: '12px', w: '46%', h: '58%', fs: '14px', grid: true, label: 'open COMENI', toggle: () => this.setState({ open: true }) }
+    };
+  }
+}
+</script>
+</body>
+</html>

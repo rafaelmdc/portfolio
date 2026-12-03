@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Writing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6A4FBF}a:hover{color:#1E2029}
+</style>
+</helmet>
+<div class="m {{themeClass}}">
+<dc-import name="Nav2" active="writing" hint-size="100%,68px"></dc-import>
+
+<header class="wrap" style="padding-block: 72px 40px; display: flex; flex-direction: column; gap: 18px">
+  <p class="prompt">git log --oneline writing/</p>
+  <h1 class="t-title" style="max-width: 18ch">Notes from the lab bench <span class="hl">and the terminal</span></h1>
+  <p class="t-lede">Essays when I have an argument, field notes when I learned something the hard way, and TILs when it fits in a paragraph.</p>
+</header>
+
+<section class="wrap" style="padding-bottom: 48px">
+  <a href="Post2.dc.html" class="card lift g2" style="overflow: hidden; gap: 0; color: var(--ink)">
+    <div style="background: var(--hl); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 320px">
+      <span class="meta" style="color: var(--ink)">Featured essay</span>
+      <p style="font-family: var(--display); font-style: italic; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25">“The product is not a screenshot of a graph.”</p>
+    </div>
+    <div style="padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: center; gap: 14px">
+      <span class="chip" style="align-self: flex-start; background: var(--hl)">essay</span>
+      <h2 class="t-section">Why a pipeline should outlive the registry that built it</h2>
+      <p class="t-small" style="font-size: 16px">What it takes for a generated workflow to stay understandable after the tool that generated it is gone.</p>
+      <span class="meta">Nov 2026 · 8 min read</span>
+    </div>
+  </a>
+</section>
+
+<section class="wrap" style="padding-bottom: 96px">
+  <div class="doc">
+    <div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px" role="group" aria-label="Filter by kind">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
+          <button type="button" class="{{k.cls}}" aria-pressed="{{k.pressed}}" onClick="{{k.pick}}">{{k.label}}</button>
+        </sc-for>
+      </div>
+      <sc-for list="{{years}}" as="y" hint-placeholder-count="2">
+        <div style="padding-top: 18px">
+          <p class="meta" style="padding-bottom: 6px; color: var(--ink)"><span style="color: var(--nG)">tag</span> v{{y.year}}</p>
+          <sc-for list="{{y.posts}}" as="w" hint-placeholder-count="4">
+            <a href="Post2.dc.html" class="glog">
+              <span class="dot"></span>
+              <span class="h">{{w.hash}}</span>
+              <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 600; letter-spacing: -.02em; font-size: 21px; line-height: 1.25">{{w.title}}</span><span class="t-small">{{w.dek}}</span><span class="meta">{{w.kind}}</span></span>
+              <span class="meta" style="white-space: nowrap">{{w.meta}}</span>
+            </a>
+          </sc-for>
+        </div>
+      </sc-for>
+      <p class="meta" style="padding-top: 18px">Sample posts, written to show the finished layout.</p>
+    </div>
+    <aside class="margin" style="display: flex; flex-direction: column; gap: 22px; padding-top: 70px">
+      <div class="card" style="padding: 18px; box-shadow: none; display: flex; flex-direction: column; gap: 8px">
+        <span class="meta" style="color: var(--primary)">Now · Dec 2026</span>
+        <p style="font-size: 15px; color: var(--soft)">Writing up the airway-microbiome meta-analysis, getting COMENI to its first cloud run, and reading too much about octopus nervous systems.</p>
+      </div>
+      <p class="note"><span class="n">rss</span>Every entry is in the feed. <a href="Writing2.dc.html">Subscribe →</a></p>
+      <p class="note"><span class="n">#</span>Topics: pipelines · microbiome · reproducibility · evolution · teaching</p>
+    </aside>
+  </div>
+</section>
+<dc-import name="Footer2" hint-size="100%,300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'All' }; }
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const BG = { 'essay': 'var(--hl)', 'field note': 'var(--peach)', 'til': 'var(--mint)' };
+    const P = [
+      ['2026', 'field note', 'What 33 public 16S cohorts taught me about metadata', 'Half the work of a meta-analysis is reading other people’s spreadsheets.', 'Oct · 3 min'],
+      ['2026', 'til', 'Counting polyQ tracts without fooling yourself', 'Where a repeat starts depends on what you allow inside it.', 'Sep · 2 min'],
+      ['2026', 'essay', 'A taxonomy game is a phylogeny in disguise', 'Building Cladewright meant deciding what “closely related” should feel like.', 'Jul · 7 min'],
+      ['2026', 'field note', 'Closed vocabularies saved my pipeline', 'The bug class that disappeared when states had to be declared.', 'May · 4 min'],
+      ['2025', 'essay', 'From chromatography to code', 'What the bench taught me that a terminal never would.', 'Nov · 6 min'],
+      ['2025', 'til', 'Nextflow channels are not lists', 'And why that tripped me up for a week.', 'Sep · 2 min']
+    ];
+    const cur = this.state.kind;
+    const map = { 'All': null, 'Essays': 'essay', 'Field notes': 'field note', 'TIL': 'til' };
+    const list = P.filter(p => !map[cur] || p[1] === map[cur]);
+    const HS = ['a3f9c21', '7be0d4e', '19c8f02', 'e44b7a9', '0c2d91f', '5f13ab6'];
+    const years = ['2026', '2025'].map(y => ({ year: y, posts: list.filter(p => p[0] === y).map(p => ({ hash: HS[P.indexOf(p)], kind: p[1], bg: BG[p[1]], title: p[2], dek: p[3], meta: p[4] })) })).filter(y => y.posts.length);
+    return {
+      themeClass: theme === 'dark' ? 'dark' : '',
+      kinds: Object.keys(map).map(k => ({ label: k, pressed: String(k === cur), cls: k === cur ? 'pill on' : 'pill', pick: () => this.setState({ kind: k }) })),
+      years
+    };
+  }
+}
+</script>
+</body>
+</html>
