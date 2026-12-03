@@ -24,7 +24,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   <p class="t-lede">Essays when I have an argument, field notes when I learned something the hard way, and TILs when it fits in a paragraph.</p>
 </header>
 
-<section class="wrap w-wide" style="padding-bottom: 48px">
+<section class="wrap" style="padding-bottom: 48px">
   <a href="Post2.dc.html" class="card lift g2" style="overflow: hidden; gap: 0; color: var(--ink)">
     <div style="background: var(--hl); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 320px">
       <span class="meta" style="color: var(--ink)">Featured essay</span>
@@ -39,7 +39,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </a>
 </section>
 
-<section class="wrap w-mid" style="padding-bottom: 96px">
+<section class="wrap" style="padding-bottom: 96px">
   <div class="doc">
     <div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px" role="group" aria-label="Filter by kind">
@@ -51,12 +51,13 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <div style="padding-top: 18px">
           <p class="meta" style="padding-bottom: 6px; color: var(--ink)"><span style="color: var(--nG)">tag</span> v{{y.year}}</p>
           <sc-for list="{{y.posts}}" as="w" hint-placeholder-count="4">
-            <a href="Post2.dc.html" class="glog tr">
-              <span class="dot"></span>
-              <span class="h">{{w.hash}}</span>
-              <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 600; letter-spacing: -.02em; font-size: 21px; line-height: 1.25">{{w.title}}</span><span class="t-small">{{w.dek}}</span><span class="meta">{{w.kind}}</span></span>
+            <a href="Post2.dc.html" class="wrow">
               <img class="gthumb" src="{{w.img}}" alt="">
-              <span class="meta" style="white-space: nowrap">{{w.meta}}</span>
+              <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <span style="font-family: var(--display); font-weight: 700; letter-spacing: -.02em; font-size: 21px; line-height: 1.25; color: var(--ink)">{{w.title}}</span>
+                <span class="t-small">{{w.dek}}</span>
+                <span class="meta"><span style="color: var(--nG)">{{w.hash}}</span> · {{w.kind}} · {{w.meta}}</span>
+              </span>
             </a>
           </sc-for>
         </div>
