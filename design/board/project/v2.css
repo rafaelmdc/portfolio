@@ -419,3 +419,13 @@ sup.fn{cursor:help;padding:0 2px}
 .yd{white-space:normal}
 .yu{color:#5FD39A;font-size:12.5px}
 @container (max-width:900px){.yi{grid-template-columns:minmax(0,1fr);gap:0;white-space:normal;padding-block:4px}.yu{padding-left:2ch}.yd{padding-left:2ch}}
+
+/* v2.18 · the corner bar and edge strands step aside for the footer */
+@supports (animation-timeline: scroll()){
+  .dock{animation-name:dockin3,dockaway;animation-timeline:scroll(root),scroll(root);animation-range:120px 260px,calc(100% - 520px) calc(100% - 380px);animation-fill-mode:both,forwards;animation-timing-function:linear,linear}
+  .dock:hover,.dock:focus-within{animation-name:none,dockaway}
+  .rails::before{animation:strand-down 90s linear infinite,railaway linear forwards;animation-timeline:auto,scroll(root);animation-range:normal,calc(100% - 520px) calc(100% - 380px)}
+  .rails::after{animation:strand-up 90s linear infinite,railaway linear forwards;animation-timeline:auto,scroll(root);animation-range:normal,calc(100% - 520px) calc(100% - 380px)}
+}
+@keyframes dockaway{to{opacity:0;transform:translateY(14px);visibility:hidden}}
+@keyframes railaway{to{opacity:0}}
