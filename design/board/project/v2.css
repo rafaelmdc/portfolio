@@ -340,7 +340,7 @@ sup.fn{cursor:help;padding:0 2px}
 .pop-l{left:-12px}.pop-r{right:-12px;width:auto;min-width:220px}
 .hov:hover .pop,.hov:focus .pop,.hov:focus-within .pop{opacity:1;transform:none}
 .hov:focus-visible{outline:1px solid #A78BFA;outline-offset:3px}
-.pin{transform-box:fill-box;transform-origin:center;animation:pinpulse 1.8s ease-out infinite}
+.mpin{transform-box:fill-box;transform-origin:center;animation:pinpulse 1.8s ease-out infinite}
 @keyframes pinpulse{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
 /* genome browser: focus one feature */
 .fg .feat{transition:opacity .2s,filter .2s}
@@ -365,7 +365,7 @@ sup.fn{cursor:help;padding:0 2px}
 .wrow span span:first-child{transition:color .2s}
 .wrow:hover > span > span:first-child{color:var(--primary)!important}
 .tab:not([aria-current="page"]):hover{background:#23252F!important;color:#E8E8F0!important}
-@media (prefers-reduced-motion:reduce){.pin{animation:none}.card:hover img{transform:none}}
+@media (prefers-reduced-motion:reduce){.mpin{animation:none}.card:hover img{transform:none}}
 
 /* v2.14 · floating mini tmux bar once the real one scrolls away */
 .dock{display:none}
