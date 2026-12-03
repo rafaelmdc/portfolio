@@ -333,3 +333,36 @@
 .note{transition:color .2s,background-color .2s}
 sup.fn{cursor:help;padding:0 2px}
 .doc:has(.fn1:hover) .nt1,.doc:has(.fn2:hover) .nt2,.doc:has(.fn3:hover) .nt3{color:var(--ink);background:var(--sel)}
+
+/* v2.13 · hover details and interactions */
+.hov{position:relative;cursor:help;border-bottom:1px dashed rgba(201,202,218,.35);outline:none}
+.pop{position:absolute;bottom:calc(100% + 12px);z-index:20;width:330px;display:block;padding:12px 14px;background:#0B0C10;border:1px solid #383A50;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);font:500 12px/1.6 var(--mono);color:#C9CADA;white-space:normal;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.pop-l{left:-12px}.pop-r{right:-12px;width:auto;min-width:220px}
+.hov:hover .pop,.hov:focus .pop,.hov:focus-within .pop{opacity:1;transform:none}
+.hov:focus-visible{outline:1px solid #A78BFA;outline-offset:3px}
+.pin{transform-box:fill-box;transform-origin:center;animation:pinpulse 1.8s ease-out infinite}
+@keyframes pinpulse{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+/* genome browser: focus one feature */
+.fg .feat{transition:opacity .2s,filter .2s}
+.trk:has(.fg:hover) .fg:not(:hover) .feat{opacity:.28!important}
+.fg:hover .feat{filter:brightness(1.25)}
+.fg:hover .flab{color:var(--primary)}
+/* links draw their underline */
+.m a:not(.btn):not(.btn-ghost):not(.card):not(.glog):not(.biblio):not(.wrow):not(.tab){background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s ease}
+.m a:not(.btn):not(.btn-ghost):not(.card):not(.glog):not(.biblio):not(.wrow):not(.tab):hover{background-size:100% 1px;text-decoration:none}
+/* command buttons: brackets spread */
+.btn::before,.btn::after,.btn-ghost::before,.btn-ghost::after{display:inline-block;transition:transform .2s ease}
+.btn:hover::before,.btn-ghost:hover::before{transform:translateX(-4px)}
+.btn:hover::after,.btn-ghost:hover::after{transform:translateX(4px)}
+/* project cards */
+.card img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.04)}
+.card:hover .prev.readme{border-top-color:var(--primary)}
+.card .prev.readme{position:relative;transition:border-color .2s}
+.card .prev.readme::after{content:"$ open →";position:absolute;right:16px;top:14px;color:#A78BFA;opacity:0;transition:opacity .2s}
+.card:hover .prev.readme::after{opacity:1}
+/* writing rows and tmux tabs */
+.wrow span span:first-child{transition:color .2s}
+.wrow:hover > span > span:first-child{color:var(--primary)!important}
+.tab:not([aria-current="page"]):hover{background:#23252F!important;color:#E8E8F0!important}
+@media (prefers-reduced-motion:reduce){.pin{animation:none}.card:hover img{transform:none}}

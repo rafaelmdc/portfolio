@@ -45,7 +45,36 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div class="win enter" style="position: relative; animation-delay: 3.3s">
       <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">rafael.jpg</span><span style="margin-left: auto">526 × 526 · RGB</span></div>
       <div style="position: relative; aspect-ratio: 1 / 1; container-type: inline-size; background: #0B0C10; overflow: hidden"><pre class="ascii" aria-hidden="true" style="position: absolute; inset: 0; margin: 0; font-size: 2.3cqi; animation-delay: 3.2s">{{ascii}}</pre><img class="fade-at" src="/_blob/fd832580c790da7cb18ff2f887b8f7cf" alt="Rafael Correia in a lab coat" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: 4.5s"></div>
-      <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #262838; font: 500 12px var(--mono); color: #8E90A6"><span>species: <span style="color: #5FD39A">Homo sapiens</span></span><span>loc: 41.15°N 8.61°W</span></div>
+      <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #262838; font: 500 12px var(--mono); color: #8E90A6"><span class="hov" tabindex="0">species: <span style="color: #5FD39A">Homo sapiens</span>
+        <span class="pop pop-l" role="tooltip">
+          <span style="display: flex; justify-content: space-between; gap: 12px; color: #8E90A6"><span>NCBI:txid<span style="color: #F2B35B">9606</span></span><span>taxonomy</span></span>
+          <span style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 10px">
+            <span style="color: #A78BFA; white-space: pre; font: 600 15px/1.15 var(--mono)">  o
+ /|\
+ / \</span>
+            <span style="display: flex; flex-direction: column; gap: 3px"><span style="color: #E8E8F0; font-weight: 700; font-style: italic">Homo sapiens</span><span>Linnaeus, 1758</span></span>
+          </span>
+          <span style="display: block; margin-top: 10px; color: #8E90A6">Eukaryota › Metazoa › Chordata › Mammalia › Primates › Hominidae › <span style="color: #E8E8F0">Homo</span></span>
+          <span style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin-top: 10px">
+            <span style="color: #7AA2FF">genome</span><span>GRCh38 · ~3.1 Gb · 2n = 46</span>
+            <span style="color: #7AA2FF">specimen</span><span>n = 1 · rafael · biologist, coder</span>
+          </span>
+        </span>
+      </span>
+      <span class="hov" tabindex="0">loc: 41.15°N 8.61°W
+        <span class="pop pop-r" role="tooltip">
+          <span style="display: flex; justify-content: space-between; gap: 12px; color: #8E90A6"><span>Porto, PT</span><span>WET · UTC+0</span></span>
+          <svg viewBox="0 0 120 210" style="display: block; width: 140px; height: 245px; margin: 10px auto 6px" aria-label="Dot map of mainland Portugal with Porto marked">
+            <sc-for list="{{mapDots}}" as="d" hint-placeholder-count="200"><circle cx="{{d.x}}" cy="{{d.y}}" r="1.15" style="fill: #3A3D55"></circle></sc-for>
+            <circle cx="{{lis.x}}" cy="{{lis.y}}" r="2.4" style="fill: #7AA2FF"></circle>
+            <text x="{{lis.tx}}" y="{{lis.y}}" style="font: 500 8px var(--mono); fill: #9293A8">Lisboa</text>
+            <circle class="pin" cx="{{opo.x}}" cy="{{opo.y}}" r="7" style="fill: rgba(167,139,250,.25)"></circle>
+            <circle cx="{{opo.x}}" cy="{{opo.y}}" r="3" style="fill: #A78BFA"></circle>
+            <text x="{{opo.tx}}" y="{{opo.ty}}" style="font: 700 9px var(--mono); fill: #E8E8F0">Porto</text>
+          </svg>
+          <span style="display: block; text-align: center; color: #8E90A6">41.1579°N · 8.6291°W</span>
+        </span>
+      </span></div>
     </div>
   </div>
 </section>
@@ -57,7 +86,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
       <div class="row" style="min-height: {{tr.h}}"><div class="lab"><span style="color: {{tr.color}}">■</span> {{tr.name}}</div>
         <div class="trk" style="color: {{tr.color}}">
-          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: {{f.top}}; --i: {{f.i}}"></span><span class="flab" style="left: {{f.x}}; top: {{f.ltop}}">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: {{f.btop}}; height: 38px; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></sc-for>
+          <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3"><span class="fg"><span class="feat" style="left: {{f.x}}; width: {{f.w}}; background: {{tr.color}}; opacity: {{f.o}}; top: {{f.top}}; --i: {{f.i}}"></span><span class="flab" style="left: {{f.x}}; top: {{f.ltop}}">{{f.label}}</span><button type="button" onClick="{{f.pick}}" aria-label="{{f.label}}" style="position: absolute; left: {{f.x}}; width: {{f.w}}; min-width: 24px; top: {{f.btop}}; height: 38px; background: transparent; border: 0; cursor: pointer; outline-offset: -2px"></button></span></sc-for>
         </div>
       </div>
     </sc-for>
@@ -230,6 +259,13 @@ class Component extends DCLogic {
         { lane: 3, x: X(2026.1), w: W(2026.1, 2026.8), label: 'Disease spread', o: 0.9, span: 'illustrative dates', info: 'multilayer simulation over Europe’s air, land and ferry networks' }] }
     ];
     tracks.forEach(t => { const L = t.lanes || 1; t.h = `${24 + L * 44}px`; t.f.forEach(f => { const c = 22 + (f.lane || 0) * 44; f.top = `${c}px`; f.ltop = `${c + 10}px`; f.btop = `${c - 12}px`; }); });
+    const PT = [[-8.87,41.87],[-8.62,42.05],[-8.2,42.15],[-7.9,41.92],[-7.2,41.98],[-6.6,41.96],[-6.2,41.6],[-6.9,41.0],[-6.8,40.3],[-7.0,39.7],[-7.5,39.6],[-7.0,39.0],[-7.1,38.6],[-7.3,38.2],[-7.0,38.0],[-7.5,37.5],[-7.4,37.18],[-8.0,37.0],[-8.6,37.1],[-8.99,37.0],[-8.8,37.9],[-8.85,38.4],[-9.2,38.65],[-9.5,38.75],[-9.3,39.4],[-8.9,40.1],[-8.65,41.15]];
+    const inside = (x, y) => { let c = false; for (let i = 0, j = PT.length - 1; i < PT.length; j = i++) { const [xi, yi] = PT[i], [xj, yj] = PT[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const proj = (lon, lat) => ({ x: +((lon + 9.7) * 0.766 * 37).toFixed(1), y: +((42.3 - lat) * 37).toFixed(1) });
+    const mapDots = [];
+    for (let lat = 42.25; lat > 36.9; lat -= 0.12) for (let lon = -9.65; lon < -6.1; lon += 0.12 / 0.766) if (inside(lon, lat)) mapDots.push(proj(lon, lat));
+    const o = proj(-8.6291, 41.1579), l = proj(-9.14, 38.72);
+    const opo = { x: o.x, y: o.y, tx: o.x + 9, ty: o.y + 3 }, lis = { x: l.x, y: l.y, tx: l.x + 6 };
     const allF = tracks.flatMap(t => t.f);
     allF.forEach((f, i) => { f.i = i; });
     tracks.forEach(t => t.f.forEach(f => { f.pick = () => this.setState({ sel: f.label }); }));
@@ -237,6 +273,7 @@ class Component extends DCLogic {
     const FACTS = ['An octopus has three hearts, and two of them stop while it swims.', 'Strawberries are not berries. Bananas are.', 'Wombats produce cube-shaped droppings.', 'Tardigrades have survived exposure to the vacuum of space.', 'A teaspoon of soil holds more microbes than there are people on Earth.'];
     return {
       ascii: "...................................................::::::::::::::::::::.\n.................................:-:::..:::::::.....::::::::::::::::::::\n..............................-++####*+=------:::.....::::::::::::::::::\n............................:*%#***####%#+------:::...::::::::::::::::::\n...........................:*#=-----==+*%%*=------::..::::::::::::::::::\n...........................+#--------===+%@#------::....::::::::::::::::\n..........................:*+-+++=-=+****#%@*------::...::::::::::::::::\n..........................:##+++**++*+****#@%+-----::..:::::::::::::::::\n..........................:##==+**+=+=+++=+@@*-----::.::::::::::::::::::\n..........................=##---====++====+##+----:::.::::::::::::::::::\n..........................:-+----===*+====+*+==--:::..::::::::::::::::::\n............................----=+******+++===--::....::::::::::::::::::\n..............................:-==+++*+++++=----:.....::::::::::::::::--\n.............................:++--==+++***+=----::....::::::::::::::----\n............................:#@%-+*###%#*+##=-----:::..:::::::::::------\n............................-@@%=-==++++++%@%---------:::::::::::-------\n.........................:::*@@%+=-===+==+%@@+::-----==---:::::---------\n.....................:::::-+#@@@#+-======*@@@+::-------===-:::----------\n.....................:::::::-*@@@#+-----=%@@@=:..::--::-===------------=\n......................::...::-@@@%*+=--=*@@@@=.....--:::-===---------===\n......................:...:..=@@@@#+-==*%@@@@*.....--::---===-------====\n.............................+@@@@%*=-+%@@@@@#.....-=-:---====---=======\n.............................#@@@@@#+-*@@@@@@%:...:-=--=--==============\n.............................%@@@@@@#*+@@@@@@@-..::-=====--=============\n........................... -@@@@@@@@%%@@@@@@@=.:::-=====-==============\n..................:........ +@@@@@@@@@@@@@@@@@*::::-=+==================\n................::::........*@@@@@@@@@@@@@@@@@#::::-=+==++==============\n................:-::.......:%@@@@@@@@@@@@@@@@@#::::-+#*++===============\n.................:-=:......=@@@@@@@@@@@@@@@@@@%::::-+#*++++=============\n.................::-:.....:%@@@@@@@@@@@@@@@@@@%-:---+*+++==-============\n................::--:.....=@@@@@@@@@@@@@@@@@@@@=---=+*+=================\n::..............:--=-....:#@@@@@@@@@@@@@@@@@@@@*---=***++===++==========\n-::::............:-=-....=@@@@@@@@@@@@@@@@@@@@@%=--=**++====++++===++===\n=:::::::........::::-::.:%@@@@@@@@@@@@@@@@@@@@@@*=-=**++++++++++++++++==\n+-::::::::.......::--:..+@@@@@@@@@@@@@@@@@@@@@@@@+-=+++====+++++++++++++\n--::::::::::.....:::=:.-%@@@@@@@@@@@@@@@@@@@@@@@@%=+*+======++++++++++=-",
+      mapDots, opo, lis,
       cols, ticks, tracks, sel, fact: FACTS[this.state.fact % FACTS.length], nextFact: () => this.setState({ fact: this.state.fact + 1 }),
       themeClass: theme === 'dark' ? 'dark' : '',
       rain,
