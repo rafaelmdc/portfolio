@@ -16,14 +16,14 @@ body{margin:0}
 </helmet>
 <div class="m" style="min-height: 0; background: transparent">
 <nav aria-label="Main" style="background: #11121A; color: #C9CADA; font: 500 13.5px var(--mono); border-bottom: 1px solid #23252F">
-  <div style="display: flex; align-items: stretch; flex-wrap: wrap; min-height: 40px">
+  <div class="wrap" style="display: flex; align-items: stretch; flex-wrap: wrap; min-height: 40px">
     <a href="Main2.dc.html" style="display: flex; align-items: center; padding: 0 14px; background: #A78BFA; color: #0B0C10; font-weight: 700; text-decoration: none">[rafael]</a>
     <div style="display: flex; align-items: stretch; flex-wrap: wrap; flex: 1">
       <sc-for list="{{links}}" as="l" hint-placeholder-count="5">
         <a href="{{l.href}}" aria-current="{{l.current}}" style="display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: {{l.color}}; background: {{l.bg}}">{{l.label}}</a>
       </sc-for>
     </div>
-    <div style="display: flex; align-items: center; gap: 14px; padding: 0 14px; color: #8E90A6">
+    <div style="display: flex; align-items: center; gap: 14px; padding: 0 0 0 14px; color: #8E90A6">
       <span><span style="color: #5FD39A">⎇</span> main</span>
       <button type="button" style="min-height: 32px; padding: 0 8px; border: 1px solid #2C2E40; background: transparent; color: #C9CADA; font: 500 12.5px var(--mono); cursor: pointer">⌘K</button>
       <button type="button" aria-label="Switch theme" style="min-height: 32px; padding: 0 8px; border: 1px solid #2C2E40; background: transparent; color: #C9CADA; font: 500 12.5px var(--mono); cursor: pointer">◐</button>
