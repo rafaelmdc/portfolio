@@ -30,7 +30,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </header>
 
-<section class="wrap" style="padding-bottom: 36px">
+<section class="wrap w-wide" style="padding-bottom: 36px">
   <div class="stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border)">
     <div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Filter by kind">
       <sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
@@ -46,7 +46,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <sc-if value="{{showFlagship}}" hint-placeholder-val="{{ true }}">
-<section class="wrap" style="padding-bottom: 40px">
+<section class="wrap w-wide" style="padding-bottom: 40px">
   <a href="Case2.dc.html" class="card lift plate" style="padding: 22px; color: var(--ink); gap: 36px">
     <div style="position: relative; border-radius: 12px; overflow: hidden; background: #0E1016; padding: 14px">
       <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder" style="display: block; width: 100%; height: auto; border-radius: 6px">
@@ -63,12 +63,16 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 </sc-if>
 
-<section class="wrap" style="padding-bottom: 96px">
+<section class="wrap w-wide" style="padding-bottom: 96px">
   <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
     <div class="g3">
       <sc-for list="{{shown}}" as="p" hint-placeholder-count="6">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
-          <div style="aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border)"><dc-import name="Figure2" kind="{{p.fig}}" caption="{{p.cap}}" hint-size="100%,100%"></dc-import></div>
+          <div style="border-bottom: 1px solid var(--border)"><div class="prev"><span class="pp">$</span> head README.md
+<span class="pt"># {{p.title}}</span>
+<span class="pd">{{p.sub}}</span>
+
+<span class="pk">stack:</span> {{p.stack}}</div></div>
           <div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 9px; flex: 1">
             <p class="fasta">&gt;<b>{{p.id}}</b> | {{p.kind}}</p>
             <h3 class="t-sub">{{p.title}}</h3>

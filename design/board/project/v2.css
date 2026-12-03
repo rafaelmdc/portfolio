@@ -299,3 +299,13 @@
 /* v2.7 · rain loops seamlessly and reaches the first divider */
 .rcol{top:0;animation:rfall linear infinite}
 @keyframes rfall{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+
+/* v2.8 · section widths vary by content; README previews replace figure plates */
+.wrap.w-wide{max-width:1440px}
+.wrap.w-mid{max-width:1040px}
+.wrap.w-narrow{max-width:820px}
+.prev{margin:0;padding:18px 20px;min-height:190px;background:var(--panel);color:#C9CADA;font:500 13px/1.75 var(--mono);white-space:pre-wrap;overflow:hidden}
+.prev .pp{color:#5FD39A}
+.prev .pt{color:#E8E8F0;font-weight:700}
+.prev .pd{color:#9293A8}
+.prev .pk{color:#A78BFA}

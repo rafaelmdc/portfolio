@@ -50,7 +50,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap" style="position: relative; padding-bottom: 72px">
+<section class="wrap w-wide" style="position: relative; padding-bottom: 72px">
   <div class="gb gb-load enter" style="animation-delay: 3.7s">
     <div class="hdr"><span><b>rafael.v2026</b> · chrR:2,019–2,026 · 4 tracks</span><span>a career, in a genome browser</span></div>
     <div class="row" style="min-height: 34px"><div class="lab">year</div><div class="trk"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="8"><span style="position: absolute; left: {{t.x}}; top: 0; bottom: 0; border-left: 1px solid var(--border)"></span><span style="position: absolute; left: {{t.x}}; top: 9px; padding-left: 6px; font: 500 11.5px var(--mono); color: var(--muted)">{{t.y}}</span></sc-for></div></div>
@@ -70,7 +70,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </div>
 
 <section class="sec">
-  <div class="wrap">
+  <div class="wrap w-wide">
     <p class="eyebrow">work/flagship</p>
     <a href="Case2.dc.html" class="plate" style="color: var(--ink)">
       <div style="position: relative; border-radius: 16px; overflow: hidden; background: #0E1016; border: 1px solid var(--border); box-shadow: var(--shadow); padding: 18px">
@@ -95,7 +95,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec">
-  <div class="wrap">
+  <div class="wrap w-wide">
     <p class="eyebrow">work</p>
     <div class="stack-sm" style="display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 32px">
       <h2 class="t-section typed" style="--n: 57; max-width: 20ch"><span class="ch" style="--i: 0">T</span><span class="ch" style="--i: 1">o</span><span class="ch" style="--i: 2">o</span><span class="ch" style="--i: 3">l</span><span class="ch" style="--i: 4">s</span><span class="ch" style="--i: 5">,</span> <span class="ch" style="--i: 7">a</span><span class="ch" style="--i: 8">t</span><span class="ch" style="--i: 9">l</span><span class="ch" style="--i: 10">a</span><span class="ch" style="--i: 11">s</span><span class="ch" style="--i: 12">e</span><span class="ch" style="--i: 13">s</span> <span class="ch" style="--i: 15">a</span><span class="ch" style="--i: 16">n</span><span class="ch" style="--i: 17">d</span> <span class="ch" style="--i: 19">a</span><span class="ch" style="--i: 20">n</span><span class="ch" style="--i: 21">a</span><span class="ch" style="--i: 22">l</span><span class="ch" style="--i: 23">y</span><span class="ch" style="--i: 24">s</span><span class="ch" style="--i: 25">e</span><span class="ch" style="--i: 26">s</span><span class="ch" style="--i: 27">,</span> <span class="hl"><span class="ch" style="--i: 29">m</span><span class="ch" style="--i: 30">o</span><span class="ch" style="--i: 31">s</span><span class="ch" style="--i: 32">t</span><span class="ch" style="--i: 33">l</span><span class="ch" style="--i: 34">y</span> <span class="ch" style="--i: 36">a</span><span class="ch" style="--i: 37">b</span><span class="ch" style="--i: 38">o</span><span class="ch" style="--i: 39">u</span><span class="ch" style="--i: 40">t</span> <span class="ch" style="--i: 42">c</span><span class="ch" style="--i: 43">h</span><span class="ch" style="--i: 44">e</span><span class="ch" style="--i: 45">c</span><span class="ch" style="--i: 46">k</span><span class="ch" style="--i: 47">i</span><span class="ch" style="--i: 48">n</span><span class="ch" style="--i: 49">g</span> <span class="ch" style="--i: 51">t</span><span class="ch" style="--i: 52">h</span><span class="ch" style="--i: 53">i</span><span class="ch" style="--i: 54">n</span><span class="ch" style="--i: 55">g</span><span class="ch" style="--i: 56">s</span></span></h2>
@@ -104,7 +104,11 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div class="g2">
       <sc-for list="{{featured}}" as="p" hint-placeholder-count="2">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
-          <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border)"><dc-import name="Figure2" kind="{{p.fig}}" caption="{{p.figcap}}" hint-size="100%,100%"></dc-import></div>
+          <div style="border-bottom: 1px solid var(--border)"><div class="prev"><span class="pp">$</span> head README.md
+<span class="pt"># {{p.title}}</span>
+<span class="pd">{{p.sub}}</span>
+
+<span class="pk">stack:</span> {{p.stack}}</div></div>
           <div style="padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 10px">
             <p class="fasta">&gt;<b>{{p.id}}</b> | {{p.meta}}</p>
             <h3 class="t-sub">{{p.title}}</h3>
@@ -128,7 +132,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec">
-  <div class="wrap">
+  <div class="wrap w-mid">
     <p class="eyebrow">history</p>
     <div class="doc">
       <div>
@@ -149,7 +153,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec">
-  <div class="wrap">
+  <div class="wrap w-mid">
     <p class="eyebrow">writing</p>
     <div class="doc">
       <div>
@@ -181,7 +185,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec" style="padding-block: 56px">
-  <div class="wrap stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center">
+  <div class="wrap w-wide stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center">
     <span class="meta">Recognition and places</span>
     <sc-for list="{{proof}}" as="x" hint-placeholder-count="5">
       <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: var(--display); font-weight: 500; font-size: 19px">{{x.a}}</span><span class="meta">{{x.b}}</span></span>
@@ -190,7 +194,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec">
-  <div class="wrap" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
+  <div class="wrap w-narrow" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
     <p class="eyebrow" style="width: 100%; max-width: 520px">contact</p>
     <h2 class="t-title" style="max-width: 18ch">Let’s make scientific research <span class="hl">easier to reproduce.</span></h2>
     <div class="win" style="text-align: left; width: min(100%, 560px)"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">zsh</span></div><pre><span class="s">$</span> echo <span class="y">"hi rafael, saw your work"</span> | mail rafael
@@ -241,8 +245,8 @@ class Component extends DCLogic {
       themeClass: theme === 'dark' ? 'dark' : '',
       rain,
       featured: [
-        { id: 'PAARTA_PAASTA', lang: [{ n: 'Nextflow', w: '40%', c: 'var(--nA)' }, { n: 'Python', w: '35%', c: 'var(--nC)' }, { n: 'Django', w: '25%', c: 'var(--nG)' }], title: 'PAARTA & PAASTA', meta: 'genomes | pipeline+atlas', sub: 'A Nextflow pipeline and a web atlas for browsing homorepeats, codon usage, taxonomy and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'comparative genomics'], fig: 'repeats', figcap: 'Fig. 1 · repeat length by lineage' },
-        { id: 'AIRWAY_16S', lang: [{ n: 'R', w: '55%', c: 'var(--nC)' }, { n: 'Nextflow', w: '30%', c: 'var(--nA)' }, { n: 'Python', w: '15%', c: 'var(--nT)' }], title: 'A shared airway-microbiome signal', meta: 'microbiome | meta-analysis', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis', 'reproducibility'], fig: 'forest', figcap: 'Fig. 1 · effect per cohort' }
+        { id: 'PAARTA_PAASTA', lang: [{ n: 'Nextflow', w: '40%', c: 'var(--nA)' }, { n: 'Python', w: '35%', c: 'var(--nC)' }, { n: 'Django', w: '25%', c: 'var(--nG)' }], title: 'PAARTA & PAASTA', meta: 'genomes | pipeline+atlas', sub: 'A Nextflow pipeline and a web atlas for browsing homorepeats, codon usage, taxonomy and repeat-length statistics across annotated genomes.', tags: ['nextflow', 'django', 'comparative genomics'], stack: 'Nextflow · Django · Celery · Redis', fig: 'repeats', figcap: 'Fig. 1 · repeat length by lineage' },
+        { id: 'AIRWAY_16S', lang: [{ n: 'R', w: '55%', c: 'var(--nC)' }, { n: 'Nextflow', w: '30%', c: 'var(--nA)' }, { n: 'Python', w: '15%', c: 'var(--nT)' }], title: 'A shared airway-microbiome signal', meta: 'microbiome | meta-analysis', sub: 'Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.', tags: ['16S', 'meta-analysis', 'reproducibility'], stack: '16S · R · reproducible workflow', fig: 'forest', figcap: 'Fig. 1 · effect per cohort' }
       ],
       rest: [
         { year: 'tool', title: 'Braidworks', sub: 'A typed planner that finds and executes routes between biological data sources.', src: true },

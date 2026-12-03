@@ -27,7 +27,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </header>
 
-<section class="wrap" style="padding-bottom: 56px">
+<section class="wrap w-mid" style="padding-bottom: 56px">
   <div class="doc">
     <article class="prose" style="max-width: 700px">
       <p><span style="float: left; font-family: var(--display); font-size: 74px; line-height: .86; padding: 6px 10px 0 0; color: var(--primary)">E</span>very pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>
@@ -35,7 +35,10 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       <h2 class="t-section typed" style="--n: 32; margin: 1.4em 0 .5em"><span class="ch" style="--i: 0">A</span> <span class="ch" style="--i: 2">p</span><span class="ch" style="--i: 3">i</span><span class="ch" style="--i: 4">p</span><span class="ch" style="--i: 5">e</span><span class="ch" style="--i: 6">l</span><span class="ch" style="--i: 7">i</span><span class="ch" style="--i: 8">n</span><span class="ch" style="--i: 9">e</span> <span class="ch" style="--i: 11">i</span><span class="ch" style="--i: 12">s</span> <span class="ch" style="--i: 14">a</span> <span class="ch" style="--i: 16">s</span><span class="ch" style="--i: 17">e</span><span class="ch" style="--i: 18">t</span> <span class="ch" style="--i: 20">o</span><span class="ch" style="--i: 21">f</span> <span class="ch" style="--i: 23">d</span><span class="ch" style="--i: 24">e</span><span class="ch" style="--i: 25">c</span><span class="ch" style="--i: 26">i</span><span class="ch" style="--i: 27">s</span><span class="ch" style="--i: 28">i</span><span class="ch" style="--i: 29">o</span><span class="ch" style="--i: 30">n</span><span class="ch" style="--i: 31">s</span></h2>
       <p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one. Code records the first three. Almost nothing records the fourth.</p>
       <figure style="margin: 2em 0; display: flex; flex-direction: column; gap: 10px">
-        <div style="aspect-ratio: 16 / 8; border: 1px solid var(--border); border-radius: 14px; overflow: hidden"><dc-import name="Figure2" kind="dag" caption="Fig. 1 · each edge carries its reason" hint-size="100%,100%"></dc-import></div>
+        <div class="prev" style="border: 1px solid var(--border)"><span class="pp">$</span> jq '.steps[] | {tool, because}' decisions.json
+{ <span class="pk">"tool"</span>: <span class="pt">"TRIMGALORE"</span>,    <span class="pk">"because"</span>: <span class="pd">"adapters detected in reads"</span> }
+{ <span class="pk">"tool"</span>: <span class="pt">"STAR_ALIGN"</span>,    <span class="pk">"because"</span>: <span class="pd">"splice-aware aligner required"</span> }
+{ <span class="pk">"tool"</span>: <span class="pt">"featureCounts"</span>, <span class="pk">"because"</span>: <span class="pd">"goal = gene-level counts"</span> }   <span class="pd">// Fig. 1</span></div>
         <figcaption class="meta">The same workflow, with every edge annotated by the rule that chose it.</figcaption>
       </figure>
       <div style="margin: 1.6em 0; border-radius: 12px; background: var(--sky); padding: 16px 18px; display: flex; gap: 12px">
@@ -57,7 +60,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom: 72px">
+<section class="wrap w-mid" style="padding-bottom: 72px">
   <div class="g2">
     <a href="Post2.dc.html" class="card lift" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; color: var(--ink)"><span class="meta">← Older</span><span style="font-family: var(--display); font-weight: 500; font-size: 21px">A taxonomy game is a phylogeny in disguise</span></a>
     <a href="Post2.dc.html" class="card lift" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; text-align: right; color: var(--ink)"><span class="meta">Newer →</span><span style="font-family: var(--display); font-weight: 500; font-size: 21px">What 33 public 16S cohorts taught me about metadata</span></a>

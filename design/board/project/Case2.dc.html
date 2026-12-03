@@ -30,7 +30,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </header>
 
-<section class="wrap" style="padding-bottom: 20px">
+<section class="wrap w-wide" style="padding-bottom: 20px">
   <figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
     <div style="position: relative; border-radius: 18px; overflow: hidden; background: #0E1016; padding: clamp(14px, 2.4vw, 36px); box-shadow: var(--shadow)">
       <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder assembling an RNA-seq workflow" style="display: block; width: 100%; height: auto; border-radius: 10px">
@@ -43,7 +43,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </figure>
 </section>
 
-<section class="wrap" style="padding-block: 40px 20px">
+<section class="wrap w-wide" style="padding-block: 40px 20px">
   <div class="g3 card" style="padding: 26px 28px; gap: 28px">
     <div style="display: flex; flex-direction: column; gap: 8px"><span class="meta" style="color: var(--primary)">The problem</span><p style="color: var(--soft); font-size: 16px">Pipeline builders hide why a step or parameter was chosen, and model-generated workflows make that worse.</p></div>
     <div style="display: flex; flex-direction: column; gap: 8px; border-left: 1px solid var(--border); padding-left: 24px"><span class="meta" style="color: var(--primary)">What I built</span><p style="color: var(--soft); font-size: 16px">Tools, measurements and data requirements as declared contracts. Deterministic rules settle supported choices and ask about the rest.</p></div>
@@ -51,7 +51,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap" style="padding-block: 56px 40px">
+<section class="wrap w-mid" style="padding-block: 56px 40px">
   <div class="doc">
     <article class="prose">
       <p class="meta" style="margin-bottom: 14px">What I own</p>
@@ -60,7 +60,14 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       <p>A system should decide only what its evidence supports. COMENI gives tools semantic contracts: not just “this module accepts a BAM”, but which state that BAM must be in, what the module produces, which parameters it exposes and where the declaration came from.<sup class="meta" style="color: var(--primary)">1</sup></p>
       <p>Closed vocabularies make a misspelt or impossible state fail when the registry loads, rather than halfway through a run.</p>
       <figure style="margin: 2em 0; display: flex; flex-direction: column; gap: 10px">
-        <div style="aspect-ratio: 16 / 7; border: 1px solid var(--border); border-radius: 14px; overflow: hidden"><dc-import name="Figure2" kind="dag" caption="Fig. 2 · contracts become edges" hint-size="100%,100%"></dc-import></div>
+        <div class="prev" style="font-size: 13.5px; line-height: 1.9; border: 1px solid var(--border)"><span class="pk">goal</span>  counts matrix from paired-end RNA-seq
+  │
+  ▼  <span class="pd">resolve backwards from the output</span>
+<span class="pt">featureCounts</span> ◀── needs <span class="pp">BAM[sorted, indexed]</span>
+  │
+<span class="pt">STAR_ALIGN</span>    ◀── needs <span class="pp">FASTQ[trimmed]</span> + <span class="pp">index</span>
+  │                    └── <span class="pk">tie?</span> → ask the researcher
+<span class="pt">TRIMGALORE</span>    ◀── <span class="pp">reads.fastq</span>   <span class="pd">// Fig. 2 · contracts become edges</span></div>
         <figcaption class="meta">The resolver works backwards from the requested outputs to the available inputs.</figcaption>
       </figure>
       <h2 class="t-section typed" style="--n: 36; margin: 1.4em 0 .5em"><span class="ch" style="--i: 0">C</span><span class="ch" style="--i: 1">o</span><span class="ch" style="--i: 2">n</span><span class="ch" style="--i: 3">s</span><span class="ch" style="--i: 4">t</span><span class="ch" style="--i: 5">r</span><span class="ch" style="--i: 6">u</span><span class="ch" style="--i: 7">c</span><span class="ch" style="--i: 8">t</span><span class="ch" style="--i: 9">i</span><span class="ch" style="--i: 10">o</span><span class="ch" style="--i: 11">n</span> <span class="ch" style="--i: 13">i</span><span class="ch" style="--i: 14">s</span> <span class="ch" style="--i: 16">a</span> <span class="ch" style="--i: 18">r</span><span class="ch" style="--i: 19">e</span><span class="ch" style="--i: 20">s</span><span class="ch" style="--i: 21">o</span><span class="ch" style="--i: 22">l</span><span class="ch" style="--i: 23">u</span><span class="ch" style="--i: 24">t</span><span class="ch" style="--i: 25">i</span><span class="ch" style="--i: 26">o</span><span class="ch" style="--i: 27">n</span> <span class="ch" style="--i: 29">p</span><span class="ch" style="--i: 30">r</span><span class="ch" style="--i: 31">o</span><span class="ch" style="--i: 32">b</span><span class="ch" style="--i: 33">l</span><span class="ch" style="--i: 34">e</span><span class="ch" style="--i: 35">m</span></h2>
@@ -77,7 +84,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom: 40px">
+<section class="wrap w-mid" style="padding-bottom: 40px">
   <div class="card" style="overflow: hidden">
     <button type="button" onClick="{{toggle}}" aria-expanded="{{openStr}}" style="width: 100%; min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 26px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink)">
       <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 500; font-size: 26px">The architecture</span><span class="t-small">Mendel, Wiener and the registry, for readers who want the internals.</span></span>
@@ -97,7 +104,7 @@ comeni emit --out pipeline/  # plain main.nf + decisions.json</pre>
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom: 56px">
+<section class="wrap w-mid" style="padding-bottom: 56px">
   <div class="doc">
     <div class="prose">
       <h2 class="t-section typed" style="--n: 14; margin-bottom: .5em"><span class="ch" style="--i: 0">C</span><span class="ch" style="--i: 1">u</span><span class="ch" style="--i: 2">r</span><span class="ch" style="--i: 3">r</span><span class="ch" style="--i: 4">e</span><span class="ch" style="--i: 5">n</span><span class="ch" style="--i: 6">t</span> <span class="ch" style="--i: 8">s</span><span class="ch" style="--i: 9">t</span><span class="ch" style="--i: 10">a</span><span class="ch" style="--i: 11">t</span><span class="ch" style="--i: 12">u</span><span class="ch" style="--i: 13">s</span></h2>
@@ -109,11 +116,15 @@ comeni emit --out pipeline/  # plain main.nf + decisions.json</pre>
 </section>
 
 <section class="sec" style="padding-block: 56px">
-  <div class="wrap">
+  <div class="wrap w-wide">
     <p class="meta" style="margin-bottom: 18px">Related</p>
     <div class="g3">
-      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9"><dc-import name="Figure2" kind="dag" caption="Braidworks" hint-size="100%,100%"></dc-import></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Braidworks</p></a>
-      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9"><dc-import name="Figure2" kind="repeats" caption="PAARTA & PAASTA" hint-size="100%,100%"></dc-import></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">PAARTA &amp; PAASTA</p></a>
+      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div class="prev" style="min-height: 120px"><span class="pp">$</span> head README.md
+<span class="pt"># Braidworks</span>
+<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Braidworks</p></a>
+      <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div class="prev" style="min-height: 120px"><span class="pp">$</span> head README.md
+<span class="pt"># PAARTA & PAASTA</span>
+<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">PAARTA &amp; PAASTA</p></a>
       <a href="Post2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9; background: var(--hl); display: grid; place-items: center; font-family: var(--display); font-size: 22px; padding: 18px; text-align: center">Why a pipeline should outlive its registry</div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Essay · 8 min</p></a>
     </div>
   </div>
