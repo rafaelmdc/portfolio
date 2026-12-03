@@ -27,7 +27,7 @@ body{margin:0}
       <span><span style="color: #5FD39A">⎇</span> main</span>
       <button type="button" style="min-height: 32px; padding: 0 8px; border: 1px solid #2C2E40; background: transparent; color: #C9CADA; font: 500 12.5px var(--mono); cursor: pointer">⌘K</button>
       <button type="button" aria-label="Switch theme" style="min-height: 32px; padding: 0 8px; border: 1px solid #2C2E40; background: transparent; color: #C9CADA; font: 500 12.5px var(--mono); cursor: pointer">◐</button>
-      <span style="color: #F2B35B">17:42</span>
+      <span style="color: #F2B35B; font-variant-numeric: tabular-nums">{{clock}}</span>
     </div>
   </div>
   <div class="progress" aria-hidden="true" style="height: 2px; background: #A78BFA; transform-origin: left; transform: scaleX(0)"></div>
@@ -36,10 +36,15 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","work","writing","about","uses"],"default":"home"},"$preview":{"width":1440,"height":80}}'>
 class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { now: new Date() }; }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ now: new Date() }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
+    const d = this.state.now, pad = n => String(n).padStart(2, '0');
+    const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     const active = this.props.active ?? 'home';
     const items = [['home', 'Main2.dc.html'], ['work', 'Work2.dc.html'], ['writing', 'Writing2.dc.html'], ['about', 'About2.dc.html'], ['uses', 'Uses2.dc.html']];
-    return { links: items.map(([k, href], i) => ({ href, label: `${i}:${k}${k === active ? '*' : ''}`, current: k === active ? 'page' : undefined,
+    return { clock, links: items.map(([k, href], i) => ({ href, label: `${i}:${k}${k === active ? '*' : ''}`, current: k === active ? 'page' : undefined,
       color: k === active ? '#0B0C10' : '#C9CADA', bg: k === active ? '#5FD39A' : 'transparent' })) };
   }
 }

@@ -270,3 +270,28 @@
 .gb-load .feat{animation:grow-x .55s cubic-bezier(.2,.7,.2,1) both;animation-timeline:auto;animation-delay:calc(4s + var(--i) * .09s)}
 .gb-load .flab{opacity:0;animation:ldin .3s ease forwards;animation-delay:calc(4.3s + var(--i) * .09s)}
 @media (prefers-reduced-motion:reduce){.m .enter,.gb-load .flab{opacity:1!important;animation:none!important;transform:none!important}.gb-load .feat{animation:none!important;transform:translateY(-50%)!important}}
+
+/* ═════════ v2.6 · real typing, and quiet motion for inner pages ═════════ */
+/* turn off the old clip-path reveal on headings that now type */
+.m .typed,.m .typed-now{animation:none!important;clip-path:none!important}
+.ch{white-space:pre}
+/* page titles type on load, one character at a time */
+.typed-now .ch{opacity:0;animation:chr .01s linear forwards;animation-delay:calc(var(--d, .35s) + var(--i) * 34ms)}
+.typed-now::after{content:"";display:inline-block;width:.5em;height:.9em;margin-left:.1em;vertical-align:-.06em;background:var(--primary);opacity:0;animation:chr .01s linear forwards,blink 1.1s steps(1) infinite;animation-delay:calc(var(--d, .35s) + var(--n) * 34ms),calc(var(--d, .35s) + var(--n) * 34ms)}
+.typed-now .hl{background-color:transparent;animation:hlin .25s ease forwards;animation-delay:calc(var(--d, .35s) + var(--n) * 34ms)}
+@keyframes chr{from{opacity:0}to{opacity:1}}
+@keyframes hlin{to{background-color:var(--sel)}}
+/* section headings type as their section scrolls in */
+@supports (animation-timeline: view()){
+  .sec{view-timeline-name:--ty}
+  .sec .typed .ch{opacity:0;animation:chr linear both;animation-timeline:--ty;animation-range:entry calc(4% + var(--i) / var(--n) * 50%) entry calc(5% + var(--i) / var(--n) * 50%)}
+  .sec .typed .hl{background-color:transparent;animation:hlin linear both;animation-timeline:--ty;animation-range:entry 54% entry 58%}
+}
+/* DNA strands drifting along the window edges (inner pages) */
+.rails::before,.rails::after{position:fixed;top:0;z-index:1;pointer-events:none;writing-mode:vertical-rl;text-orientation:upright;font:500 12px/1 var(--mono);letter-spacing:.42em;color:var(--primary);opacity:.16;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.rails::before{left:10px;content:"5′ ATGGCCAAGCTTCAGCAGCAGCAGCAGCAAGGATCCATGCGTACGGGTACCTTGAGCTAGATGGCCAAGCTTCAGCAGCAGCAGCAGCAAGGATCCATGCGTACGGGTACCTTGAGCTAG 3′ ATGGCCAAGCTTCAGCAGCAGCAGCAGCAAGGATCCATGCGTACGGGTACCTTGAGCTAGATGGCCAAGCTTCAGCAGCAGCAGCAGCAAGGATCCATGCGTACGGGTACCTTGAGCTAG";animation:strand-down 90s linear infinite}
+.rails::after{right:10px;content:"3′ TACCGGTTCGAAGTCGTCGTCGTCGTCGTTCCTAGGTACGCATGCCCATGGAACTCGATCTACCGGTTCGAAGTCGTCGTCGTCGTCGTTCCTAGGTACGCATGCCCATGGAACTCGATC 5′ TACCGGTTCGAAGTCGTCGTCGTCGTCGTTCCTAGGTACGCATGCCCATGGAACTCGATCTACCGGTTCGAAGTCGTCGTCGTCGTCGTTCCTAGGTACGCATGCCCATGGAACTCGATC";animation:strand-up 90s linear infinite}
+@keyframes strand-down{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+@keyframes strand-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media (max-width:1100px){.rails::before,.rails::after{display:none}}
+@media (prefers-reduced-motion:reduce){.typed-now .ch,.sec .typed .ch{opacity:1!important;animation:none!important}.typed-now::after{opacity:1;animation:none}.typed-now .hl,.sec .typed .hl{background-color:var(--sel)!important;animation:none!important}.rails::before,.rails::after{animation:none!important}}
