@@ -385,3 +385,15 @@ sup.fn{cursor:help;padding:0 2px}
 .dock-pct{padding:7px 10px;color:#A78BFA;min-width:52px;text-align:right}
 .dock-cur::after{content:" ▸";opacity:.6}
 @media (prefers-reduced-motion:reduce){.dock-all{transition:none}}
+
+/* v2.15 · the dock moves to the corner and stays small until you reach for it */
+@supports (animation-timeline: scroll()){
+  .dock{top:auto;left:auto;right:20px;bottom:46px;transform:none;flex-direction:row-reverse;opacity:.55;animation-name:dockin2;transition:opacity .2s}
+  .dock:hover,.dock:focus-within{opacity:1}
+}
+@keyframes dockin2{from{opacity:0;transform:translateY(12px);visibility:hidden}to{opacity:.55;transform:none;visibility:visible}}
+.dock:hover,.dock:focus-within{animation-name:none;opacity:1}
+.dock-cur{display:none}
+.dock:hover .dock-cur,.dock:focus-within .dock-cur{display:inline-block}
+.dock-all{flex-direction:row}
+.dock-pct{min-width:46px;padding:7px 8px}
