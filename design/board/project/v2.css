@@ -397,3 +397,15 @@ sup.fn{cursor:help;padding:0 2px}
 .dock:hover .dock-cur,.dock:focus-within .dock-cur{display:inline-block}
 .dock-all{flex-direction:row}
 .dock-pct{min-width:46px;padding:7px 8px}
+
+/* v2.16 · make the corner bar discoverable: it peeks open once, then folds */
+@supports (animation-timeline: scroll()){
+  .dock{opacity:1;animation-name:dockin3}
+  .dock-all{animation:dockpeek linear both;animation-timeline:scroll(root);animation-range:200px 760px}
+}
+@keyframes dockin3{from{opacity:0;transform:translateY(12px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}
+@keyframes dockpeek{0%,45%{max-width:560px}100%{max-width:0}}
+.dock:hover .dock-all,.dock:focus-within .dock-all{max-width:560px!important}
+.dock-me::after{content:"▍";display:inline-block;margin-left:2px;animation:blink 1.1s steps(1) infinite}
+.dock{box-shadow:0 0 0 1px rgba(167,139,250,.35),0 14px 34px -12px rgba(0,0,0,.85)}
+@media (prefers-reduced-motion:reduce){.dock-me::after{animation:none}.dock-all{animation:none!important}}
