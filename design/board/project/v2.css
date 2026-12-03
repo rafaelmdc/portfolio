@@ -442,3 +442,9 @@ sup.fn{cursor:help;padding:0 2px}
   .m .card,.m .win,.m .gb{animation-range:entry 0% entry 100%}
   .feat{animation-range:entry 0% entry 100%}
 }
+
+/* v2.21 · final touch-ups */
+@media (max-width:640px){.dock{display:none!important}}
+.m .card img,.m .win img{border-radius:0}
+.wrap > header,.wrap.doc{row-gap:18px}
+.prompt + h1,.prompt + .t-title{margin-top:2px}

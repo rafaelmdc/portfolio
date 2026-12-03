@@ -18,9 +18,9 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 <div class="m rails {{themeClass}}">
 <dc-import name="Nav2" active="work" hint-size="100%,68px"></dc-import>
 
-<header class="wrap" style="padding-block: 64px 36px; display: flex; flex-direction: column; gap: 18px">
+<header class="wrap" style="padding-block: 72px 48px; display: flex; flex-direction: column; gap: 18px">
   <a href="Work2.dc.html" class="prompt">cat ~/work/comeni/README.md</a>
-  <h1 class="t-hero typed-now" style="--n: 6; font-size: clamp(48px, 7vw, 96px)"><span class="ch" style="--i: 0">C</span><span class="ch" style="--i: 1">O</span><span class="ch" style="--i: 2">M</span><span class="ch" style="--i: 3">E</span><span class="ch" style="--i: 4">N</span><span class="ch" style="--i: 5">I</span></h1>
+  <h1 class="t-hero typed-now" style="--n: 6; font-size: clamp(40px, 5.2vw, 68px)"><span class="ch" style="--i: 0">C</span><span class="ch" style="--i: 1">O</span><span class="ch" style="--i: 2">M</span><span class="ch" style="--i: 3">E</span><span class="ch" style="--i: 4">N</span><span class="ch" style="--i: 5">I</span></h1>
   <p class="t-lede" style="font-size: clamp(19px, 1.8vw, 23px); max-width: 44ch">An auditable workspace for building, reviewing and running Nextflow pipelines, where <span class="hl">every step records why it was chosen</span>.</p>
   <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="badge"><span>status</span><span style="background: var(--peach); color: var(--ink)">alpha</span></span><span class="badge"><span>role</span><span style="background: var(--sel); color: var(--ink)">lead</span></span><span class="badge"><span>emits</span><span style="background: var(--sky); color: var(--ink)">nextflow</span></span><span class="badge"><span>k8s/batch</span><span style="background: var(--border); color: var(--muted)">planned</span></span></div>
   <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 4px">
@@ -32,8 +32,8 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 
 <section class="wrap" style="padding-bottom: 20px">
   <figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
-    <div style="position: relative; border-radius: 18px; overflow: hidden; background: #0E1016; padding: clamp(14px, 2.4vw, 36px); box-shadow: var(--shadow)">
-      <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder assembling an RNA-seq workflow" style="display: block; width: 100%; height: auto; border-radius: 10px">
+    <div style="position: relative; border-radius: 2px; overflow: hidden; background: #0E1016; padding: clamp(14px, 2.4vw, 36px); box-shadow: var(--shadow)">
+      <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder assembling an RNA-seq workflow" style="display: block; width: 100%; height: auto; border-radius: 2px">
       <span class="pin" style="top: 30%; left: 4%"><b>1</b>inputs declared with their state</span>
       <span class="pin" style="top: 46%; left: 38%"><b>2</b>STAR → featureCounts, resolved backwards</span>
       <span class="pin" style="top: 22%; right: 4%"><b>3</b>decision panel</span>
@@ -87,7 +87,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 <section class="wrap" style="padding-bottom: 40px">
   <div class="card" style="overflow: hidden">
     <button type="button" onClick="{{toggle}}" aria-expanded="{{openStr}}" style="width: 100%; min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 26px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink)">
-      <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 500; font-size: 26px">The architecture</span><span class="t-small">Mendel, Wiener and the registry, for readers who want the internals.</span></span>
+      <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--display); font-weight: 700; font-size: 26px">The architecture</span><span class="t-small">Mendel, Wiener and the registry, for readers who want the internals.</span></span>
       <span class="btn-ghost" style="pointer-events: none; min-height: 40px">{{label}}</span>
     </button>
     <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
@@ -96,7 +96,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
           <span class="chip" style="background: var(--hl)">goal</span><span class="meta">→</span><span class="chip" style="background: var(--sky)">Mendel · resolve</span><span class="meta">→</span><span class="chip">saved pipeline</span><span class="meta">→</span><span class="chip" style="background: var(--peach)">Nextflow</span><span class="meta">→</span><span class="chip" style="background: var(--sky)">Wiener · run</span>
         </div>
-        <pre style="margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font: 13px/1.6 var(--mono); color: var(--ink)">comeni resolve goals/rnaseq-counts.yaml --registry ./registry
+        <pre style="margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; padding: 16px; font: 13px/1.6 var(--mono); color: var(--ink)">comeni resolve goals/rnaseq-counts.yaml --registry ./registry
 comeni emit --out pipeline/  # plain main.nf + decisions.json</pre>
         <p class="meta">Example commands are illustrative; the CMS code block takes the real ones.</p>
       </div>
@@ -121,11 +121,11 @@ comeni emit --out pipeline/  # plain main.nf + decisions.json</pre>
     <div class="g3">
       <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div class="prev" style="min-height: 120px"><span class="pp">$</span> head README.md
 <span class="pt"># Braidworks</span>
-<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Braidworks</p></a>
+<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 700; font-size: 20px">Braidworks</p></a>
       <a href="Work2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div class="prev" style="min-height: 120px"><span class="pp">$</span> head README.md
 <span class="pt"># PAARTA & PAASTA</span>
-<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">PAARTA &amp; PAASTA</p></a>
-      <a href="Post2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9; background: var(--hl); display: grid; place-items: center; font-family: var(--display); font-size: 22px; padding: 18px; text-align: center">Why a pipeline should outlive its registry</div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 500; font-size: 20px">Essay · 8 min</p></a>
+<span class="pd">see ~/work</span></div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 700; font-size: 20px">PAARTA &amp; PAASTA</p></a>
+      <a href="Post2.dc.html" class="card lift" style="overflow: hidden; color: var(--ink)"><div style="aspect-ratio: 16 / 9; background: var(--hl); display: grid; place-items: center; font-family: var(--display); font-size: 22px; padding: 18px; text-align: center">Why a pipeline should outlive its registry</div><p style="padding: 14px 18px; font-family: var(--display); font-weight: 700; font-size: 20px">Essay · 8 min</p></a>
     </div>
   </div>
 </section>
