@@ -448,3 +448,18 @@ sup.fn{cursor:help;padding:0 2px}
 .m .card img,.m .win img{border-radius:0}
 .wrap > header,.wrap.doc{row-gap:18px}
 .prompt + h1,.prompt + .t-title{margin-top:2px}
+
+/* v2.22 · fixes from rendered screenshots */
+.hl{background:linear-gradient(var(--sel),var(--sel)) 0 70%/100% 64% no-repeat;padding:0 .08em;border-radius:0}
+.t-hero{font-size:clamp(34px,4.2vw,56px);line-height:1.1}
+.eyebrow{margin-bottom:30px}
+.g3 > .card:last-child:nth-child(3n+1){grid-column:1 / -1;flex-direction:row}
+.g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:0 0 42%;aspect-ratio:auto!important;border-bottom:0!important;border-right:1px solid var(--border)}
+.g3 > .card:last-child:nth-child(3n+1) > div:nth-child(2){flex:1}
+@container (max-width:900px){.g3 > .card:last-child:nth-child(3n+1){flex-direction:column}.g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:none;border-right:0;border-bottom:1px solid var(--border)}}
+/* v2.23 · specificity fixes found in the renders */
+.m .eyebrow{margin-bottom:30px}
+.g3 > .card:last-child:nth-child(3n+1){flex-direction:row!important}
+.g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:0 0 40%!important;min-height:280px}
+.g3 > .card:last-child:nth-child(3n+1) > .prev.readme{flex:0 0 30%;margin-top:0;border-top:0;border-left:1px solid var(--border)}
+@container (max-width:900px){.g3 > .card:last-child:nth-child(3n+1){flex-direction:column!important}.g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:none!important;min-height:0}.g3 > .card:last-child:nth-child(3n+1) > .prev.readme{border-left:0;border-top:1px solid var(--border)}}

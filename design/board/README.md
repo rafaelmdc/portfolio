@@ -89,3 +89,13 @@ each project's subject, until real images are uploaded in the CMS.
 | `/_blob/8f930d4b969c611f4f55bc3809b48361` | `assets/covers/post-vocab.png` |
 | `/_blob/c3264126ab493c05e8fa3a6283ce3b35` | `assets/covers/post-bench.png` |
 | `/_blob/cb467b1a8aa49342ad16e9f89b361be3` | `assets/covers/post-nextflow.png` |
+
+## Rendering the board locally
+
+`tools/render-support.js` is a minimal stand-in for the canvas runtime: it
+expands `{{holes}}`, `<sc-for>`, `<sc-if>` and `<dc-import>` so the artboards
+can be screenshotted outside claude.ai (no event handlers). To use it, copy
+`project/*.dc.html` and the stylesheets into a folder, save the shim there as
+`support.js`, put each image from `assets/` under `_blob/<old id>` (see the
+tables above), serve the folder with `python3 -m http.server 8765`, and run
+`node tools/screenshot.mjs Main2,Work2 1440` with Playwright installed.
