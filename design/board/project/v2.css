@@ -366,3 +366,22 @@ sup.fn{cursor:help;padding:0 2px}
 .wrow:hover > span > span:first-child{color:var(--primary)!important}
 .tab:not([aria-current="page"]):hover{background:#23252F!important;color:#E8E8F0!important}
 @media (prefers-reduced-motion:reduce){.pin{animation:none}.card:hover img{transform:none}}
+
+/* v2.14 · floating mini tmux bar once the real one scrolls away */
+.dock{display:none}
+@supports (animation-timeline: scroll()){
+  .dock{position:fixed;top:12px;left:50%;z-index:40;display:flex;align-items:center;gap:0;transform:translateX(-50%);background:#11121A;border:1px solid #2C2E40;box-shadow:0 12px 30px -12px rgba(0,0,0,.8);font:500 13px var(--mono);color:#C9CADA;white-space:nowrap;animation:dockin linear both;animation-timeline:scroll(root);animation-range:120px 260px}
+}
+@keyframes dockin{from{opacity:0;transform:translate(-50%,-16px);visibility:hidden}to{opacity:1;transform:translate(-50%,0);visibility:visible}}
+.dock a{color:inherit;text-decoration:none;background:none!important}
+.dock-me{padding:7px 10px;background:#A78BFA!important;color:#0B0C10!important;font-weight:700}
+.dock-cur{padding:7px 10px;background:#5FD39A;color:#0B0C10;font-weight:700}
+.dock-all{display:flex;max-width:0;overflow:hidden;transition:max-width .35s cubic-bezier(.2,.7,.2,1)}
+.dock:hover .dock-all,.dock:focus-within .dock-all{max-width:560px}
+.dock-tab{padding:7px 10px}
+.dock-tab:hover{background:#23252F!important;color:#E8E8F0}
+.dock-tab[aria-current="page"]{display:none}
+.dock-top{padding:7px 10px;color:#F2B35B!important}
+.dock-pct{padding:7px 10px;color:#A78BFA;min-width:52px;text-align:right}
+.dock-cur::after{content:" ▸";opacity:.6}
+@media (prefers-reduced-motion:reduce){.dock-all{transition:none}}
