@@ -72,9 +72,15 @@ export function inPortugal(lat: number | null, lon: number | null): boolean {
   return lat != null && lon != null && lat >= BOX.latMin && lat <= BOX.latMax && lon >= BOX.lonMin && lon <= BOX.lonMax;
 }
 
-/** `41.1579°N · 8.6291°W` */
-export function coordLabel(lat: number, lon: number, digits = 4, sep = " · "): string {
-  return `${Math.abs(lat).toFixed(digits)}°${lat >= 0 ? "N" : "S"}${sep}${Math.abs(lon).toFixed(digits)}°${lon >= 0 ? "E" : "W"}`;
+/** `41.1579°N · 8.6291°W`; the letters are CMS text (Portuguese writes O for west). */
+export function coordLabel(
+  lat: number,
+  lon: number,
+  digits = 4,
+  sep = " · ",
+  compass: { n: string; s: string; e: string; w: string } = { n: "N", s: "S", e: "E", w: "W" },
+): string {
+  return `${Math.abs(lat).toFixed(digits)}°${lat >= 0 ? compass.n : compass.s}${sep}${Math.abs(lon).toFixed(digits)}°${lon >= 0 ? compass.e : compass.w}`;
 }
 
 type Pt = { x: number; y: number };

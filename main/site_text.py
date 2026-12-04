@@ -44,6 +44,10 @@ HOME = [
     ("Location hover card", [
         ("location_prefix", "loc:", False),
         ("location_label", "", False),   # blank: SiteContent.location
+        ("compass_n", "N", False),
+        ("compass_s", "S", False),
+        ("compass_e", "E", False),
+        ("compass_w", "W", False),
         ("location_tz", "WET · UTC+0", False),
         ("location_map_alt", "Dot map of mainland Portugal with Porto marked", False),
         ("location_map_other", "Lisboa", False),
@@ -195,6 +199,24 @@ ERRORS = [
     ]),
 ]
 
+# Help shown under fields whose format is not obvious.
+HELP = {
+    "boot_lines": "One row per line. End a line with [ ok ] or [ warn ] to give it that "
+                  "marker in front; other lines print as they are. The cursor sits after the last line.",
+    "date_months": "The 12 month abbreviations, January first, separated by spaces.",
+    "date_minutes": "The word after the reading time, e.g. 'min'.",
+    "contact_cmd": "Placeholder: {name} is the first name, lowercase. Text in double quotes is highlighted.",
+    "contact_link_mail": "Placeholder: {name} is the first name, lowercase.",
+    "error_404_body": "Placeholder: {key} is replaced by the search shortcut key. Leave it out to omit the key.",
+    "history_highlight": "A phrase inside the history title that gets the highlight.",
+    "home_work_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
+    "location_label": "Blank uses the location from Site content.",
+    "compass_n": "Compass letters in the coordinates, e.g. use O for west in Portuguese.",
+    "site_handle": "Lowercase first name used in the navigation bar and as a fallback.",
+    "hero_greeting": "Shown before the name in the hero line.",
+}
+PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
+
 TABS = [("Home", HOME), ("Chrome", CHROME), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
@@ -239,7 +261,10 @@ def _field(default, multiline):
 
 def _panels(groups):
     return [
-        MultiFieldPanel([FieldPanel(n) for n, _, _ in rows], heading=heading)
+        MultiFieldPanel(
+            [FieldPanel(n, help_text=HELP[n]) if n in HELP else FieldPanel(n) for n, _, _ in rows],
+            heading=heading,
+        )
         for heading, rows in groups
     ]
 
@@ -270,9 +295,9 @@ class SiteText(BaseGenericSetting):
             + _panels(HOME[3:5])
             + [FieldPanel("history")]
             + _panels(HOME[5:]),
-            heading="Home"),
-        ObjectList(_panels(CHROME), heading="Chrome"),
-        ObjectList(_panels(ERRORS), heading="Errors"),
+            heading="Home", help_text=PANEL_HELP),
+        ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
+        ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])
 
     class Meta:

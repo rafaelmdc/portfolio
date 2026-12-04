@@ -71,8 +71,9 @@ function LocationCard({ t }: { t: SiteText }) {
   const place = label.split(",")[0].trim();
   const pin = inPortugal(lat, lon) ? project(lat as number, lon as number) : null;
   const here = lat != null && lon != null;
+  const compass = { n: t.compass_n, s: t.compass_s, e: t.compass_e, w: t.compass_w };
   return (
-    <HoverCard align="right" label={<>{t.location_prefix} {here ? coordLabel(lat, lon, 2, " ") : label}</>}>
+    <HoverCard align="right" label={<>{t.location_prefix} {here ? coordLabel(lat, lon, 2, " ", compass) : label}</>}>
       <span className="pop-head">
         <span>{label}</span>
         <span>{t.location_tz}</span>
@@ -91,7 +92,7 @@ function LocationCard({ t }: { t: SiteText }) {
           </>
         ) : null}
       </svg>
-      {here ? <span className="pop-coord">{coordLabel(lat, lon)}</span> : null}
+      {here ? <span className="pop-coord">{coordLabel(lat, lon, 4, " · ", compass)}</span> : null}
     </HoverCard>
   );
 }

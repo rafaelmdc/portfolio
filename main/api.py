@@ -206,7 +206,7 @@ class SiteBundleView(APIView):
                 "about_intro_body", "about_quote", "skills_title", "skills_lead",
                 "hero_eyebrow", "hero_headline", "hero_highlight",
                 "hero_cta_primary", "hero_cta_secondary",
-                "contact_headline", "contact_note", "about_focus",
+                "about_focus",
             ]
         }
 

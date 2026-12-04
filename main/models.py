@@ -304,12 +304,6 @@ class SiteContent(BaseGenericSetting):
     hero_cta_secondary = models.CharField(max_length=60, blank=True, default="cat cv.pdf")
 
     # ---- Contact copy + which buttons show ----
-    contact_headline = models.CharField(
-        max_length=200, blank=True,
-        default="Let's turn biology into something runnable.")
-    contact_note = models.CharField(
-        max_length=200, blank=True,
-        default="always happy to talk research, code, or collaboration")
     contact_show_email    = models.BooleanField(default=True)
     contact_show_github   = models.BooleanField(default=True)
     contact_show_linkedin = models.BooleanField(default=True)
@@ -467,8 +461,6 @@ class SiteContent(BaseGenericSetting):
     contact_panels = [
         MultiFieldPanel(
             [
-                FieldPanel("contact_headline"),
-                FieldPanel("contact_note"),
                 FieldPanel("contact_show_email"),
                 FieldPanel("contact_show_github"),
                 FieldPanel("contact_show_linkedin"),

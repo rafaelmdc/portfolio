@@ -33,8 +33,6 @@ export type SiteBundle = {
     hero_highlight: string;
     hero_cta_primary: string;
     hero_cta_secondary: string;
-    contact_headline: string;
-    contact_note: string;
     about_focus: string;
   };
   stats: {

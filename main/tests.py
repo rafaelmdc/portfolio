@@ -193,3 +193,58 @@ class SiteTextTests(TestCase):
         res = self.client.get(url, follow=True)
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "home_work_title")
+
+    def test_fresh_db_contact_title_is_the_board_text(self):
+        text = bundle(self.client)["text"]
+        self.assertEqual(text["home_contact_title"], "Let’s make scientific research easier to reproduce.")
+        self.assertNotIn("contact_headline", bundle(self.client)["copy"])
+
+    def test_contact_copy_migration(self):
+        import importlib
+
+        from django.apps import apps
+        from main.models import SiteText
+
+        mig = importlib.import_module("main.migrations.0027_contact_copy_to_site_text")
+        # Historical state still has the old columns only before 0028; exercise the
+        # function against a stand-in SiteContent row.
+        class Row:
+            def __init__(self, h, n):
+                self.contact_headline, self.contact_note = h, n
+
+        class Qs:
+            def __init__(self, row): self.row = row
+            def first(self): return self.row
+
+        class FakeApps:
+            def __init__(self, row): self.row = row
+            def get_model(self, app, name):
+                if name == "SiteContent":
+                    return type("M", (), {"objects": Qs(self.row)})
+                return SiteText
+
+        # custom headline kept, old-default note left on the board text
+        mig.copy_custom_contact_copy(FakeApps(Row("My own headline", mig.MOVES["contact_note"][0])), None)
+        st = SiteText.objects.get()
+        self.assertEqual(st.home_contact_title, "My own headline")
+        self.assertEqual(st.home_contact_note.split("\n")[0], "thesis projects, internships, or a pipeline")
+        # nothing custom: the row is left alone
+        SiteText.objects.all().delete()
+        mig.copy_custom_contact_copy(FakeApps(Row(mig.MOVES["contact_headline"][0], "")), None)
+        self.assertEqual(SiteText.objects.count(), 0)
+        self.assertEqual(bundle(self.client)["text"]["home_contact_title"],
+                         "Let’s make scientific research easier to reproduce.")
+
+    def test_frontend_fixture_text_matches_python_defaults(self):
+        import json
+        from pathlib import Path
+
+        from main.site_text import DEFAULTS
+
+        path = Path(__file__).resolve().parent.parent / "frontend/tests/e2e/fixtures/default/site.json"
+        text = json.loads(path.read_text(encoding="utf-8"))["text"]
+        self.assertEqual(set(text), set(DEFAULTS) | {"location_lat", "location_lon"})
+        for key, default in DEFAULTS.items():
+            if key == "location_label":
+                continue  # falls back to Site content's location
+            self.assertEqual(text[key], default, key)

@@ -12,8 +12,6 @@
     "hero_highlight": "reproducible code",
     "hero_cta_primary": "See work",
     "hero_cta_secondary": "Read",
-    "contact_headline": "Get in touch",
-    "contact_note": "",
     "about_focus": "Genomics"
   },
   "stats": {
@@ -307,7 +305,11 @@
     "palette_placeholder": "Search posts, projects, sections…",
     "palette_empty": "No matches",
     "palette_post": "post",
-    "palette_project": "project"
+    "palette_project": "project",
+    "compass_n": "N",
+    "compass_s": "S",
+    "compass_e": "E",
+    "compass_w": "W"
   },
   "history": [
     {

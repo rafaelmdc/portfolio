@@ -73,5 +73,6 @@ describe("inPortugal", () => {
   it("formats coordinates", () => {
     expect(coordLabel(41.1579, -8.6291)).toBe("41.1579°N · 8.6291°W");
     expect(coordLabel(-33.9, 18.4, 2)).toBe("33.90°S · 18.40°E");
+    expect(coordLabel(41.1579, -8.6291, 2, " ", { n: "N", s: "S", e: "L", w: "O" })).toBe("41.16°N 8.63°O");
   });
 });

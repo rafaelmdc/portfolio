@@ -16,12 +16,12 @@ function Cmd({ cmd }: { cmd: string }) {
 
 /** Contact: the headline, a zsh window (desktop) and the four commands. */
 export default function Contact({ bundle }: { bundle: SiteBundle }) {
-  const { contact, copy, cv } = bundle;
+  const { contact, cv } = bundle;
   const t = textOf(bundle);
   const handle = ((contact.full_name || t.site_handle).split(/\s+/)[0] || t.site_handle).toLowerCase();
   const vars = { name: handle };
-  const headline = copy.contact_headline || t.home_contact_title;
-  const note = (copy.contact_note || t.home_contact_note).split("\n").filter(Boolean);
+  const headline = t.home_contact_title;
+  const note = t.home_contact_note.split("\n").filter(Boolean);
   const links = [
     contact.show_email && contact.email ? { href: `mailto:${contact.email}`, label: fill(t.contact_link_mail, vars) } : null,
     contact.show_github && contact.github_username

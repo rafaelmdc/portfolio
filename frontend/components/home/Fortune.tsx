@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Win from "@/components/term/Win";
 import type { SiteText } from "@/lib/text-defaults";
 
@@ -19,12 +19,14 @@ export default function Fortune({ fortunes, t }: { fortunes: string[]; t: SiteTe
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [fortunes.length]);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const next = () => setI((n) => (n + 1) % fortunes.length);
   const again = () => {
     if (clicked) return next();
     // Turn the live region on first, so the change that follows is announced.
     setClicked(true);
-    setTimeout(next, 60);
+    timer.current = setTimeout(next, 60);
   };
   return (
     <div id="fortune" data-ready={ready || undefined}>
