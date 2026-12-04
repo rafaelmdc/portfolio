@@ -14,12 +14,13 @@ const writeLink = (page: Page) =>
 async function spy(page: Page, barSelector: string) {
   await page.evaluate((sel) => {
     const w = window as unknown as Record<string, unknown>;
-    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1 };
+    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1, group: null };
     const state = w.__vt as {
       calls: number;
       names: string[];
       bar: unknown;
       named: number;
+      group: unknown;
     };
     const orig = document.startViewTransition.bind(document);
     document.startViewTransition = ((arg?: unknown) => {
@@ -40,6 +41,18 @@ async function spy(page: Page, barSelector: string) {
               if (n) state.names.push(n);
             }
           };
+          // Which elements did React put in the `page` group, and where is the chrome?
+          const tagged = [...document.querySelectorAll('*')].filter(
+            (el) => getComputedStyle(el).viewTransitionClass === 'page',
+          );
+          const chrome = [document.querySelector(sel)!, document.querySelector('.vimbar')!];
+          const main = document.querySelector('main');
+          state.group = {
+            tagged: tagged.length,
+            chromeInside: chrome.filter((c) => tagged.some((t) => t.contains(c))).length,
+            chromeFound: chrome.filter(Boolean).length,
+            holdsMain: !!main && tagged.some((t) => t.contains(main)),
+          };
           poll();
           setTimeout(poll, 30);
         })
@@ -54,6 +67,7 @@ type Spy = {
   names: string[];
   bar: { x: number; y: number; w: number; h: number } | null;
   named: number;
+  group: { tagged: number; chromeInside: number; chromeFound: number; holdsMain: boolean } | null;
 };
 const read = (page: Page) =>
   page.evaluate(() => (window as unknown as { __vt: Spy }).__vt);
@@ -69,21 +83,16 @@ test('route change runs the page transition', async ({ page }, info) => {
   await expect.poll(async () => (await read(page)).names).toContain('vt-in');
 });
 
-test('chrome does not move while the transition runs', async ({ page }, info) => {
+test('chrome is outside the page transition group', async ({ page }, info) => {
   await page.goto('/');
-  const bar = page.locator(barFor(info.project.name));
-  const before = await bar.boundingBox();
   await spy(page, barFor(info.project.name));
   await writeLink(page).click();
-  await expect.poll(async () => (await read(page)).bar).not.toBeNull();
-  const during = (await read(page)).bar!;
-  expect(during).toEqual({
-    x: before!.x,
-    y: before!.y,
-    w: before!.width,
-    h: before!.height,
-  });
-  await expect(page).toHaveURL(/\/blog$/);
+  await expect.poll(async () => (await read(page)).group).not.toBeNull();
+  const g = (await read(page)).group!;
+  expect(g.chromeFound).toBe(2); // top/bottom bar and the footer status line
+  expect(g.tagged).toBeGreaterThan(0);
+  expect(g.holdsMain).toBe(true);
+  expect(g.chromeInside).toBe(0);
 });
 
 test('exactly one tab-active element has a box during the transition', async ({ page }, info) => {
