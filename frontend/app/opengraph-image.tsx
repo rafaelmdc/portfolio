@@ -5,7 +5,8 @@ import { OG_SIZE, OG_CONTENT_TYPE, OG_FONT, C, Strand, Wordmark, getOgFonts, cli
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const revalidate = 3600;
+// Built from the live bundle on request: a build has no API, so a static card would bake in the fallback text.
+export const dynamic = "force-dynamic";
 
 // `generateImageMetadata` (not a static `alt`) so the description comes from the
 // CMS. The card is served at /opengraph-image/card.
@@ -15,7 +16,6 @@ export async function generateImageMetadata() {
 }
 
 export default async function Image() {
-  const fonts = await getOgFonts();
   let bundle = null;
   try {
     bundle = await getSiteBundle();
@@ -27,6 +27,7 @@ export default async function Image() {
   const name = bundle?.contact.full_name || t.site_name;
   const role = bundle?.contact.role_title || t.og_home_role;
   const tagline = clip(bundle?.copy.hero_headline || t.og_home_tagline, 90);
+  const fonts = await getOgFonts(name, role, tagline, t.site_name, t.og_domain);
 
   return new ImageResponse(
     (

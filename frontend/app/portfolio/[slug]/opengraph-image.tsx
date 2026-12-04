@@ -20,16 +20,19 @@ export async function generateImageMetadata({ params }: { params: { slug: string
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = await getProject(slug);
-  const fonts = await getOgFonts();
   const t = textOf(await getSiteBundle().catch(() => null));
+  const eyebrow = project?.tech_list?.[0] || t.og_project_label;
+  const title = clip(project?.title || t.site_name, 70);
+  const subtitle = clip(project?.result_metric || project?.subtitle || "", 120);
+  const fonts = await getOgFonts(eyebrow, title, subtitle, t.site_name, t.og_domain);
   return new ImageResponse(
     (
       <CardFrame
-        eyebrow={project?.tech_list?.[0] || t.og_project_label}
-        title={clip(project?.title || t.site_name, 70)}
+        eyebrow={eyebrow}
+        title={title}
         name={t.site_name}
         domain={t.og_domain}
-        subtitle={clip(project?.result_metric || project?.subtitle || "", 120)}
+        subtitle={subtitle}
       />
     ),
     { ...size, fonts },

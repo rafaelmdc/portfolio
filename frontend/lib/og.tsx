@@ -25,27 +25,22 @@ export const C = {
 
 export const OG_FONT = "JetBrains Mono";
 
-/**
- * Load a Google font as an ArrayBuffer for ImageResponse. Best-effort: parses
- * the CSS for the woff2 URL and fetches it. Returns null on any failure so the
- * card still renders with the system font instead of breaking.
- */
-export async function loadGoogleFont(
-  family: string,
-  weight: number,
-  text?: string,
-): Promise<ArrayBuffer | null> {
+/** The Google Fonts CSS URL for one weight of a family. With `text` the file is
+    built for exactly those characters, so every glyph the family has is in it
+    (the default file is the Latin subset only and drops e.g. "∩" to a box). */
+export function fontCssUrl(family: string, weight: number, text?: string): string {
+  const params = new URLSearchParams({ family: `${family}:wght@${weight}` });
+  if (text) params.set("text", text);
+  return `https://fonts.googleapis.com/css2?${params}`;
+}
+
+/** Load a Google font as an ArrayBuffer for ImageResponse, or null on any failure. */
+async function fetchGoogleFont(cssUrl: string): Promise<ArrayBuffer | null> {
   try {
-    const params = new URLSearchParams({
-      family: `${family}:wght@${weight}`,
-    });
-    if (text) params.set("text", text);
-    const cssUrl = `https://fonts.googleapis.com/css2?${params}`;
     const css = await fetch(cssUrl, {
       headers: {
-        // Desktop UA → Google serves woff2 with a stable url() we can parse.
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        // Desktop UA: Google serves woff2/ttf with a stable url() we can parse.
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
       },
     }).then((r) => r.text());
     const url = css.match(/src:\s*url\(([^)]+)\)\s*format\('(?:woff2|truetype)'\)/)?.[1];
@@ -58,6 +53,19 @@ export async function loadGoogleFont(
   }
 }
 
+/** The family for exactly `text`; falls back to the Latin subset if that fails. */
+export async function loadGoogleFont(family: string, weight: number, text?: string): Promise<ArrayBuffer | null> {
+  if (text) {
+    const exact = await fetchGoogleFont(fontCssUrl(family, weight, text));
+    if (exact) return exact;
+  }
+  return fetchGoogleFont(fontCssUrl(family, weight));
+}
+
+/** Families tried, in order, for a glyph JetBrains Mono does not have (Google's
+    cut has no "∩", for one). Satori falls back across every loaded font. */
+const FALLBACKS = ["Noto Sans Math", "Noto Sans"];
+
 type OgFont = {
   name: string;
   data: ArrayBuffer;
@@ -65,22 +73,32 @@ type OgFont = {
   style: "normal";
 };
 
-let fontsPromise: Promise<OgFont[]> | null = null;
+const fontCache = new Map<string, Promise<OgFont[]>>();
 
-/** JetBrains Mono for every card, loaded once and reused. Degrades to []. */
-export function getOgFonts(): Promise<OgFont[]> {
-  if (!fontsPromise) {
-    fontsPromise = Promise.all([
-      loadGoogleFont(OG_FONT, 400),
-      loadGoogleFont(OG_FONT, 700),
-    ]).then(([regular, bold]) => {
+/** JetBrains Mono (plus fallbacks for glyphs it lacks) for a card, built for the characters that card renders (pass
+    every string on it, plus the static punctuation). Cached per text. */
+export function getOgFonts(...strings: string[]): Promise<OgFont[]> {
+  // Unique characters, so the URL stays short and the cache key is stable.
+  const text = [...new Set(strings.join("") + "#$·0123456789ACGT")].join("");
+  let p = fontCache.get(text);
+  if (!p) {
+    p = Promise.all([
+      loadGoogleFont(OG_FONT, 400, text),
+      loadGoogleFont(OG_FONT, 700, text),
+      ...FALLBACKS.map((f) => loadGoogleFont(f, 400, text)),
+    ]).then(([regular, bold, ...fallbacks]) => {
       const fonts: OgFont[] = [];
       if (regular) fonts.push({ name: OG_FONT, data: regular, weight: 400, style: "normal" });
       if (bold) fonts.push({ name: OG_FONT, data: bold, weight: 700, style: "normal" });
+      fallbacks.forEach((data, i) => {
+        if (data) fonts.push({ name: FALLBACKS[i], data, weight: 400, style: "normal" });
+      });
       return fonts;
     });
+    if (fontCache.size > 50) fontCache.clear();
+    fontCache.set(text, p);
   }
-  return fontsPromise;
+  return p;
 }
 
 /** Truncate a string to n chars with an ellipsis. */

@@ -392,7 +392,7 @@ SITE = [
     ]),
     ("Link preview images", [
         ("og_domain", "rafael.duarte-correia.pt", False),
-        ("og_home_role", "Bioinformatics · biology and data", False),
+        ("og_home_role", "Bioinformatics · biology ∩ data", False),
         ("og_home_tagline", "I turn biological questions into reproducible code.", False),
         ("og_post_label", "Blog", False),
         ("og_project_label", "Project", False),
