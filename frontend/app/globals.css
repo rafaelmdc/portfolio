@@ -485,3 +485,67 @@ html[data-intro] .typed .hl {
 @media (prefers-reduced-motion: reduce) {
   .boot, html[data-intro] .boot { display: none !important; }
 }
+
+/* ---------------- Terminal primitives (components/term) ---------------- */
+.win { border: 1px solid var(--border); border-radius: 2px; background: var(--panel); color: var(--panel-ink); overflow: hidden; box-shadow: var(--shadow); }
+.win .bar { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border-bottom: 1px solid #262838; font: 500 12px var(--font-mono), monospace; color: #8e90a6; }
+.win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2c2e40; }
+.win pre { margin: 0; padding: 16px 18px; font: 13.5px/1.7 var(--font-mono), monospace; color: var(--panel-ink); overflow-x: auto; white-space: pre; }
+
+.prompt { font: 500 13px var(--font-mono), monospace; color: var(--muted); }
+.prompt::before { content: "$ "; color: var(--nA); }
+
+.hl {
+  background: linear-gradient(var(--sel), var(--sel)) 0 70% / 0% 64% no-repeat;
+  padding: 0 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: hlsweep 0.45s ease 0.25s forwards;
+}
+@media (prefers-reduced-motion: reduce) { .hl { background-size: 100% 64%; animation: none; } }
+
+.badge { display: inline-flex; font: 500 11.5px var(--font-mono), monospace; overflow: hidden; border: 1px solid var(--border); }
+.badge span { padding: 3px 7px; }
+.badge span:first-child { background: var(--border); color: var(--soft); }
+
+.hov { position: relative; cursor: help; border-bottom: 1px dashed rgba(201, 202, 218, 0.35); outline: none; }
+.hov:focus-visible { outline: 1px solid var(--primary); outline-offset: 3px; }
+.pop {
+  position: absolute; bottom: calc(100% + 12px); z-index: 20; width: 330px; max-width: 80vw; display: block;
+  padding: 12px 14px; background: #0b0c10; border: 1px solid #383a50; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+  font: 500 12px/1.6 var(--font-mono), monospace; color: #c9cada; white-space: normal; cursor: default;
+  opacity: 0; visibility: hidden; transform: translateY(6px); pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+.pop-l { left: -12px; }
+.pop-r { right: -12px; width: auto; min-width: 220px; }
+.hov[data-open="true"] .pop { opacity: 1; visibility: visible; transform: none; }
+
+.minimap { position: sticky; top: 64px; align-self: start; width: 92px; padding: 8px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
+.minimap .meta { font: 500 10.5px var(--font-mono), monospace; color: var(--muted); margin-bottom: 4px; }
+.minimap i { display: block; height: 3px; background: var(--border); }
+.minimap i.h { background: var(--primary); height: 4px; margin-top: 5px; }
+.minimap .vp { position: absolute; left: 0; right: 0; height: 22%; background: color-mix(in srgb, var(--primary) 16%, transparent); border: 1px solid var(--primary); }
+
+.pagebar { position: sticky; bottom: 0; z-index: 6; display: flex; align-items: stretch; background: #11121a; color: #c9cada; font: 500 13px var(--font-mono), monospace; min-height: 30px; border-top: 1px solid #23252f; }
+.pagebar > span { display: flex; align-items: center; padding: 0 12px; }
+.pagebar .pb-mode { background: var(--nC); color: #0b0c10; font-weight: 700; }
+.pagebar .pb-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pagebar .pb-meta { color: #8e90a6; }
+.pagebar .pb-pct { background: var(--primary); color: #0b0c10; font-weight: 700; min-width: 64px; justify-content: center; }
+@keyframes railaway { to { opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  .pagebar { animation: railaway linear forwards; animation-timeline: scroll(root); animation-range: calc(100% - 520px) calc(100% - 380px); }
+}
+
+/* ASCII-first image: the art shows, the real image cross-fades over it. */
+.ascii-img { position: relative; overflow: hidden; container-type: inline-size; background: var(--panel); }
+.ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: var(--nC); white-space: pre; pointer-events: none; transition: opacity 0.3s ease; }
+.ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+.ascii-empty { display: flex; align-items: center; justify-content: center; }
+.ascii-empty pre { position: static; font-size: 14px; line-height: 1.2; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .ascii-img pre, .ascii-img img { transition: none; } }
+
+@container (max-width: 640px) {
+  .minimap, .pagebar { display: none !important; }
+}
