@@ -35,20 +35,35 @@ export function layoutTracks(tracks: Track[], now: number): { from: number; to: 
   const from = starts.length ? Math.min(...starts) : now;
   const to = now;
   const span = Math.max(to - from, 1e-6);
+  const clamp = (v: number) => Math.min(Math.max(v, from), to);
   const laid = kept.map((t) => {
     const sorted = [...t.features].sort((a, b) => a.start - b.start);
     const laneEnds: number[] = [];
     const features = sorted.map((f) => {
       const end = f.end ?? now;
-      let lane = laneEnds.findIndex((e) => e < f.start);
+      let lane = laneEnds.findIndex((e) => e <= f.start);
       if (lane === -1) lane = laneEnds.length;
       laneEnds[lane] = end;
-      const w = Math.max(((end - f.start) / span) * 100, MIN_W);
-      return { ...f, x: pct(((f.start - from) / span) * 100), w: pct(w), lane };
+      const cs = clamp(f.start);
+      const ce = clamp(end);
+      const w = Math.max(((ce - cs) / span) * 100, MIN_W);
+      const x = Math.min(((cs - from) / span) * 100, 100 - MIN_W);
+      return { ...f, x: pct(x), w: pct(Math.min(w, 100 - x)), lane };
     });
     return { ...t, features, lanes: Math.max(laneEnds.length, 1) };
   });
   return { from, to, tracks: laid };
+}
+
+/** Year-axis ticks, using the same guarded span as layoutTracks. */
+export function axisTicks(from: number, to: number): { y: number; x: string }[] {
+  const span = Math.max(to - from, 1e-6);
+  const first = Math.ceil(from);
+  const last = Math.floor(to);
+  const step = Math.max(1, Math.ceil((last - first + 1) / 10));
+  const out: { y: number; x: string }[] = [];
+  for (let y = first; y <= last; y += step) out.push({ y, x: pct(((y - from) / span) * 100) });
+  return out;
 }
 
 export const TRACK_COLORS: Record<Track["name"], string> = {
@@ -91,7 +106,7 @@ export function buildTracks(
       color: TRACK_COLORS.awards,
       features: bundle.awards
         .filter((a) => a.year != null)
-        .map((a) => ({ label: a.title, info: dot(a.title, a.issuer), start: a.year!, end: a.year! })),
+        .map((a) => ({ label: a.title, info: dot(a.issuer), start: a.year!, end: a.year! })),
     },
     {
       name: "projects",

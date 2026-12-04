@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildTracks, fractionalYear, layoutTracks, type Track } from "@/lib/genome";
+import { axisTicks, buildTracks, fractionalYear, layoutTracks, type Track } from "@/lib/genome";
 
 const track = (name: Track["name"], features: Track["features"]): Track => ({
   name,
@@ -10,7 +10,7 @@ const f = (start: number, end: number | null, label = "x") => ({ label, info: ""
 
 describe("fractionalYear", () => {
   it("maps an ISO date to year + day-of-year share", () => {
-    expect(fractionalYear("2025-04-01")).toBeCloseTo(2025.25, 1);
+    expect(fractionalYear("2025-04-01")).toBeCloseTo(2025.25, 2);
     expect(fractionalYear("2024-01-01")).toBe(2024);
   });
 });
@@ -43,6 +43,21 @@ describe("layoutTracks", () => {
     const lanes = Object.fromEntries(r.tracks[0].features.map((x) => [x.label, x.lane]));
     expect(lanes).toEqual({ a: 0, b: 1, c: 1 });
   });
+  it("touching entries share a lane", () => {
+    const r = layoutTracks([track("education", [f(2019, 2022), f(2022, null)])], 2026);
+    expect(r.tracks[0].features.map((x) => x.lane)).toEqual([0, 0]);
+  });
+  it("a feature ending after now stops at 100%", () => {
+    const r = layoutTracks([track("education", [f(2019, 2020), f(2025, 2028)])], 2026);
+    const x = parseFloat(r.tracks[0].features[1].x), w = parseFloat(r.tracks[0].features[1].w);
+    expect(x + w).toBeCloseTo(100, 2);
+  });
+  it("a feature starting after now sits at the right edge with minimum width", () => {
+    const r = layoutTracks([track("education", [f(2019, 2020), f(2030, 2031)])], 2026);
+    const ft = r.tracks[0].features[1];
+    expect(ft.w).toBe("0.6%");
+    expect(parseFloat(ft.x) + 0.6).toBeCloseTo(100, 2);
+  });
   it("education and research stay in one lane when they do not overlap", () => {
     const r = layoutTracks([track("education", [f(2019, 2022), f(2022.5, 2025)])], 2026);
     expect(r.tracks[0].features.map((x) => x.lane)).toEqual([0, 0]);
@@ -68,5 +83,13 @@ describe("buildTracks", () => {
     expect(p.features).toHaveLength(1);
     expect(p.features[0].href).toBe("/portfolio/a");
     expect(t.find((x) => x.name === "awards")!.features).toHaveLength(1);
+  });
+});
+
+describe("axisTicks", () => {
+  it("never yields NaN when from === to", () => {
+    const t = axisTicks(2026, 2026);
+    expect(t.length).toBe(1);
+    expect(t.every((x) => !x.x.includes("NaN"))).toBe(true);
   });
 });

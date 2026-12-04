@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { layoutTracks, spanLabel, type LaidFeature, type Track } from "@/lib/genome";
+import { useId, useMemo, useState } from "react";
+import { axisTicks, layoutTracks, spanLabel, type LaidFeature, type Track } from "@/lib/genome";
 
 const LANE_H = 44;
 
@@ -21,13 +21,11 @@ export default function GenomeBrowser({
 }) {
   const { from, to, tracks: laid } = useMemo(() => layoutTracks(tracks, now), [tracks, now]);
   const [sel, setSel] = useState<{ f: LaidFeature; color: string } | null>(null);
+  const [pressed, setPressed] = useState<LaidFeature | null>(null);
+  const uid = useId();
   if (laid.length === 0) return null;
 
-  const first = Math.ceil(from);
-  const last = Math.floor(to);
-  const step = Math.max(1, Math.ceil((last - first + 1) / 10));
-  const ticks: { y: number; x: string }[] = [];
-  for (let y = first; y <= last; y += step) ticks.push({ y, x: `${((y - from) / (to - from)) * 100}%` });
+  const ticks = axisTicks(from, to);
 
   return (
     <>
@@ -55,20 +53,23 @@ export default function GenomeBrowser({
               <span style={{ color: t.color }}>■</span> {t.name}
             </div>
             <div className="trk" style={{ color: t.color }}>
-              {t.features.map((f) => {
+              {t.features.map((f, i) => {
+                const did = `${uid}-${t.name}-${i}`;
                 const c = 22 + f.lane * LANE_H;
-                const picked = sel?.f === f;
+                const picked = pressed === f;
                 return (
-                  <span className="fg" key={`${f.label}-${f.start}`} data-selected={picked || undefined}>
+                  <span className="fg" key={`${f.label}-${f.start}-${f.lane}-${i}`} data-selected={picked || undefined}>
                     <span className="feat" style={{ left: f.x, width: f.w, background: t.color, top: c }} />
                     <span className="flab" style={{ left: f.x, top: c + 10 }}>{f.label}</span>
+                    <span id={did} className="sr-only">{spanLabel(f)}{f.info ? ` · ${f.info}` : ""}</span>
                     <button
                       type="button"
                       className="fg-hit"
                       aria-label={f.label}
+                      aria-describedby={did}
                       aria-pressed={picked}
                       style={{ left: f.x, width: f.w, top: c - 12 }}
-                      onClick={() => setSel({ f, color: t.color })}
+                      onClick={() => { setSel({ f, color: t.color }); setPressed(f); }}
                       onFocus={() => setSel({ f, color: t.color })}
                     />
                   </span>
@@ -101,8 +102,8 @@ export default function GenomeBrowser({
           .map((t) => (
             <div className="gbm-track" key={t.name}>
               <div className="gbm-name" style={{ color: t.color }}>■ {t.name}</div>
-              {t.features.map((f) => (
-                <div className="gbm-f" key={`${f.label}-${f.start}`}>
+              {t.features.map((f, i) => (
+                <div className="gbm-f" key={`${f.label}-${f.start}-${i}`}>
                   <span className="gbm-span">{spanLabel(f)}</span>
                   <div>
                     <div className="gbm-l">{f.label}</div>
