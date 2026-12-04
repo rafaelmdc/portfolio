@@ -265,6 +265,42 @@ ABOUT = [
     ]),
 ]
 
+USES = [
+    ("Introduction", [
+        ("uses_cmd", "cat environment.yml", False),
+        ("uses_title", "What I use, and where it earned its place", False),
+        ("uses_highlight", "", False),
+    ]),
+    ("The environment file", [
+        ("uses_window_title", "environment.yml", False),
+        ("uses_yml_name_key", "name", False),
+        ("uses_yml_name_value", "rafael", False),
+        ("uses_yml_channels_key", "channels", False),
+        ("uses_yml_channels_value", "conda-forge, bioconda", False),
+        ("uses_yml_deps_key", "dependencies", False),
+        ("uses_tail_name", "curiosity", False),
+        ("uses_tail_detail", "unpinned, always latest", False),
+        ("uses_empty", "# environment is empty", False),
+        ("uses_updated", "last updated · {date}", False),
+    ]),
+    ("Filter and counts", [
+        ("uses_filter_aria", "Filter by project", False),
+        ("uses_filter_all", "All", False),
+        ("uses_this_site", "This site", False),
+        ("uses_count", "{n} packages", False),
+        ("uses_count_one", "{n} package", False),
+        ("uses_count_filtered", "{n} of {total} used by {project}", False),
+    ]),
+    ("Call to action", [
+        ("uses_cta_title", "See these tools doing actual work", False),
+        ("uses_cta_button", "cd ~/work", False),
+    ]),
+    ("Search listing", [
+        ("uses_meta_title", "Uses — Rafael Correia", False),
+        ("uses_meta_description", "The tools, software, and gear I use day to day.", True),
+    ]),
+]
+
 CHROME = [
     ("Navigation", [
         ("site_handle", "rafael", False),
@@ -386,6 +422,23 @@ HELP = {
     "about_uses_link": "The link to the Uses page; an arrow follows it.",
     "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Site content.",
     "about_meta_description": "The description search engines and link previews show for the About page.",
+    "uses_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
+    "uses_yml_name_value": "The value after 'name:' in the file, e.g. the handle.",
+    "uses_yml_channels_value": "The channel names inside the brackets, separated by commas.",
+    "uses_tail_name": "A closing joke package after your own list, shown only when there are packages. Blank hides it.",
+    "uses_tail_detail": "The comment after the closing package. Blank hides it.",
+    "uses_empty": "Shown inside the file when the Uses page has no packages.",
+    "uses_updated": "Under the title, from 'Last updated' on the Uses page. Placeholder: {date} is the month and year. Hidden when no date is set.",
+    "uses_filter_aria": "Screen-reader label of the project filter row.",
+    "uses_filter_all": "The chip that lights every package.",
+    "uses_this_site": "The chip and the tag for packages that run this website.",
+    "uses_count": "In the window bar. Placeholder: {n} is the number of packages.",
+    "uses_count_one": "Used when there is exactly one package. Placeholder: {n}.",
+    "uses_count_filtered": "In the window bar while a project is picked. Placeholders: {n} packages it uses, {total} all packages, {project}.",
+    "uses_cta_title": "The closing line above the button. Blank hides the whole block.",
+    "uses_cta_button": "The button to the Work page.",
+    "uses_meta_title": "The browser tab title of the Uses page.",
+    "uses_meta_description": "The description search engines and link previews show for the Uses page.",
     "case_cmd": "Placeholder: {slug} is the project's URL name.",
     "case_clone": "The source button. Placeholder: {slug} is the project's URL name.",
     "writing_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
@@ -421,7 +474,7 @@ HELP = {
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 
-TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("About", ABOUT), ("Chrome", CHROME), ("Errors", ERRORS)]
+TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("About", ABOUT), ("Uses", USES), ("Chrome", CHROME), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
 DEFAULTS = {name: default for name, default, _ in TEXT}
@@ -503,6 +556,7 @@ class SiteText(BaseGenericSetting):
         ObjectList(_panels(WORK), heading="Work", help_text=PANEL_HELP),
         ObjectList(_panels(WRITING), heading="Writing", help_text=PANEL_HELP),
         ObjectList(_panels(ABOUT), heading="About", help_text=PANEL_HELP),
+        ObjectList(_panels(USES), heading="Uses", help_text=PANEL_HELP),
         ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
         ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])
