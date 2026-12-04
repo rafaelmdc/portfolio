@@ -5,6 +5,7 @@ import { textOf } from "@/lib/text-defaults";
 import BlogPostView from "@/components/views/BlogPostView";
 import JsonLd from "@/components/JsonLd";
 import { articleLd, breadcrumbLd } from "@/lib/jsonld";
+import { alternatesFor } from "@/lib/canonical";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function generateMetadata({
   return {
     title: { absolute: name },
     description,
+    alternates: alternatesFor(`/blog/${slug}`),
     openGraph: {
       type: "article",
       title: post.meta.seo_title || post.title,

@@ -5,6 +5,7 @@ import { textOf } from "@/lib/text-defaults";
 import ProjectView from "@/components/views/ProjectView";
 import JsonLd from "@/components/JsonLd";
 import { creativeWorkLd, breadcrumbLd } from "@/lib/jsonld";
+import { alternatesFor } from "@/lib/canonical";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function generateMetadata({
   return {
     title: { absolute: name },
     description,
+    alternates: alternatesFor(`/portfolio/${slug}`),
     openGraph: {
       type: "article",
       title: project.meta.seo_title || project.title,

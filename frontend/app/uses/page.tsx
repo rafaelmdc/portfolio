@@ -3,6 +3,7 @@ import { getSiteBundle } from "@/lib/api";
 import { textOf } from "@/lib/text-defaults";
 import { activeProject, projectChips } from "@/lib/uses";
 import UsesView from "@/components/views/UsesView";
+import { alternatesFor } from "@/lib/canonical";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.uses_meta_title || undefined,
     description: t.uses_meta_description || undefined,
+    alternates: alternatesFor("/uses"),
     openGraph: { type: "website", title: t.uses_meta_title || undefined, description: t.uses_meta_description || undefined, url: "/uses" },
   };
 }

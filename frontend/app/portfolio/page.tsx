@@ -4,6 +4,7 @@ import { pickWork } from "@/lib/home";
 import { activeCategory } from "@/lib/work";
 import { textOf } from "@/lib/text-defaults";
 import WorkView from "@/components/views/WorkView";
+import { alternatesFor } from "@/lib/canonical";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.work_meta_title || undefined,
     description: t.work_meta_description || undefined,
+    alternates: alternatesFor("/portfolio"),
     openGraph: { type: "website", title: t.work_meta_title || undefined, description: t.work_meta_description || undefined, url: "/portfolio" },
   };
 }

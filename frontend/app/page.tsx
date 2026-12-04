@@ -3,6 +3,7 @@ import { pickWork } from "@/lib/home";
 import HomeView from "@/components/views/HomeView";
 import JsonLd from "@/components/JsonLd";
 import { personLd } from "@/lib/jsonld";
+import { alternatesFor } from "@/lib/canonical";
 
 // Rendered per request, not prerendered: the image build has no backend, and a
 // static `/` fails `next build` on the first fetch (tried: ECONNREFUSED at
@@ -10,6 +11,8 @@ import { personLd } from "@/lib/jsonld";
 // in lib/api), so a request re-renders from cached API responses. Nothing on the
 // page needs per-request data (the fortune's random start is picked client-side).
 export const dynamic = "force-dynamic";
+
+export const metadata = { alternates: alternatesFor("/") };
 
 export default async function Home() {
   const [bundle, projects, posts] = await Promise.all([getSiteBundle(), getProjects(), getBlogPosts()]);

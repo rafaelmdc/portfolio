@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getSiteBundle } from "@/lib/api";
 import { fill, textOf } from "@/lib/text-defaults";
 import AboutView from "@/components/views/AboutView";
+import { alternatesFor } from "@/lib/canonical";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: title || undefined,
     description,
+    alternates: alternatesFor("/about"),
     openGraph: { type: "profile", title: title || undefined, description, url: "/about" },
   };
 }
