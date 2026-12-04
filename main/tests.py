@@ -181,6 +181,19 @@ class SiteTextTests(TestCase):
         st.save()
         self.assertEqual(bundle(self.client)["text"]["location_label"], "Home")
 
+    def test_blank_hero_ctas_hide_buttons_but_headline_falls_back(self):
+        sc = SiteContent.load()
+        sc.hero_cta_primary = ""
+        sc.hero_cta_secondary = ""
+        sc.hero_headline = ""
+        sc.hero_highlight = ""
+        sc.save()
+        copy = bundle(self.client)["copy"]
+        self.assertEqual(copy["hero_cta_primary"], "")
+        self.assertEqual(copy["hero_cta_secondary"], "")
+        self.assertEqual(copy["hero_headline"], "I turn biological questions into reproducible code.")
+        self.assertEqual(copy["hero_highlight"], "reproducible code.")
+
     def test_history_defaults_are_the_boards_three_moves(self):
         data = bundle(self.client)
         self.assertEqual(
@@ -303,7 +316,7 @@ class SiteTextHelpTests(TestCase):
 
 
 class ContactCopyRealMigrationTests(TransactionTestCase):
-    """Runs 0027/0028 against a real (throwaway) test database, as deploy will."""
+    """Runs 0027 against a real (throwaway) test database, as deploy will."""
 
     before = [("main", "0026_hero_cta_commands")]
 
@@ -328,6 +341,14 @@ class ContactCopyRealMigrationTests(TransactionTestCase):
         )
         new = self._migrate(self._latest())
         return new.get_model("main", "SiteText").objects
+
+    def test_old_columns_survive_for_a_rolling_deploy(self):
+        self._roundtrip("X", "Y")
+        with connection.cursor() as cur:
+            cols = {c.name for c in connection.introspection.get_table_description(
+                cur, "main_sitecontent")}
+        self.assertIn("contact_headline", cols)
+        self.assertIn("contact_note", cols)
 
     def test_custom_copy_moves_to_site_text(self):
         st = self._roundtrip("X", "Y").get()

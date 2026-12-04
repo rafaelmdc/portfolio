@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('main', '0028_remove_sitecontent_contact_copy'),
+        ('main', '0027_contact_copy_to_site_text'),
     ]
 
     operations = [

@@ -216,8 +216,9 @@ class SiteBundleView(APIView):
             ]
         }
 
-        # The hero headline and commands fall back to the model defaults, so a fresh site shows them.
-        for key in ("hero_headline", "hero_highlight", "hero_cta_primary", "hero_cta_secondary"):
+        # The headline falls back to the model default so a fresh site shows it.
+        # The CTA commands do not: a blank one hides its button.
+        for key in ("hero_headline", "hero_highlight"):
             copy[key] = copy[key] or SiteContent._meta.get_field(key).default
 
         pubs = list(Publication.objects.all())

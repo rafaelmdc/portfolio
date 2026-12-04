@@ -78,7 +78,7 @@ class TerminalFieldsTests(WagtailPageTestCase):
         self.assertEqual(
             data["badges"], [{"key": "emits", "value": "nextflow", "planned": False}]
         )
-        self.assertEqual(data["cover_video"]["url"], video.url)
+        self.assertEqual(data["cover_video"]["url"], video.file.url)
         self.assertEqual(data["cover_video"]["mime"], "video/mp4")
         self.assertEqual(data["cover_video_label"], "0:40 · building counts")
 
@@ -224,3 +224,33 @@ class TerminalFieldsTests(WagtailPageTestCase):
         again, _ = upsert_page(bdata, True, warnings.append)
         self.assertIsNone(BlogPage.objects.get(pk=again.pk).related_project)
         self.assertEqual(len(warnings), 1)
+
+
+class FrontendFieldListTests(WagtailPageTestCase):
+    """The frontend's `fields=` lists must be fields the pages API serves; the
+    API answers 400 for an unknown one, which would be a production outage."""
+
+    TYPES = {
+        "PROJECT_FIELDS": "cms.PortfolioProjectPage",
+        "PROJECT_DETAIL_FIELDS": "cms.PortfolioProjectPage",
+        "BLOG_FIELDS": "cms.BlogPage",
+        "BLOG_DETAIL_FIELDS": "cms.BlogPage",
+    }
+
+    @staticmethod
+    def _literal(source, name):
+        import re
+
+        m = re.search(rf"const {name}\s*=\s*((?:\s*\"[^\"]*\"\s*\+?)+);", source)
+        assert m, f"{name} not found in frontend/lib/api.ts"
+        return "".join(re.findall(r'"([^"]*)"', m.group(1)))
+
+    def test_field_lists_are_served_by_the_api(self):
+        from pathlib import Path
+
+        src = (Path(__file__).resolve().parent.parent / "frontend/lib/api.ts").read_text()
+        for name, page_type in self.TYPES.items():
+            fields = self._literal(src, name)
+            self.assertGreater(len(fields.split(",")), 5, name)
+            res = self.client.get(f"/api/v2/pages/?type={page_type}&fields={fields}")
+            self.assertEqual(res.status_code, 200, f"{name}: {res.content[:200]}")

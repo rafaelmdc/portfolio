@@ -705,7 +705,7 @@ class _CoverVideoField(serializers.Field):
         if doc is None:
             return None
         ext = os.path.splitext(doc.filename)[1].lower()
-        return {"url": doc.url, "mime": VIDEO_MIME.get(ext, "")}
+        return {"url": doc.file.url, "mime": VIDEO_MIME.get(ext, "")}
 
 
 class PortfolioProjectPage(HeadlessMixin, Page):

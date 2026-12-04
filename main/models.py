@@ -296,14 +296,26 @@ class SiteContent(BaseGenericSetting):
         max_length=200, blank=True, default="MSc Bioinformatics · biology ∩ data")
     hero_headline  = models.CharField(
         max_length=200, blank=True,
-        default="I turn biological questions into reproducible code.")
+        default="I turn biological questions into reproducible code.",
+        help_text="Leave blank to restore the default headline.")
     hero_highlight = models.CharField(
         max_length=100, blank=True, default="reproducible code.",
-        help_text="Part of the headline to highlight (must appear in the headline).")
-    hero_cta_primary   = models.CharField(max_length=60, blank=True, default="cd ~/work")
-    hero_cta_secondary = models.CharField(max_length=60, blank=True, default="cat cv.pdf")
+        help_text="Part of the headline to highlight (must appear in the headline). Leave blank to restore the default.")
+    hero_cta_primary   = models.CharField(
+        max_length=60, blank=True, default="cd ~/work",
+        help_text="Leave blank to hide this button.")
+    hero_cta_secondary = models.CharField(
+        max_length=60, blank=True, default="cat cv.pdf",
+        help_text="Leave blank to hide this button.")
 
     # ---- Contact copy + which buttons show ----
+    # deprecated: moved to SiteText.home_contact_*; drop in a follow-up release
+    contact_headline = models.CharField(
+        max_length=200, blank=True,
+        default="Let's turn biology into something runnable.")
+    contact_note = models.CharField(
+        max_length=200, blank=True,
+        default="always happy to talk research, code, or collaboration")
     contact_show_email    = models.BooleanField(default=True)
     contact_show_github   = models.BooleanField(default=True)
     contact_show_linkedin = models.BooleanField(default=True)

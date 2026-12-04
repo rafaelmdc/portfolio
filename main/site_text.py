@@ -409,6 +409,7 @@ SITE = [
     ]),
     ("Search palette", [
         ("palette_label", "Search", False),
+        ("palette_open_aria", "Open quick navigation", False),
     ]),
     ("Editor preview", [
         ("preview_label", "CMS preview", False),
@@ -445,6 +446,7 @@ HELP = {
     "pdf_untitled": "The name shown for a document that has no label.",
     "embed_title": "The title screen readers announce for an embedded video.",
     "palette_label": "Screen-reader label of the search box and its dialog.",
+    "palette_open_aria": "Screen-reader label of the ⌘K button in the top bar that opens quick navigation.",
     "preview_label": "Shown on the notice a visitor sees when opening the preview address without the editor.",
     "preview_hint": "Shown under the notice when the preview link is missing or expired.",
     "boot_lines": "One row per line. End a line with [ ok ] or [ warn ] to give it that "
