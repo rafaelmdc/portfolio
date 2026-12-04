@@ -1,6 +1,8 @@
 import datetime
 
-from django.test import TestCase
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase
 
 from wagtail.models import Page
 
@@ -248,3 +250,61 @@ class SiteTextTests(TestCase):
             if key == "location_label":
                 continue  # falls back to Site content's location
             self.assertEqual(text[key], default, key)
+
+
+class SiteTextHelpTests(TestCase):
+    def test_help_keys_are_real_fields(self):
+        from main.models import SiteText
+        from main.site_text import HELP
+
+        names = {f.name for f in SiteText._meta.get_fields()}
+        for key in HELP:
+            self.assertIn(key, names)
+
+
+class ContactCopyRealMigrationTests(TransactionTestCase):
+    """Runs 0027/0028 against a real (throwaway) test database, as deploy will."""
+
+    before = [("main", "0026_hero_cta_commands")]
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def _latest(self):
+        executor = MigrationExecutor(connection)
+        return [n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"]
+
+    def tearDown(self):
+        self._migrate(self._latest())
+
+    def _roundtrip(self, headline, note):
+        old = self._migrate(self.before)
+        sc = old.get_model("main", "SiteContent")
+        sc.objects.all().delete()  # the live site has exactly one row
+        sc.objects.create(
+            contact_headline=headline, contact_note=note
+        )
+        new = self._migrate(self._latest())
+        return new.get_model("main", "SiteText").objects
+
+    def test_custom_copy_moves_to_site_text(self):
+        st = self._roundtrip("X", "Y").get()
+        self.assertEqual(st.home_contact_title, "X")
+        self.assertEqual(st.home_contact_note, "Y")
+
+    def test_old_defaults_leave_site_text_on_the_board_text(self):
+        from main.site_text import DEFAULTS
+
+        qs = self._roundtrip(
+            "Let's turn biology into something runnable.",
+            "always happy to talk research, code, or collaboration",
+        )
+        # No custom value: no row is created, so the model defaults apply.
+        self.assertEqual(qs.count(), 0)
+        from main.models import SiteText
+
+        st = SiteText()
+        self.assertEqual(st.home_contact_title, DEFAULTS["home_contact_title"])
+        self.assertEqual(st.home_contact_note, DEFAULTS["home_contact_note"])
