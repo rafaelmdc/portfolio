@@ -9,7 +9,7 @@ import AsciiImage from "@/components/term/AsciiImage";
 
 // Decoration, not words: the double helix and the five nucleotide swatches.
 const HELIX = ["  A   T", "   \\ /", "    X", "   / \\", "  G   C", "   \\ /", "    X", "   / \\", "  T   A"].join("\n");
-const SWATCHES = ["#5FD39A", "#7AA2FF", "#F2B35B", "#FF7A6E", "#A78BFA"];
+const SWATCHES = ["var(--nA)", "var(--nC)", "var(--nG)", "var(--nT)", "var(--primary)"];
 
 type Entry = { title: string; years: string; place: string; text: string };
 

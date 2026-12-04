@@ -32,14 +32,14 @@ function SpeciesCard({ t }: { t: SiteText }) {
     <HoverCard
       label={
         <>
-          {t.species_label} <span style={{ color: "#5fd39a" }}>{t.species_name}</span>
+          {t.species_label} <span style={{ color: "var(--nA)" }}>{t.species_name}</span>
         </>
       }
     >
       <span className="pop-head">
         <span>
           {t.species_db}
-          <span style={{ color: "#f2b35b" }}>{t.species_taxid}</span>
+          <span style={{ color: "var(--nG)" }}>{t.species_taxid}</span>
         </span>
         <span>{t.species_taxonomy_label}</span>
       </span>
@@ -51,12 +51,12 @@ function SpeciesCard({ t }: { t: SiteText }) {
         </span>
       </span>
       <span className="pop-line">
-        {t.species_lineage} <span style={{ color: "#e8e8f0" }}>{t.species_genus}</span>
+        {t.species_lineage} <span style={{ color: "var(--panel-ink)" }}>{t.species_genus}</span>
       </span>
       <span className="pop-kv">
-        <span style={{ color: "#7aa2ff" }}>{t.species_genome_label}</span>
+        <span style={{ color: "var(--nC)" }}>{t.species_genome_label}</span>
         <span>{t.species_count}</span>
-        <span style={{ color: "#7aa2ff" }}>{t.species_specimen_label}</span>
+        <span style={{ color: "var(--nC)" }}>{t.species_specimen_label}</span>
         <span>{t.species_note}</span>
       </span>
     </HoverCard>
@@ -80,14 +80,14 @@ function LocationCard({ t }: { t: SiteText }) {
       </span>
       <svg viewBox="0 0 120 210" className="pop-map" role="img" aria-label={t.location_map_alt}>
         {dots.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r="1.15" fill="#3a3d55" />
+          <circle key={i} cx={d.x} cy={d.y} r="1.15" fill="var(--panel-dot)" />
         ))}
-        <circle cx={lisbon.x} cy={lisbon.y} r="2.4" fill="#7aa2ff" />
+        <circle cx={lisbon.x} cy={lisbon.y} r="2.4" fill="var(--nC)" />
         <text x={lisbon.x + 6} y={lisbon.y} className="pop-map-l">{t.location_map_other}</text>
         {pin ? (
           <>
             <circle className="mpin" cx={pin.x} cy={pin.y} r="7" fill="rgba(167,139,250,.25)" />
-            <circle cx={pin.x} cy={pin.y} r="3" fill="#a78bfa" />
+            <circle cx={pin.x} cy={pin.y} r="3" fill="var(--primary)" />
             <text x={pin.x + 9} y={pin.y + 3} className="pop-map-p">{place}</text>
           </>
         ) : null}

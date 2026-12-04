@@ -23,7 +23,7 @@ export default function CodeBlock({ value }: { value: Record<string, unknown> })
   const block = (
     <div
       className={`group relative my-7 overflow-hidden rounded-xl border border-border ${
-        terminal ? "bg-[#16131f] text-[#e7e3f0]" : "bg-surface"
+        terminal ? "bg-[var(--panel)] text-[var(--panel-ink)]" : "bg-surface"
       }`}
     >
       {Boolean(value.title || value.language) && (
