@@ -1,5 +1,5 @@
 import { test, expect, type Browser } from '@playwright/test';
-import { useFixture } from './fixture';
+import { useFixture as pickFixture } from './fixture';
 
 const SLUG = 'counting-polyq-tracts-without-fooling-yourself';
 
@@ -7,7 +7,7 @@ const SLUG = 'counting-polyq-tracts-without-fooling-yourself';
 async function fresh(browser: Browser, info: { project: { use: object } }, opts: object = {}) {
   const ctx = await browser.newContext({ ...info.project.use, ...opts });
   const page = await ctx.newPage();
-  await useFixture(page, 'default');
+  await pickFixture(page, 'default');
   return { ctx, page };
 }
 
@@ -89,12 +89,17 @@ test('back button', async ({ browser }, info) => {
   await ctx.close();
 });
 
-test('click skips the boot', async ({ browser }, info) => {
+test('a key press skips the boot', async ({ browser }, info) => {
   const { ctx, page } = await fresh(browser, info);
   await page.goto('/');
   await expect(page.locator('.boot')).toBeVisible();
+  // The skip handler attaches on hydration; a key pressed before that is lost.
+  await expect(page.locator('.boot')).toHaveAttribute('data-skip', 'ready');
   await page.keyboard.press('Space');
-  await expect(page.locator('.boot')).toBeHidden({ timeout: 500 });
+  // The handler clears data-intro synchronously; the boot's own timer never
+  // does, so this only passes if the key press skipped it.
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', /.*/);
+  await expect(page.locator('.boot')).toBeHidden();
   await expect(page.locator('h1')).toBeVisible();
   await ctx.close();
 });

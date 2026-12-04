@@ -45,6 +45,19 @@ createServer((req, res) => {
 
   if (url.pathname === '/api/v2/site/') return json(res, 200, load('site'));
 
+  // Fixture images: /media/fixtures/<file> from fixtures/images/.
+  const media = /^\/media\/fixtures\/([\w.-]+)$/.exec(url.pathname);
+  if (media) {
+    try {
+      const body = readFileSync(join(here, 'fixtures', 'images', media[1]));
+      const type = media[1].endsWith('.png') ? 'image/png' : 'image/jpeg';
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+      return res.end(body);
+    } catch {
+      return json(res, 404, { detail: 'not found' });
+    }
+  }
+
   if (url.pathname === '/api/v2/pages/') {
     const file = PAGE_TYPES[url.searchParams.get('type') ?? ''];
     if (!file) return json(res, 400, { error: 'unsupported type' });

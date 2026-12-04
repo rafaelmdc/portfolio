@@ -10,15 +10,40 @@
     },
     "subtitle": "An auditable workspace for Nextflow pipelines.",
     "date": "2026-03-01",
-    "cover_thumb": null,
-    "card_thumb": null,
-    "card_lqip": null,
+    "cover_thumb": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "card_thumb": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/comeni-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "COMENI pipeline builder"
+    },
     "tag_names": [
       "nextflow",
       "workspace"
     ],
-    "cover_image": null,
-    "cover_lqip": null,
+    "cover_image": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "cover_lqip": {
+      "url": "/media/fixtures/comeni-cover-lqip.jpg",
+      "width": 32,
+      "height": 24,
+      "alt": "COMENI pipeline builder"
+    },
     "result_metric": "flagship",
     "tech_list": [
       "nextflow",
@@ -213,8 +238,18 @@
     "subtitle": "A multilayer simulation of disease spread through European air, land and ferry networks.",
     "date": "2026-02-01",
     "cover_thumb": null,
-    "card_thumb": null,
-    "card_lqip": null,
+    "card_thumb": {
+      "url": "/media/fixtures/disease-spread.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Spread over the transport network"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/disease-spread-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Spread over the transport network"
+    },
     "tag_names": [
       "networkx",
       "epidemiology"
@@ -256,8 +291,18 @@
     "subtitle": "A daily taxonomy game that builds a phylogenetic tree from each answer.",
     "date": "2026-05-01",
     "cover_thumb": null,
-    "card_thumb": null,
-    "card_lqip": null,
+    "card_thumb": {
+      "url": "/media/fixtures/cladewright.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Cladewright clade tree"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/cladewright-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Cladewright clade tree"
+    },
     "tag_names": [
       "react",
       "d3",

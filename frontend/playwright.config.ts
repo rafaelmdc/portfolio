@@ -3,6 +3,13 @@ import { defineConfig } from '@playwright/test';
 const WEB_PORT = Number(process.env.WEB_PORT ?? 3100);
 const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3101);
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
+// A second app + mock pair for tests that switch fixture sets. The mock's
+// active set is global, so those tests get their own server and run serially;
+// the main pair always serves `default` to the parallel tests.
+const DATA_WEB_PORT = Number(process.env.DATA_WEB_PORT ?? 3102);
+const DATA_MOCK_PORT = Number(process.env.DATA_MOCK_PORT ?? 3103);
+const DATA_MOCK_URL = `http://127.0.0.1:${DATA_MOCK_PORT}`;
+const DATA_SPECS = /.*\.data\.spec\.ts/;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -14,6 +21,7 @@ export default defineConfig({
     // Playwright expects is not cached (no download needed).
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
+  // Started in order: the first app server builds, the second reuses the build.
   webServer: [
     {
       command: 'node tests/e2e/mock-api.mjs',
@@ -32,9 +40,36 @@ export default defineConfig({
       },
       reuseExistingServer: false,
     },
+    {
+      command: 'node tests/e2e/mock-api.mjs',
+      url: `${DATA_MOCK_URL}/api/v2/site/`,
+      env: { MOCK_PORT: String(DATA_MOCK_PORT) },
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npm run start',
+      url: `http://localhost:${DATA_WEB_PORT}`,
+      timeout: 60_000,
+      env: {
+        PORT: String(DATA_WEB_PORT),
+        INTERNAL_API_URL: DATA_MOCK_URL,
+        API_REVALIDATE: '0',
+      },
+      reuseExistingServer: false,
+    },
   ],
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'phone', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'desktop', testIgnore: DATA_SPECS, use: { viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'phone',
+      testIgnore: DATA_SPECS,
+      use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    },
+    {
+      name: 'data-sets',
+      testMatch: DATA_SPECS,
+      fullyParallel: false,
+      use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
+    },
   ],
 });

@@ -38,7 +38,13 @@
   },
   "images": {
     "about_profile": null,
-    "home_profile": null
+    "home_profile": {
+      "url": "/media/fixtures/portrait.jpg",
+      "width": 526,
+      "height": 526,
+      "thumb": "/media/fixtures/portrait-lqip.jpg",
+      "alt": "Rafael Correia in a lab coat"
+    }
   },
   "skills": [
     {
