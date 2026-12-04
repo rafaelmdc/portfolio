@@ -300,8 +300,8 @@ class SiteContent(BaseGenericSetting):
     hero_highlight = models.CharField(
         max_length=100, blank=True, default="reproducible code.",
         help_text="Part of the headline to highlight (must appear in the headline).")
-    hero_cta_primary   = models.CharField(max_length=60, blank=True, default="View selected work")
-    hero_cta_secondary = models.CharField(max_length=60, blank=True, default="Timeline & CV")
+    hero_cta_primary   = models.CharField(max_length=60, blank=True, default="cd ~/work")
+    hero_cta_secondary = models.CharField(max_length=60, blank=True, default="cat cv.pdf")
 
     # ---- Contact copy + which buttons show ----
     contact_headline = models.CharField(
@@ -658,4 +658,6 @@ def portfolio_upload_to(instance, filename):
     name, ext = os.path.splitext(filename)
     # Try using a slug if your model has one; otherwise bucket by pk.
     slug = getattr(instance, "slug", None) or f"item-{getattr(instance, 'pk', 'new')}"
-    return f"portfolio/{slug}/{uuid.uuid4().hex}{ext.lower()}"
+    return f"portfolio/{slug}/{uuid.uuid4().hex}{ext.lower()}"
+# The public site's words live in site_text.py; imported here so Django registers the model.
+from .site_text import SiteText  # noqa: E402,F401

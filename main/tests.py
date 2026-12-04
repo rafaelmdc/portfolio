@@ -103,3 +103,93 @@ class BundleTests(TestCase):
         self.assertEqual(first["items"][1]["projects"], [])
         self.assertIs(first["items"][1]["this_site"], False)
         self.assertEqual(second["items"], [])
+
+
+class SiteTextTests(TestCase):
+    def test_site_text_defaults_in_bundle(self):
+        from main.site_text import DEFAULTS
+
+        text = bundle(self.client)["text"]
+        self.assertEqual(
+            text["home_work_title"],
+            "Tools, atlases and analyses, mostly about checking things",
+        )
+        for name in DEFAULTS:
+            self.assertIn(name, text)
+        self.assertEqual(text["location_lat"], 41.1579)
+        self.assertEqual(text["location_lon"], -8.6291)
+        # Falls back to the location on Site content.
+        self.assertEqual(text["location_label"], "Porto, PT")
+
+    def test_site_text_edits_flow_to_bundle(self):
+        from main.models import SiteText
+
+        st = SiteText.load()
+        st.home_writing_title = "notes"
+        st.location_lat = None
+        st.save()
+        text = bundle(self.client)["text"]
+        self.assertEqual(text["home_writing_title"], "notes")
+        self.assertIsNone(text["location_lat"])
+        sc = SiteContent.load()
+        sc.location = "Lisbon, PT"
+        sc.save()
+        self.assertEqual(bundle(self.client)["text"]["location_label"], "Lisbon, PT")
+        st.location_label = "Home"
+        st.save()
+        self.assertEqual(bundle(self.client)["text"]["location_label"], "Home")
+
+    def test_history_defaults_are_the_boards_three_moves(self):
+        data = bundle(self.client)
+        self.assertEqual(
+            [m["title"] for m in data["history"]], ["The bench", "The switch", "The tools"]
+        )
+        self.assertEqual(data["history_title"], "From pipetting to pipelines, in three moves")
+        self.assertEqual(data["history_highlight"], "in three moves")
+
+    def test_history_blocks_serialize(self):
+        from main.models import SiteText
+
+        st = SiteText.load()
+        st.history = [
+            ("move", {"years": "2019", "title": "One", "body": "<p>a <b>b</b></p>"}),
+            ("move", {"years": "2020", "title": "Two", "body": "<p>c</p>"}),
+        ]
+        st.save()
+        data = bundle(self.client)
+        self.assertEqual([m["title"] for m in data["history"]], ["One", "Two"])
+        self.assertEqual(data["history"][0]["years"], "2019")
+        self.assertIn("<b>b</b>", data["history"][0]["body_html"])
+        st.history = []
+        st.save()
+        self.assertEqual(bundle(self.client)["history"], [])
+
+    def test_hero_cta_migration_only_replaces_old_defaults(self):
+        import importlib
+
+        from django.apps import apps
+
+        mig = importlib.import_module("main.migrations.0026_hero_cta_commands")
+        sc = SiteContent.load()
+        sc.hero_cta_primary = "View selected work"
+        sc.hero_cta_secondary = "My own button"
+        sc.save()
+        mig.replace_old_defaults(apps, None)
+        sc.refresh_from_db()
+        self.assertEqual(sc.hero_cta_primary, "cd ~/work")
+        self.assertEqual(sc.hero_cta_secondary, "My own button")
+        sc.hero_cta_secondary = "Timeline & CV"
+        sc.save()
+        mig.replace_old_defaults(apps, None)
+        sc.refresh_from_db()
+        self.assertEqual(sc.hero_cta_secondary, "cat cv.pdf")
+
+    def test_site_text_admin_form_renders_and_saves(self):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_superuser("a", "a@example.com", "pw")
+        self.client.force_login(user)
+        url = "/cms/settings/main/sitetext/"
+        res = self.client.get(url, follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "home_work_title")

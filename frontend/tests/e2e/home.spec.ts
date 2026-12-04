@@ -30,7 +30,7 @@ test('sections follow the board order', async ({ page }) => {
   const ids = await page
     .locator('main > [data-home]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-home')));
-  expect(ids).toEqual(['hero', 'flagship', 'work', 'writing', 'proof', 'contact']);
+  expect(ids).toEqual(['hero', 'flagship', 'work', 'history', 'writing', 'proof', 'contact']);
 });
 
 test('flagship is the newest flagged project', async ({ page }) => {
@@ -66,8 +66,11 @@ test('fortune advances on run again', async ({ page }, info) => {
   const line = page.locator('#fortune [data-fortune]');
   const first = await line.textContent();
   expect(site.fortunes).toContain(first);
+  // Not a live region until the visitor asks for another fact.
+  await expect(line).toHaveAttribute('aria-live', 'off');
   await page.locator('#fortune button').click();
   await expect(line).not.toHaveText(first!);
+  await expect(line).toHaveAttribute('aria-live', 'polite');
   expect(site.fortunes).toContain(await line.textContent());
 });
 
@@ -75,6 +78,27 @@ test('proof strip lists the awards', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#proof')).toContainText('Best Poster Communication, IJUP');
   await expect(page.locator('#proof')).toContainText('Maria de Sousa scholarship');
+});
+
+test('proof row is a labelled, keyboard-focusable region', async ({ page }) => {
+  await page.goto('/');
+  const row = page.locator('#proof .proof-row');
+  await expect(row).toHaveAttribute('role', 'region');
+  await expect(row).toHaveAttribute('tabindex', '0');
+  await expect(row).toHaveAttribute('aria-label', site.text.home_proof_label);
+});
+
+test('history renders the moves from the bundle', async ({ page }) => {
+  await page.goto('/');
+  const history = page.locator('[data-home="history"]');
+  await expect(history.locator('h2')).toHaveText(site.history_title);
+  await expect(history.locator('h3')).toHaveText(site.history.map((m: { title: string }) => m.title));
+});
+
+test('hero commands come from the CMS', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-home="hero"] .btn')).toHaveText(site.copy.hero_cta_primary);
+  await expect(page.locator('[data-home="hero"] .btn-ghost')).toHaveText(site.copy.hero_cta_secondary);
 });
 
 test('hover cards: species and location', async ({ page }, info) => {

@@ -38,9 +38,12 @@ test('a project with no images shows the initials fallback', async ({ page, base
 test('no flagship and no projects', async ({ page, baseURL }) => {
   const errors = await open(page, baseURL, 'empty');
   await expect(page.locator('h1')).toBeVisible();
-  for (const id of ['#flagship', '#work', '#writing', '#fortune', '#proof']) {
+  for (const id of ['#flagship', '#work', '#fortune', '#proof']) {
     await expect(page.locator(id)).toHaveCount(0);
   }
+  await expect(page.locator('[data-home="writing"]')).toHaveCount(0);
+  // No moves: no history section.
+  await expect(page.locator('[data-home="history"]')).toHaveCount(0);
   await expect(page.locator('[data-home="hero"]')).not.toContainText('Now');
   // Only the tracks with features: education and research.
   const labels = await page.locator('[data-testid="genome-desktop"] .row .lab').allTextContents();
@@ -48,4 +51,29 @@ test('no flagship and no projects', async ({ page, baseURL }) => {
   await expect(page.locator('nextjs-portal')).toHaveCount(0);
   expect(errors).toEqual([]);
   await expect(page.locator('#contact')).toBeVisible();
+});
+
+test('copy comes from the CMS', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'edge');
+  await expect(page.locator('#work h2')).toHaveText('FIXTURE-WORK title');
+  // The history section renders the CMS moves.
+  const history = page.locator('[data-home="history"]');
+  await expect(history.locator('h2')).toHaveText('FIXTURE-HISTORY');
+  await expect(history.locator('h3')).toHaveText(['FIXTURE-MOVE']);
+  await expect(history).toContainText('1999');
+  await expect(history.locator('b')).toHaveText('bold');
+  // The location card: label from the CMS, the pin hidden outside Portugal.
+  await expect(page.locator('.pop-map .mpin')).toHaveCount(0);
+  await expect(page.locator('[data-home="hero"] .portrait-foot')).toContainText('London, UK');
+});
+
+test('footer copy comes from the CMS', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'edge');
+  await expect(page.locator('.vf-wq')).toContainText('FIXTURE-SIGNOFF');
+});
+
+test('the cv command is hidden when the CV is off', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'edge');
+  await expect(page.locator('[data-home="hero"] .btn')).toBeVisible();
+  await expect(page.locator('[data-home="hero"] .btn-ghost')).toHaveCount(0);
 });

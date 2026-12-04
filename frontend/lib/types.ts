@@ -1,3 +1,9 @@
+import type { SiteText } from "./text-defaults";
+
+export type { SiteText };
+
+export type HistoryMove = { years: string; title: string; body_html: string };
+
 export type ImageRendition = {
   url: string;
   width: number;
@@ -9,6 +15,11 @@ export type ImageRendition = {
 };
 
 export type SiteBundle = {
+  /** Every word of the public site that is not page content (Settings > Site text). */
+  text: SiteText;
+  history: HistoryMove[];
+  history_title: string;
+  history_highlight: string;
   copy: {
     about_title: string;
     about_lead: string;

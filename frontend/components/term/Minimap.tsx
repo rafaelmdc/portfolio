@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TEXT_DEFAULTS } from "@/lib/text-defaults";
 
 type Bar = { k: "h" | "" ; w: number };
 
 /** Desktop-only document minimap, built from the `h2` ids inside `root`. A
     heading is a violet bar, the text under it a few grey ones sized by length;
     the frame tracks the scroll position. Decorative, so hidden from AT. */
-export default function Minimap({ root = "main" }: { root?: string }) {
+export default function Minimap({ root = "main", label = TEXT_DEFAULTS.minimap_label }: { root?: string; label?: string }) {
   const [bars, setBars] = useState<Bar[]>([]);
   const [top, setTop] = useState(0);
 
@@ -52,7 +53,7 @@ export default function Minimap({ root = "main" }: { root?: string }) {
   if (bars.length === 0) return null;
   return (
     <div className="minimap" aria-hidden="true">
-      <span className="meta">minimap</span>
+      <span className="meta">{label}</span>
       {bars.map((b, i) => (
         <i key={i} className={b.k} style={{ width: `${b.w}%` }} />
       ))}

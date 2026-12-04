@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickWork, rainColumns, postMeta, portugalMap } from "@/lib/home";
+import { pickWork, rainColumns, postMeta, portugalMap, inPortugal, coordLabel } from "@/lib/home";
 import type { ProjectListItem } from "@/lib/types";
 
 const p = (id: number, date: string | null, flagship = false) =>
@@ -43,12 +43,35 @@ describe("postMeta", () => {
     expect(postMeta("2026-11-08", 8)).toBe("Nov · 8 min");
     expect(postMeta("2026-11-08", null)).toBe("Nov");
   });
+  it("takes the month names and the minutes word from the CMS", () => {
+    expect(postMeta("2026-11-08", 8, "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez", "mins")).toBe("Nov · 8 mins");
+  });
 });
 
 describe("portugalMap", () => {
   it("has dots and puts Porto north of Lisbon", () => {
     const m = portugalMap();
     expect(m.dots.length).toBeGreaterThan(100);
-    expect(m.porto.y).toBeLessThan(m.lisbon.y);
+    expect(m.project(41.1579, -8.6291).y).toBeLessThan(m.lisbon.y);
+  });
+  it("places a pin by latitude and longitude", () => {
+    const m = portugalMap();
+    const north = m.project(42, -8);
+    const south = m.project(37, -8);
+    expect(north.y).toBeLessThan(south.y);
+    expect(m.project(40, -9).x).toBeLessThan(m.project(40, -7).x);
+  });
+});
+
+describe("inPortugal", () => {
+  it("is true only inside the bounding box", () => {
+    expect(inPortugal(41.1579, -8.6291)).toBe(true);
+    expect(inPortugal(51.5, -0.12)).toBe(false);
+    expect(inPortugal(41, 2)).toBe(false);
+    expect(inPortugal(null, -8)).toBe(false);
+  });
+  it("formats coordinates", () => {
+    expect(coordLabel(41.1579, -8.6291)).toBe("41.1579°N · 8.6291°W");
+    expect(coordLabel(-33.9, 18.4, 2)).toBe("33.90°S · 18.40°E");
   });
 });

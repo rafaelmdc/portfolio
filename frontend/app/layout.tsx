@@ -11,6 +11,8 @@ import BootScreen from "@/components/chrome/BootScreen";
 import IntroGate from "@/components/chrome/IntroGate";
 import { introScript } from "@/lib/intro";
 import { getSiteBundle } from "@/lib/api";
+import { textOf } from "@/lib/text-defaults";
+import { TextProvider } from "@/components/TextContext";
 
 
 // Privacy-friendly analytics (self-hosted Umami). Plain (non-public) env vars
@@ -77,6 +79,7 @@ export default async function RootLayout({
     console.error("layout: site bundle unavailable for the footer", err);
     return null;
   });
+  const text = textOf(bundle);
   return (
     <html
       lang="en"
@@ -89,15 +92,17 @@ export default async function RootLayout({
       </head>
       <body>
         <div className="site">
-          <TmuxBar />
-          <ViewTransition default="page">{children}</ViewTransition>
+          <TmuxBar text={text} />
+          <TextProvider text={text}>
+            <ViewTransition default="page">{children}</ViewTransition>
+          </TextProvider>
           <VimFooter bundle={bundle} />
         </div>
-        <BootScreen />
+        <BootScreen text={text} />
         <IntroGate />
-        <PhoneBar />
-        <Dock />
-        <CommandPalette />
+        <PhoneBar text={text} />
+        <Dock text={text} />
+        <CommandPalette text={text} />
         {UMAMI_SRC && UMAMI_WEBSITE_ID && (
           <Script src={UMAMI_SRC} data-website-id={UMAMI_WEBSITE_ID} strategy="afterInteractive" />
         )}

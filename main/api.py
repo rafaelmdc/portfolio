@@ -14,11 +14,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 import requests
+from wagtail.rich_text import expand_db_html
 
 from .models import (
-    SiteContent, Skill, Education, Experience, Publication,
+    SiteContent, SiteText, Skill, Education, Experience, Publication,
     Grant, Award, Language, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
+
+from .site_text import DEFAULTS as TEXT_DEFAULTS
 
 GITHUB_CACHE_TTL = 3600  # 1 hour
 
@@ -165,9 +168,36 @@ def _uses(sc):
     return out
 
 
+def _num(d):
+    return float(d) if d is not None else None
+
+
+def _site_text(st, sc):
+    """Every SiteText scalar (defaults applied), as the bundle's `text`."""
+    text = {name: getattr(st, name) or "" for name in TEXT_DEFAULTS}
+    text["location_label"] = text["location_label"] or ((sc.location if sc else "Porto, PT") or "")
+    text["location_lat"] = _num(st.location_lat)
+    text["location_lon"] = _num(st.location_lon)
+    return text
+
+
+def _history(st):
+    return [
+        {
+            "years": str(b.value["years"]),
+            "title": str(b.value["title"]),
+            "body_html": expand_db_html(b.value["body"].source),
+        }
+        for b in st.history
+        if b.block_type == "move"
+    ]
+
+
 class SiteBundleView(APIView):
     def get(self, request):
         sc = SiteContent.objects.first()
+        # No row yet: an unsaved instance carries the model defaults.
+        st = SiteText.objects.first() or SiteText()
 
         copy = {
             k: (getattr(sc, k, "") or "") if sc else ""
@@ -180,6 +210,10 @@ class SiteBundleView(APIView):
             ]
         }
 
+        # The hero headline and commands fall back to the model defaults, so a fresh site shows them.
+        for key in ("hero_headline", "hero_highlight", "hero_cta_primary", "hero_cta_secondary"):
+            copy[key] = copy[key] or SiteContent._meta.get_field(key).default
+
         pubs = list(Publication.objects.all())
         label_map = dict(PUB_TYPE_CHOICES)
         groups = [
@@ -190,6 +224,10 @@ class SiteBundleView(APIView):
 
         return Response({
             "copy": copy,
+            "text": _site_text(st, sc),
+            "history": _history(st),
+            "history_title": st.history_title,
+            "history_highlight": st.history_highlight,
             "images": {
                 "about_profile": _img(sc.about_profile) if sc else None,
                 "home_profile": _img(sc.home_profile) if sc else None,

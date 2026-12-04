@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ProjectListItem } from "@/lib/types";
 import AsciiImage from "@/components/term/AsciiImage";
 import Typed from "@/components/term/Typed";
+import type { SiteText } from "@/lib/text-defaults";
 
 const fastaId = (p: ProjectListItem) => p.meta.slug.replace(/-/g, "_").toUpperCase();
 
-function Card({ p }: { p: ProjectListItem }) {
+function Card({ p, t }: { p: ProjectListItem; t: SiteText }) {
   const img = p.card_thumb;
   return (
     <Link href={`/portfolio/${p.meta.slug}`} className="card lift">
@@ -35,12 +36,12 @@ function Card({ p }: { p: ProjectListItem }) {
       </div>
       <div className="prev readme">
         <span className="l">
-          <span className="pp">$</span> head README.md
+          <span className="pp">$</span> {t.home_work_cmd}
         </span>
         {p.subtitle ? <span className="l pd">{p.subtitle}</span> : null}
         {p.tag_names.length ? (
           <span className="l">
-            <span className="pk">stack:</span> {p.tag_names.join(" · ")}
+            <span className="pk">{t.home_work_stack}</span> {p.tag_names.join(" · ")}
           </span>
         ) : null}
       </div>
@@ -49,23 +50,23 @@ function Card({ p }: { p: ProjectListItem }) {
 }
 
 /** Two featured cards (a swipe row on phones), then the rest as a short list. */
-export default function Featured({ featured, rest }: { featured: ProjectListItem[]; rest: ProjectListItem[] }) {
+export default function Featured({ featured, rest, t }: { featured: ProjectListItem[]; rest: ProjectListItem[]; t: SiteText }) {
   return (
     <section className="sec" id="work" data-home="work">
       <div className="wrap w-wide">
-        <p className="eyebrow">work</p>
+        <p className="eyebrow">{t.home_work_eyebrow}</p>
         <div className="sec-head stack-sm">
           <Typed
             as="h2"
             className="t-section"
-            text="Tools, atlases and analyses, mostly about checking things"
-            highlight="mostly about checking things"
+            text={t.home_work_title}
+            highlight={t.home_work_highlight || undefined}
           />
-          <Link href="/portfolio">All work →</Link>
+          <Link href="/portfolio">{t.home_work_link} →</Link>
         </div>
         <div className="g2 swipe">
           {featured.map((p) => (
-            <Card key={p.id} p={p} />
+            <Card key={p.id} p={p} t={t} />
           ))}
         </div>
         {rest.length ? (
@@ -78,7 +79,7 @@ export default function Featured({ featured, rest }: { featured: ProjectListItem
                   {r.subtitle ? <span className="t-small">{r.subtitle}</span> : null}
                 </span>
                 <span className="biblio-c">
-                  <span className="cite">[case]</span>
+                  <span className="cite">[{t.home_work_case}]</span>
                 </span>
               </Link>
             ))}

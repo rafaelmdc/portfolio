@@ -1,4 +1,5 @@
 import type { ProjectListItem, SiteBundle } from "@/lib/types";
+import { TEXT_DEFAULTS } from "@/lib/text-defaults";
 
 export type Feature = {
   label: string;
@@ -124,10 +125,10 @@ export function buildTracks(
   ];
 }
 
-export const spanLabel = (f: Feature): string => {
+export const spanLabel = (f: Feature, present: string = TEXT_DEFAULTS.genome_present): string => {
   const a = Math.floor(f.start);
   if (f.end === f.start) return String(a);
-  if (f.end == null) return `${a}–present`;
+  if (f.end == null) return `${a}–${present}`;
   const b = Math.floor(f.end);
   return a === b ? String(a) : `${a}–${b}`;
 };

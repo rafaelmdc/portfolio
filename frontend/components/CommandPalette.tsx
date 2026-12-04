@@ -1,21 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { NAV } from "@/components/chrome/TmuxBar";
+import { navItems } from "@/components/chrome/TmuxBar";
+import type { SiteText } from "@/lib/text-defaults";
 
 type Dest = { label: string; hint: string; href: string };
 type SearchEntry = { title: string; href: string; type: "post" | "project"; tags: string[] };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Destinations mirror the tmux bar (NAV in chrome/TmuxBar).
-const DESTS: Dest[] = NAV.map((l) => ({
-  label: cap(l.label === "write" ? "writing" : l.label),
-  hint: String(l.n),
-  href: l.href,
-}));
-
-export default function CommandPalette() {
+export default function CommandPalette({ text }: { text: SiteText }) {
+  // Destinations mirror the tmux bar; the writing one reads as the footer's "writing".
+  const DESTS: Dest[] = useMemo(
+    () =>
+      navItems(text).map((l) => ({
+        label: cap(l.href === "/blog" ? text.footer_short_writing : l.label),
+        hint: String(l.n),
+        href: l.href,
+      })),
+    [text],
+  );
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -47,14 +51,14 @@ export default function CommandPalette() {
           setContent(
             entries.map((e) => ({
               label: e.title,
-              hint: e.type,
+              hint: e.type === "post" ? text.palette_post : text.palette_project,
               href: e.href,
             })),
           ),
         )
         .catch(() => {});
     }
-  }, [content.length]);
+  }, [content.length, DESTS, text.palette_post, text.palette_project]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -127,7 +131,7 @@ export default function CommandPalette() {
               }
             }
           }}
-          placeholder="Search posts, projects, sections…"
+          placeholder={text.palette_placeholder}
           className="w-full border-b border-border bg-transparent px-4 py-3.5 font-mono text-[14px] outline-none"
         />
         <ul className="max-h-[50vh] overflow-y-auto p-2">
@@ -147,7 +151,7 @@ export default function CommandPalette() {
           ))}
           {results.length === 0 && (
             <li className="px-3 py-2.5 font-mono text-[13px] text-muted">
-              No matches
+              {text.palette_empty}
             </li>
           )}
         </ul>

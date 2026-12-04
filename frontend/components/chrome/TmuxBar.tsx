@@ -4,20 +4,28 @@ import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
+import type { SiteText } from "@/lib/text-defaults";
 
-export const NAV: { n: number; label: string; href: string }[] = [
-  { n: 0, label: "home", href: "/" },
-  { n: 1, label: "work", href: "/portfolio" },
-  { n: 2, label: "write", href: "/blog" },
-  { n: 3, label: "about", href: "/about" },
-  { n: 4, label: "uses", href: "/uses" },
+/** Routes only; the labels are CMS text (`nav_*`), see `navItems`. */
+const ROUTES: { n: number; href: string; key: keyof SiteText }[] = [
+  { n: 0, href: "/", key: "nav_home" },
+  { n: 1, href: "/portfolio", key: "nav_work" },
+  { n: 2, href: "/blog", key: "nav_write" },
+  { n: 3, href: "/about", key: "nav_about" },
+  { n: 4, href: "/uses", key: "nav_uses" },
 ];
+
+export type NavItem = { n: number; label: string; href: string };
+
+export function navItems(text: SiteText): NavItem[] {
+  return ROUTES.map((r) => ({ n: r.n, href: r.href, label: text[r.key] as string }));
+}
 
 /** Active tab = longest href prefix of the path (`/` only matches exactly). */
 export function activeIndex(pathname: string): number {
   let best = -1;
   let len = -1;
-  for (const item of NAV) {
+  for (const item of ROUTES) {
     const hit =
       item.href === "/"
         ? pathname === "/"
@@ -54,17 +62,18 @@ function Clock() {
   );
 }
 
-export function TmuxBar() {
+export function TmuxBar({ text }: { text: SiteText }) {
   const active = activeIndex(usePathname());
+  const nav = navItems(text);
   return (
-    <nav id="top" className="tmux" aria-label="Main">
+    <nav id="top" className="tmux" aria-label={text.nav_aria}>
       <div className="wrap navrow">
         <Link href="/" className="nav-me">
-          [rafael]
+          [{text.site_handle}]
         </Link>
-        <span className="nav-here">~/{NAV[active]?.label ?? ""}</span>
+        <span className="nav-here">~/{nav[active]?.label ?? ""}</span>
         <div className="navtabs">
-          {NAV.map((l) => (
+          {nav.map((l) => (
             <Link
               key={l.href}
               href={l.href}
@@ -85,12 +94,12 @@ export function TmuxBar() {
         </div>
         <div className="navr">
           <span>
-            <span className="nav-branch">⎇</span> main
+            <span className="nav-branch">⎇</span> {text.nav_branch}
           </span>
           <button type="button" className="nav-btn" onClick={openPalette}>
             ⌘K
           </button>
-          <ThemeToggle />
+          <ThemeToggle label={text.theme_label} />
           <Clock />
         </div>
       </div>
@@ -101,12 +110,12 @@ export function TmuxBar() {
 
 /** Phone bottom bar. Rendered outside `.site`: that container's layout
     containment would otherwise capture `position: fixed`. */
-export function PhoneBar() {
+export function PhoneBar({ text }: { text: SiteText }) {
   const active = activeIndex(usePathname());
   return (
-    <nav className="mbar" aria-label="Sections">
+    <nav className="mbar" aria-label={text.nav_phone_aria}>
       <div className="mbar-progress" aria-hidden="true" />
-      {NAV.map((l) => (
+      {navItems(text).map((l) => (
         <Link
           key={l.href}
           href={l.href}

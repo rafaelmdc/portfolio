@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
+import type { SiteText } from "@/lib/text-defaults";
 import { axisTicks, layoutTracks, spanLabel, type LaidFeature, type Track } from "@/lib/genome";
 
 const LANE_H = 44;
@@ -12,13 +13,15 @@ const LANE_H = 44;
 export default function GenomeBrowser({
   tracks,
   now,
-  handle = "rafael.v2026",
+  tx,
 }: {
   tracks: Track[];
   /** Current fractional year, computed by the caller. */
   now: number;
-  handle?: string;
+  tx: SiteText;
 }) {
+  const handle = tx.genome_handle;
+  const trackName = (n: Track["name"]) => tx[`genome_track_${n}` as const];
   const { from, to, tracks: laid } = useMemo(() => layoutTracks(tracks, now), [tracks, now]);
   const [sel, setSel] = useState<{ f: LaidFeature; color: string } | null>(null);
   const [pressed, setPressed] = useState<LaidFeature | null>(null);
@@ -32,12 +35,12 @@ export default function GenomeBrowser({
       <div className="gb d-only" data-testid="genome-desktop">
         <div className="hdr">
           <span>
-            <b>{handle}</b> · chrR:{Math.floor(from)}–{Math.floor(to)} · {laid.length} tracks
+            <b>{handle}</b> · {tx.genome_chrom}:{Math.floor(from)}–{Math.floor(to)} · {laid.length} {tx.genome_tracks_label}
           </span>
-          <span>a career, in a genome browser</span>
+          <span>{tx.genome_caption}</span>
         </div>
         <div className="row" style={{ minHeight: 34 }}>
-          <div className="lab">year</div>
+          <div className="lab">{tx.genome_axis_label}</div>
           <div className="trk">
             {ticks.map((t) => (
               <span key={t.y}>
@@ -50,7 +53,7 @@ export default function GenomeBrowser({
         {laid.map((t) => (
           <div className="row" key={t.name} style={{ minHeight: 24 + t.lanes * LANE_H }}>
             <div className="lab">
-              <span style={{ color: t.color }}>■</span> {t.name}
+              <span style={{ color: t.color }}>■</span> {trackName(t.name)}
             </div>
             <div className="trk" style={{ color: t.color }}>
               {t.features.map((f, i) => {
@@ -61,7 +64,7 @@ export default function GenomeBrowser({
                   <span className="fg" key={`${f.label}-${f.start}-${f.lane}-${i}`} data-selected={picked || undefined}>
                     <span className="feat" style={{ left: f.x, width: f.w, background: t.color, top: c }} />
                     <span className="flab" style={{ left: f.x, top: c + 10 }}>{f.label}</span>
-                    <span id={did} className="sr-only">{spanLabel(f)}{f.info ? ` · ${f.info}` : ""}</span>
+                    <span id={did} className="sr-only">{spanLabel(f, tx.genome_present)}{f.info ? ` · ${f.info}` : ""}</span>
                     <button
                       type="button"
                       className="fg-hit"
@@ -82,12 +85,12 @@ export default function GenomeBrowser({
           {sel ? (
             <>
               <span style={{ color: "var(--primary)" }}>▸ {sel.f.label}</span>
-              <span style={{ color: "var(--ink)" }}>{spanLabel(sel.f)}</span>
+              <span style={{ color: "var(--ink)" }}>{spanLabel(sel.f, tx.genome_present)}</span>
               <span style={{ color: "var(--muted)" }}>{sel.f.info}</span>
-              {sel.f.href && <Link href={sel.f.href} style={{ color: "var(--nC)" }}>open →</Link>}
+              {sel.f.href && <Link href={sel.f.href} style={{ color: "var(--nC)" }}>{tx.genome_open} →</Link>}
             </>
           ) : (
-            <span style={{ color: "var(--muted)" }}>▸ select a feature</span>
+            <span style={{ color: "var(--muted)" }}>▸ {tx.genome_select}</span>
           )}
         </div>
       </div>
@@ -95,16 +98,16 @@ export default function GenomeBrowser({
       <div className="m-only win gbm" data-testid="genome-phone">
         <div className="gbm-track gbm-head">
           <span><b>{handle}</b> · {Math.floor(from)}–{Math.floor(to)}</span>
-          <span>career</span>
+          <span>{tx.genome_phone_label}</span>
         </div>
         {laid
           .filter((t) => t.name !== "projects")
           .map((t) => (
             <div className="gbm-track" key={t.name}>
-              <div className="gbm-name" style={{ color: t.color }}>■ {t.name}</div>
+              <div className="gbm-name" style={{ color: t.color }}>■ {trackName(t.name)}</div>
               {t.features.map((f, i) => (
                 <div className="gbm-f" key={`${f.label}-${f.start}-${i}`}>
-                  <span className="gbm-span">{spanLabel(f)}</span>
+                  <span className="gbm-span">{spanLabel(f, tx.genome_present)}</span>
                   <div>
                     <div className="gbm-l">{f.label}</div>
                     <div className="gbm-bar thin">

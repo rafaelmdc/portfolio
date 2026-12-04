@@ -1,4 +1,5 @@
 import type { ProjectListItem } from "@/lib/types";
+import { TEXT_DEFAULTS } from "@/lib/text-defaults";
 
 /** Newest first; undated projects go last, in their original order. */
 function byDate(list: ProjectListItem[]): ProjectListItem[] {
@@ -52,19 +53,35 @@ export function rainColumns(count = 34): RainColumn[] {
   });
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** `Nov · 8 min` for a git-log row. The month names and the minutes word come
+    from the CMS (`date_months`, space-separated; `date_minutes`). */
+export function postMeta(
+  date: string,
+  minutes: number | null | undefined,
+  months: string = TEXT_DEFAULTS.date_months,
+  minutesWord: string = TEXT_DEFAULTS.date_minutes,
+): string {
+  const m = months.split(/\s+/)[Number(date.slice(5, 7)) - 1] ?? "";
+  return minutes ? `${m} · ${minutes} ${minutesWord}` : m;
+}
 
-/** `Nov · 8 min` for a git-log row. */
-export function postMeta(date: string, minutes: number | null | undefined): string {
-  const m = MONTHS[Number(date.slice(5, 7)) - 1] ?? "";
-  return minutes ? `${m} · ${minutes} min` : m;
+/** Portugal's bounding box: the pin on the dot map is placed inside it. */
+const BOX = { latMin: 36.9, latMax: 42.2, lonMin: -9.6, lonMax: -6.1 };
+
+export function inPortugal(lat: number | null, lon: number | null): boolean {
+  return lat != null && lon != null && lat >= BOX.latMin && lat <= BOX.latMax && lon >= BOX.lonMin && lon <= BOX.lonMax;
+}
+
+/** `41.1579°N · 8.6291°W` */
+export function coordLabel(lat: number, lon: number, digits = 4, sep = " · "): string {
+  return `${Math.abs(lat).toFixed(digits)}°${lat >= 0 ? "N" : "S"}${sep}${Math.abs(lon).toFixed(digits)}°${lon >= 0 ? "E" : "W"}`;
 }
 
 type Pt = { x: number; y: number };
 
 /** The dot map of mainland Portugal on the location hover card (the board's
-    outline, sampled on a grid), with Porto and Lisbon placed. Static. */
-export function portugalMap(): { dots: Pt[]; porto: Pt; lisbon: Pt } {
+    outline, sampled on a grid), with a `project(lat, lon)` for the CMS pin and Lisbon placed. Static. */
+export function portugalMap(): { dots: Pt[]; project: (lat: number, lon: number) => Pt; lisbon: Pt } {
   const PT: [number, number][] = [[-8.87, 41.87], [-8.62, 42.05], [-8.2, 42.15], [-7.9, 41.92], [-7.2, 41.98], [-6.6, 41.96], [-6.2, 41.6], [-6.9, 41.0], [-6.8, 40.3], [-7.0, 39.7], [-7.5, 39.6], [-7.0, 39.0], [-7.1, 38.6], [-7.3, 38.2], [-7.0, 38.0], [-7.5, 37.5], [-7.4, 37.18], [-8.0, 37.0], [-8.6, 37.1], [-8.99, 37.0], [-8.8, 37.9], [-8.85, 38.4], [-9.2, 38.65], [-9.5, 38.75], [-9.3, 39.4], [-8.9, 40.1], [-8.65, 41.15]];
   const inside = (x: number, y: number) => {
     let c = false;
@@ -82,5 +99,5 @@ export function portugalMap(): { dots: Pt[]; porto: Pt; lisbon: Pt } {
   const dots: Pt[] = [];
   for (let lat = 42.25; lat > 36.9; lat -= 0.12)
     for (let lon = -9.65; lon < -6.1; lon += 0.12 / 0.766) if (inside(lon, lat)) dots.push(proj(lon, lat));
-  return { dots, porto: proj(-8.6291, 41.1579), lisbon: proj(-9.14, 38.72) };
+  return { dots, project: (lat, lon) => proj(lon, lat), lisbon: proj(-9.14, 38.72) };
 }

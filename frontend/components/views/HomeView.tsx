@@ -9,6 +9,8 @@ import Featured from "@/components/home/Featured";
 import GitLog from "@/components/home/GitLog";
 import Proof from "@/components/home/Proof";
 import Contact from "@/components/home/Contact";
+import History from "@/components/home/History";
+import { textOf } from "@/lib/text-defaults";
 
 /** The home page (board `Main2`), shared by the live page and the CMS preview.
     Every section without data is left out. */
@@ -29,6 +31,8 @@ export default function HomeView({
   const now = fractionalYear(new Date().toISOString());
   const fortunes = (bundle.fortunes ?? []).filter(Boolean);
   const latest = posts.slice(0, 3);
+  const t = textOf(bundle);
+  const moves = bundle.history ?? [];
 
   return (
     <main className="home">
@@ -36,16 +40,24 @@ export default function HomeView({
         <NucleotideRain />
         <Hero bundle={bundle} />
         <section className="wrap genome">
-          <GenomeBrowser tracks={tracks} now={now} />
-          <p className="note d-only gb-note">click a feature · tracks come from the CV in the CMS</p>
+          <GenomeBrowser tracks={tracks} now={now} tx={t} />
+          {t.genome_hint ? <p className="note d-only gb-note">{t.genome_hint}</p> : null}
         </section>
       </div>
       {flagship ? (
-        <Flagship project={flagship} detail={flagshipDetail?.id === flagship.id ? flagshipDetail : null} />
+        <Flagship project={flagship} detail={flagshipDetail?.id === flagship.id ? flagshipDetail : null} t={t} />
       ) : null}
-      {featured.length ? <Featured featured={featured} rest={rest} /> : null}
-      {latest.length || fortunes.length ? <GitLog posts={latest} fortunes={fortunes} /> : null}
-      {bundle.awards.length ? <Proof awards={bundle.awards} /> : null}
+      {featured.length ? <Featured featured={featured} rest={rest} t={t} /> : null}
+      {moves.length ? (
+        <History
+          moves={moves}
+          title={bundle.history_title || t.history_title}
+          highlight={bundle.history_highlight ?? t.history_highlight}
+          t={t}
+        />
+      ) : null}
+      {latest.length || fortunes.length ? <GitLog posts={latest} fortunes={fortunes} t={t} /> : null}
+      {bundle.awards.length ? <Proof awards={bundle.awards} t={t} /> : null}
       <Contact bundle={bundle} />
     </main>
   );
