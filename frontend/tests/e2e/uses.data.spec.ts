@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { DATA_MOCK_PORT, useFixture as pickFixture } from './fixture';
+import type { Page } from '@playwright/test';
+import { test, expect, DATA_MOCK_PORT, useFixture as pickFixture } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

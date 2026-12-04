@@ -1,7 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect, useFixture, settled } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useFixture } from './fixture';
 
 const site = JSON.parse(
   readFileSync(join(__dirname, 'fixtures', 'default', 'site.json'), 'utf8'),
@@ -104,13 +104,10 @@ test('hero commands come from the CMS', async ({ page }) => {
 test('hover cards: species and location', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
+  await settled(page);
   const species = page.locator('.hov', { hasText: 'species:' });
-  // A hover before hydration has no handler yet: move away and back until it opens.
-  await expect(async () => {
-    await page.mouse.move(0, 0);
-    await species.hover();
-    await expect(species.locator('[role="tooltip"]')).toBeVisible({ timeout: 500 });
-  }).toPass();
+  await species.hover();
+  await expect(species.locator('[role="tooltip"]')).toBeVisible();
   await expect(species.locator('[role="tooltip"]')).toContainText('txid9606');
   await expect(species.locator('[role="tooltip"]')).toContainText('Homo sapiens');
   const loc = page.locator('.hov', { hasText: 'loc:' });
@@ -123,13 +120,11 @@ test('hover cards: species and location', async ({ page }, info) => {
 test('Esc closes a hover-opened card, and the card can be hovered', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
+  await settled(page);
   const species = page.locator('.hov', { hasText: 'species:' });
   const tip = species.locator('[role="tooltip"]');
-  await expect(async () => {
-    await page.mouse.move(0, 0);
-    await species.hover();
-    await expect(tip).toBeVisible({ timeout: 500 });
-  }).toPass();
+  await species.hover();
+  await expect(tip).toBeVisible();
   // The pointer moves from the trigger onto the card: it stays open.
   await tip.hover();
   await expect(species).toHaveAttribute('data-open', 'true');

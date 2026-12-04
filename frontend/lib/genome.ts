@@ -15,7 +15,7 @@ export type Track = {
   features: Feature[];
 };
 
-export type LaidFeature = Feature & { x: string; w: string; lane: number };
+export type LaidFeature = Feature & { x: string; w: string; lane: number; /** label max-width */ lw: string };
 export type LaidTrack = Omit<Track, "features"> & { features: LaidFeature[]; lanes: number };
 
 const MIN_W = 0.6;
@@ -30,7 +30,23 @@ export function fractionalYear(iso: string): number {
   return y + day / days;
 }
 
-export function layoutTracks(tracks: Track[], now: number): { from: number; to: number; tracks: LaidTrack[] } {
+/** A feature's label sits under its bar and runs past it, so lane packing
+    reserves room for the label too, or two labels on one lane print over each
+    other. The room is at most `LABEL_MAX_CHARS` wide (the board's labels are
+    short); a longer label ends in an ellipsis there (`lw`), and the full text
+    is the button's name and shows in the selection line. Sized for the desktop
+    track (≈930px wide, 11px JetBrains Mono at 0.6em per character); the phone
+    layout is a list and never packs lanes. */
+export const LABEL_TRACK_PX = 930;
+const LABEL_CHAR_PX = 6.6;
+const LABEL_GAP_PX = 16;
+const LABEL_MAX_CHARS = 18;
+
+export function layoutTracks(
+  tracks: Track[],
+  now: number,
+  trackPx: number = LABEL_TRACK_PX,
+): { from: number; to: number; tracks: LaidTrack[] } {
   const kept = tracks.filter((t) => t.features.length > 0);
   const starts = kept.flatMap((t) => t.features.map((f) => f.start));
   const from = starts.length ? Math.min(...starts) : now;
@@ -42,14 +58,17 @@ export function layoutTracks(tracks: Track[], now: number): { from: number; to: 
     const laneEnds: number[] = [];
     const features = sorted.map((f) => {
       const end = f.end ?? now;
+      const labelPx = Math.min(Array.from(f.label).length, LABEL_MAX_CHARS) * LABEL_CHAR_PX + 4;
+      const labelEnd = f.start + ((labelPx + LABEL_GAP_PX) / trackPx) * span;
       let lane = laneEnds.findIndex((e) => e <= f.start);
       if (lane === -1) lane = laneEnds.length;
-      laneEnds[lane] = end;
+      laneEnds[lane] = Math.max(end, labelEnd);
       const cs = clamp(f.start);
       const ce = clamp(end);
       const w = Math.max(((ce - cs) / span) * 100, MIN_W);
       const x = Math.min(((cs - from) / span) * 100, 100 - MIN_W);
-      return { ...f, x: pct(x), w: pct(Math.min(w, 100 - x)), lane };
+      const lw = Math.min((labelPx / trackPx) * 100, 100 - x);
+      return { ...f, x: pct(x), w: pct(Math.min(w, 100 - x)), lane, lw: pct(lw) };
     });
     return { ...t, features, lanes: Math.max(laneEnds.length, 1) };
   });

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture';
 
 test('dark tokens and mono font apply', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });

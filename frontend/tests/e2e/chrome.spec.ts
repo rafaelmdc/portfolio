@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { useFixture } from './fixture';
+import { test, expect, useFixture } from './fixture';
 
 const SLUG = 'counting-polyq-tracts-without-fooling-yourself';
 
@@ -43,8 +42,9 @@ test('desktop shows tabs and vim bar, not the bottom bar', async ({ page }, info
 test('bottom bar never covers the last line', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone');
   await page.goto('/');
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(300);
+  // Instant, not the page's smooth scroll: the boxes are read once it lands.
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight)).toBe(true);
   const last = page.locator('footer .m-only a').last();
   const l = (await last.boundingBox())!;
   const b = (await page.locator('.mbar').boundingBox())!;
@@ -71,25 +71,24 @@ test('keyboard: Tab reaches nav links in order, Enter navigates', async ({ page 
 test('desktop: scroll progress stays in view and grows', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');
-  await page.evaluate(() => window.scrollTo(0, 1500));
-  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+  // The bar is a scroll-driven animation: it has width once a frame has run.
+  await expect.poll(async () => (await page.locator('.tmux .progress').boundingBox())?.width ?? 0).toBeGreaterThan(0);
   const box = (await page.locator('.tmux .progress').boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  expect(box.width).toBeGreaterThan(0);
 });
 
 test('phone: progress line lives in the bottom bar', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone');
   await page.goto('/');
-  await page.evaluate(() => window.scrollTo(0, 1000));
-  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
   const line = page.locator('.mbar .mbar-progress');
   await expect(line).toHaveCount(1);
+  await expect.poll(async () => (await line.boundingBox())?.width ?? 0).toBeGreaterThan(0);
   const l = (await line.boundingBox())!;
   const b = (await page.locator('.mbar').boundingBox())!;
   expect(Math.abs(l.y - b.y)).toBeLessThanOrEqual(2);
-  expect(l.width).toBeGreaterThan(0);
 });
 
 test('phone: footer theme toggle flips data-theme', async ({ page }, info) => {

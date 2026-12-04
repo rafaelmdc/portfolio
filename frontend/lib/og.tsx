@@ -34,10 +34,15 @@ export function fontCssUrl(family: string, weight: number, text?: string): strin
   return `https://fonts.googleapis.com/css2?${params}`;
 }
 
-/** Load a Google font as an ArrayBuffer for ImageResponse, or null on any failure. */
+/** How long one font request may take before the card renders without it. */
+export const OG_FONT_TIMEOUT_MS = 3000;
+
+/** Load a Google font as an ArrayBuffer for ImageResponse, or null on any failure
+    (including a request that outlives `OG_FONT_TIMEOUT_MS`). */
 async function fetchGoogleFont(cssUrl: string): Promise<ArrayBuffer | null> {
   try {
     const css = await fetch(cssUrl, {
+      signal: AbortSignal.timeout(OG_FONT_TIMEOUT_MS),
       headers: {
         // Desktop UA: Google serves woff2/ttf with a stable url() we can parse.
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -45,7 +50,7 @@ async function fetchGoogleFont(cssUrl: string): Promise<ArrayBuffer | null> {
     }).then((r) => r.text());
     const url = css.match(/src:\s*url\(([^)]+)\)\s*format\('(?:woff2|truetype)'\)/)?.[1];
     if (!url) return null;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(OG_FONT_TIMEOUT_MS) });
     if (!res.ok) return null;
     return await res.arrayBuffer();
   } catch {
@@ -75,8 +80,10 @@ type OgFont = {
 
 const fontCache = new Map<string, Promise<OgFont[]>>();
 
-/** JetBrains Mono (plus fallbacks for glyphs it lacks) for a card, built for the characters that card renders (pass
-    every string on it, plus the static punctuation). Cached per text. */
+/** JetBrains Mono (plus fallbacks for glyphs it lacks) for a card, built for the
+    characters that card renders (pass every string on it, plus the static
+    punctuation). Cached per text, but only once both JetBrains Mono weights
+    loaded: a failed or timed-out load is dropped so the next request retries. */
 export function getOgFonts(...strings: string[]): Promise<OgFont[]> {
   // Unique characters, so the URL stays short and the cache key is stable.
   const text = [...new Set(strings.join("") + "#$·0123456789ACGT")].join("");
@@ -93,6 +100,7 @@ export function getOgFonts(...strings: string[]): Promise<OgFont[]> {
       fallbacks.forEach((data, i) => {
         if (data) fonts.push({ name: FALLBACKS[i], data, weight: 400, style: "normal" });
       });
+      if ((!regular || !bold) && fontCache.get(text) === p) fontCache.delete(text);
       return fonts;
     });
     if (fontCache.size > 50) fontCache.clear();

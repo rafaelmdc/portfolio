@@ -1,7 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect, useFixture, settled } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useFixture } from './fixture';
 
 const fx = (set: string, name: string) => JSON.parse(readFileSync(join(__dirname, 'fixtures', set, `${name}.json`), 'utf8'));
 const site = fx('default', 'site');
@@ -173,6 +173,7 @@ test('phone shows the footnotes section, desktop shows sidenotes', async ({ page
 test('hovering or focusing a reference lights its note', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'sidenote highlight is a desktop feature');
   await page.goto(`/blog/${FIRST}`);
+  await settled(page);
   const note = page.locator('#fn-1');
   const rest = await note.evaluate((e) => getComputedStyle(e).backgroundColor);
   await page.locator('a.fnref[href="#fn-1"]').first().hover();

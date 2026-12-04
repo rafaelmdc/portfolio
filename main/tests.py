@@ -3,6 +3,7 @@ import datetime
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 
 from wagtail.models import Page
 
@@ -86,13 +87,13 @@ class BundleTests(TestCase):
         sc = SiteContent.load()
         sc.uses_updated = datetime.date(2026, 12, 2)
         sc.uses = [
-                ("category", {"heading": "Editor", "items": [
-                    {"name": "Neovim", "detail": "", "url": "",
-                     "projects": [live, draft], "this_site": True},
-                    {"name": "Plain", "detail": "", "url": "",
-                     "projects": [], "this_site": False},
-                ]}),
-                ("category", {"heading": "Empty", "items": []}),
+            ("category", {"heading": "Editor", "items": [
+                {"name": "Neovim", "detail": "", "url": "",
+                 "projects": [live, draft], "this_site": True},
+                {"name": "Plain", "detail": "", "url": "",
+                 "projects": [], "this_site": False},
+            ]}),
+            ("category", {"heading": "Empty", "items": []}),
         ]
         sc.save()
         uses = bundle(self.client)["uses"]
@@ -105,6 +106,31 @@ class BundleTests(TestCase):
         self.assertEqual(first["items"][1]["projects"], [])
         self.assertIs(first["items"][1]["this_site"], False)
         self.assertEqual(second["items"], [])
+
+    def test_uses_projects_cost_one_query_however_many_items(self):
+        home = HomePage.objects.first() or Page.get_first_root_node().add_child(
+            instance=HomePage(title="Home", slug="home-q")
+        )
+        index = PortfolioIndexPage.objects.first() or home.add_child(
+            instance=PortfolioIndexPage(title="Work", slug="work-q")
+        )
+        a = index.add_child(instance=PortfolioProjectPage(title="A", slug="a-q"))
+        b = index.add_child(instance=PortfolioProjectPage(title="B", slug="b-q"))
+
+        def queries(n):
+            sc = SiteContent.load()
+            sc.uses = [("category", {"heading": "Tools", "items": [
+                {"name": f"tool {i}", "detail": "", "url": "", "projects": [a, b],
+                 "this_site": False}
+                for i in range(n)
+            ]})]
+            sc.save()
+            with CaptureQueriesContext(connection) as ctx:
+                uses = bundle(self.client)["uses"]
+            self.assertEqual(len(uses["categories"][0]["items"]), n)
+            return len(ctx.captured_queries)
+
+        self.assertEqual(queries(1), queries(6))
 
 
 class SiteTextTests(TestCase):

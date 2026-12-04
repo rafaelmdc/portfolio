@@ -93,3 +93,19 @@ describe("axisTicks", () => {
     expect(t.every((x) => !x.x.includes("NaN"))).toBe(true);
   });
 });
+
+describe("layoutTracks: labels", () => {
+  const pt = (start: number, label: string) => ({ start, end: start, label, info: "" });
+  it("two point features close together get separate lanes, so their labels never overlap", () => {
+    const r = layoutTracks(
+      [track("awards", [pt(2024.1, "Best Poster Communication, IJUP"), pt(2024.4, "Maria de Sousa scholarship")])],
+      2027,
+    );
+    expect(r.tracks[0].features.map((f) => f.lane)).toEqual([0, 1]);
+    expect(r.tracks[0].lanes).toBe(2);
+  });
+  it("features far enough apart for their labels share a lane", () => {
+    const r = layoutTracks([track("awards", [pt(2019.5, "Poster"), pt(2025.5, "Prize")])], 2027);
+    expect(r.tracks[0].features.map((f) => f.lane)).toEqual([0, 0]);
+  });
+});

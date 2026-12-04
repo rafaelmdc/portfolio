@@ -9,7 +9,8 @@
     "start": "next start -p ${PORT:-8000}",
     "lint": "eslint",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:visual": "PW_VISUAL=1 playwright test --grep @visual --project=desktop --project=phone"
   },
   "dependencies": {
     "next": "16.2.9",

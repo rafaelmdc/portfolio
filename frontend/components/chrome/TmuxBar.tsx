@@ -87,7 +87,7 @@ export function TmuxBar({ text }: { text: SiteText }) {
               )}
               <span className="tab-label">
                 {l.n}:{l.label}
-                {l.n === active ? "*" : ""}
+                {l.n === active ? <span aria-hidden="true">*</span> : null}
               </span>
             </Link>
           ))}

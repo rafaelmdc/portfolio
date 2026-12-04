@@ -1,7 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect, useFixture } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useFixture } from './fixture';
 
 const fx = (set: string, name: string) => JSON.parse(readFileSync(join(__dirname, 'fixtures', set, `${name}.json`), 'utf8'));
 const site = fx('default', 'site');

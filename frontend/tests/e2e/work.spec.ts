@@ -1,7 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect, useFixture } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useFixture } from './fixture';
 
 const site = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'default', 'site.json'), 'utf8'));
 const projects = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'default', 'projects.json'), 'utf8'));
@@ -199,9 +199,10 @@ test('card morphs into hero', async ({ page }, info) => {
   await page.locator('.work-plate h2 a').click();
   await expect(page).toHaveURL(/\/portfolio\/comeni$/);
   await expect(page.locator('.case-hero')).toBeVisible();
-  const groups = await page.evaluate(() => (window as unknown as { __vt: { groups: string[] } }).__vt.groups);
-  expect(groups).toContain('::view-transition-old(cover-comeni)');
-  expect(groups).toContain('::view-transition-new(cover-comeni)');
+  // `ready` resolves a frame or more after the new page is in the DOM.
+  const groups = () => page.evaluate(() => (window as unknown as { __vt: { groups: string[] } }).__vt.groups);
+  await expect.poll(groups).toContain('::view-transition-old(cover-comeni)');
+  expect(await groups()).toContain('::view-transition-new(cover-comeni)');
 });
 
 test('phones hide case-study captions only, not a blog post caption', async ({ page }, info) => {

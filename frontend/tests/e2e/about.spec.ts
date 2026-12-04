@@ -1,7 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, useFixture } from './fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useFixture } from './fixture';
 
 const site = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'default', 'site.json'), 'utf8'));
 const t = site.text;

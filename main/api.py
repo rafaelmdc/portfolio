@@ -131,41 +131,47 @@ def _live_projects_count():
     return PortfolioProjectPage.objects.live().public().count()
 
 
-def _live_project(page):
-    """{title, slug} for a published, public project page; otherwise None."""
-    if page is None:
-        return None
-    from cms.models import PortfolioProjectPage
-
-    live = PortfolioProjectPage.objects.live().public().filter(pk=page.pk).first()
-    return {"title": live.title, "slug": live.slug} if live else None
-
-
 def _uses(sc):
-    """Serialise the /uses StreamField into clean category/item objects."""
+    """Serialise the /uses StreamField into clean category/item objects. Each
+    item lists its published, public projects as {title, slug}: one query for
+    all of them, however many items name projects."""
     if not sc or not sc.uses:
         return []
-    out = []
-    for block in sc.uses:
-        if block.block_type != "category":
-            continue
-        v = block.value
-        out.append({
+    from cms.models import PortfolioProjectPage
+
+    categories = [b.value for b in sc.uses if b.block_type == "category"]
+    pks = {
+        p.pk
+        for v in categories
+        for it in v.get("items", [])
+        for p in (it.get("projects") or [])
+        if p is not None
+    }
+    live = PortfolioProjectPage.objects.live().public().in_bulk(pks) if pks else {}
+
+    def projects(it):
+        return [
+            {"title": live[p.pk].title, "slug": live[p.pk].slug}
+            for p in (it.get("projects") or [])
+            if p is not None and p.pk in live
+        ]
+
+    return [
+        {
             "heading": str(v.get("heading", "")),
             "items": [
                 {
                     "name": str(it.get("name", "")),
                     "detail": str(it.get("detail", "")),
                     "url": str(it.get("url", "")),
-                    "projects": [
-                        p for p in map(_live_project, it.get("projects") or []) if p
-                    ],
+                    "projects": projects(it),
                     "this_site": bool(it.get("this_site", False)),
                 }
                 for it in v.get("items", [])
             ],
-        })
-    return out
+        }
+        for v in categories
+    ]
 
 
 def _num(d):

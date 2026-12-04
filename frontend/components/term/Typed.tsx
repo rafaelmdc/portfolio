@@ -17,25 +17,25 @@ type Props = {
     element's accessible name and the character spans are hidden from AT, so a
     screen reader reads the title once, not letter by letter. */
 export default function Typed({ as: Tag = "h1", text, highlight, delay = 0.35, className }: Props) {
+  // Whole code points, not UTF-16 units: an emoji or other astral character is
+  // one span, never two halves of a surrogate pair.
+  const cps = Array.from(text);
   const at = highlight ? text.indexOf(highlight) : -1;
-  const hlStart = at;
-  const hlEnd = at >= 0 && highlight ? at + highlight.length : -1;
+  const hlStart = at >= 0 ? Array.from(text.slice(0, at)).length : -1;
+  const hlEnd = at >= 0 && highlight ? hlStart + Array.from(highlight).length : -1;
 
   const chars = (from: number, to: number): ReactNode[] => {
     const out: ReactNode[] = [];
-    let i = from;
-    while (i < to) {
-      if (text[i] === " ") {
+    for (let i = from; i < to; i++) {
+      if (cps[i] === " ") {
         out.push(" ");
-        i += 1;
         continue;
       }
       out.push(
         <span key={i} className="ch" aria-hidden="true" style={{ "--i": i } as CSSProperties}>
-          {text[i]}
+          {cps[i]}
         </span>,
       );
-      i += 1;
     }
     return out;
   };
@@ -44,16 +44,16 @@ export default function Typed({ as: Tag = "h1", text, highlight, delay = 0.35, c
     <Tag
       className={`typed${className ? ` ${className}` : ""}`}
       aria-label={text}
-      style={{ "--n": text.length, "--d": `${delay}s` } as CSSProperties}
+      style={{ "--n": cps.length, "--d": `${delay}s` } as CSSProperties}
     >
       {hlStart >= 0 ? (
         <>
           {chars(0, hlStart)}
           <span className="hl" aria-hidden="true">{chars(hlStart, hlEnd)}</span>
-          {chars(hlEnd, text.length)}
+          {chars(hlEnd, cps.length)}
         </>
       ) : (
-        chars(0, text.length)
+        chars(0, cps.length)
       )}
     </Tag>
   );

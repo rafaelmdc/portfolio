@@ -26,7 +26,12 @@ export function bootRows(lines: string): BootRow[] {
 export default function BootScreen({ text }: { text: SiteText }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const skip = () => delete document.documentElement.dataset.intro;
+    // One skip is all it takes: then the listeners go.
+    const skip = () => {
+      delete document.documentElement.dataset.intro;
+      document.removeEventListener("click", skip);
+      document.removeEventListener("keydown", skip);
+    };
     document.addEventListener("click", skip);
     document.addEventListener("keydown", skip);
     // Marks the moment a click or key can skip (tests wait on it).

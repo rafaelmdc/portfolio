@@ -9,8 +9,8 @@ through Wagtail.
 
 - **Backend:** Python 3.12, Django >=5.2,<6.0, Wagtail >=7.4,<8.0
 - **Database:** PostgreSQL 16
-- **Frontend:** Bootstrap 5, Bootstrap Icons, AOS, Typed.js, GLightbox, Isotope
-  with no frontend build step
+- **Frontend:** Next.js 16 (App Router, React 19) in `frontend/`, a
+  "full terminal" design; Django is headless for it (content API + CMS)
 - **Content:** Wagtail StreamField blocks for rich text, images, embeds, code,
   callouts, galleries, sections, buttons, and PDF downloads
 - **Runtime:** Gunicorn, Nginx, WhiteNoise, WeasyPrint
@@ -36,7 +36,14 @@ With the example environment, the backend (headless API + CMS) is available at
 `http://localhost:3000`. Use `HOST_PORT` in `.env` to change the host port.
 Wagtail admin is at `/cms/`; Django admin is at `/admin/`. The public site is
 the Next.js frontend (`frontend/`, defaults to `http://localhost:8000`), which
-proxies the API/media to the backend.
+proxies the API/media to the backend. `make local-up` starts the backend and
+the frontend dev server together; or run the frontend on its own:
+
+```bash
+cd frontend
+npm install
+INTERNAL_API_URL=http://localhost:3000 npm run dev   # http://localhost:8000
+```
 
 On first run, create an admin user:
 
@@ -181,6 +188,8 @@ cookies and HSTS.
 
 ## Tests
 
+### Backend
+
 Run tests inside the Docker dev stack:
 
 ```bash
@@ -192,3 +201,41 @@ Or, with a local Python/PostgreSQL setup:
 ```bash
 python manage.py test
 ```
+
+### Frontend
+
+From `frontend/` (no backend needed: the end-to-end tests run a production
+build against a mock content API, `tests/e2e/mock-api.mjs`):
+
+```bash
+npm install
+npm test               # Vitest unit tests (tests/unit/)
+npm run lint           # ESLint
+npm run build          # production build (also type-checks)
+npm run test:e2e       # Playwright: desktop + phone projects and the serial fixture-set projects
+npm run test:visual    # full-page screenshots of every route, dark and light, into test-results/visual/
+```
+
+The Playwright config starts its own servers on ports 3100–3103 (two `next
+start` + mock pairs; `reuseExistingServer` is off, so free the ports first).
+If Playwright's own browser build is not downloaded, point it at an installed
+Chromium:
+
+```bash
+PW_CHROMIUM=$HOME/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome npm run test:e2e
+```
+
+Chromium aborts in-flight requests with `net::ERR_NETWORK_CHANGED` whenever
+the host's network changes, and Docker containers starting or stopping (one
+restarting in a loop, say) count: a JS chunk that is aborted that way means a
+page that never hydrates, and the test fails with "page never hydrated" and
+the aborted request. To keep a run clear of the host's network, run it in its
+own network namespace with [pasta](https://passt.top) (the servers start
+inside it too):
+
+```bash
+pasta --config-net -- sh -c 'npm run test:e2e'
+```
+
+See [Architecture → Frontend → Tests](docs/architecture.md#tests) for the
+fixture sets and how the projects are laid out.

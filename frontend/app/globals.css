@@ -111,6 +111,10 @@ html {
   scroll-behavior: smooth;
 }
 
+/* A title that is one long word (a slug, a gene name) breaks instead of
+   pushing the page sideways. Only applies when the word cannot fit a line. */
+h1, h2, h3, .glog-title, .wrow-title, .proof-a, .prompt { overflow-wrap: anywhere; }
+
 /* Rich-text (Wagtail RichText HTML) */
 .rich a {
   color: var(--primary);
@@ -554,7 +558,7 @@ html[data-intro] .typed .hl {
 .gb-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #262838; }
 .gb-tick-l { position: absolute; top: 9px; padding-left: 6px; font: 500 11.5px var(--font-mono), monospace; color: #8e90a6; }
 .gb .feat { position: absolute; height: 18px; border-radius: 2px; transform: translateY(-50%); transition: opacity 0.2s, filter 0.2s; }
-.gb .flab { position: absolute; padding-left: 4px; font: 600 11px var(--font-mono), monospace; color: var(--panel-ink); white-space: nowrap; pointer-events: none; transition: color 0.2s; }
+.gb .flab { position: absolute; padding-left: 4px; font: 600 11px var(--font-mono), monospace; color: var(--panel-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transition: color 0.2s; }
 .gb .fg-hit { position: absolute; min-width: 24px; height: 38px; background: transparent; border: 0; cursor: pointer; outline-offset: -2px; }
 .gb .trk:has(.fg:hover) .fg:not(:hover) .feat { opacity: 0.28; }
 .gb .fg:hover .feat, .gb .fg[data-selected] .feat { filter: brightness(1.25); }
@@ -634,6 +638,8 @@ html[data-intro] .typed .hl {
 .fasta b { color: var(--ink); font-weight: 600; }
 .ktag { display: inline-flex; align-items: center; font: 600 12px/1 var(--mono); padding: 4px 8px; border: 1px solid; background: color-mix(in srgb, currentColor 12%, transparent); }
 .ktag::before { content: "#"; opacity: 0.6; margin-right: 1px; }
+/* the light nucleotide inks pass AA on the page, not on a tint of themselves */
+:root[data-theme="light"] .ktag { background: transparent; }
 /* the board's window title sits 8px off the dots */
 .win .bar > span:first-of-type { margin-left: 8px; }
 .win .s { color: #5fd39a; }
@@ -941,8 +947,7 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 }
 @container (max-width: 640px) {
   .g3 { grid-template-columns: minmax(0, 1fr); }
-  .work-head { padding-block: 40px 28px; }
-  .case-head { padding-block: 40px 28px; }
+  /* page heads keep the board's 72px top on phones too (WorkPhone2, CasePhone2) */
   .work-filters { padding-bottom: 24px; }
   /* filters scroll in one row instead of wrapping */
   .work-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; max-width: 100%; }
@@ -975,6 +980,8 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 /* ---------------- Writing and post (board Writing2 / Post2, v2.10 to v2.12, v3 phone) ---------------- */
 .write-head { padding-block: 72px 48px; display: flex; flex-direction: column; gap: 18px; }
 .write-head .t-title { max-width: 26ch; }
+/* a post title runs the full 900px head, as on the board (Post2) */
+.post-head .t-title { max-width: none; }
 .write-featured { padding-bottom: 48px; }
 .home .card.feat-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 .home .card.feat-card.has-quote { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1033,7 +1040,6 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .post-story-t { font: 700 21px var(--mono); }
 
 @container (max-width: 640px) {
-  .write-head { padding-block: 40px 28px; }
   .write-list { padding-bottom: 56px; }
   .write-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .write-filters > * { flex: none; }
@@ -1112,7 +1118,7 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .about-uses-link { color: var(--primary); font-weight: 500; }
 
 @container (max-width: 640px) {
-  .about-hero { gap: 32px; padding-block: 40px 32px; }
+  .about-hero { gap: 32px; }
   .about-photo-col { align-items: flex-start; }
   .about-photo-col > .about-photo { max-width: 200px; }
   .about-quote p { font-size: 20px; }
@@ -1151,7 +1157,6 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
   .yd { white-space: normal; overflow: visible; }
 }
 @container (max-width: 640px) {
-  .uses-head { padding-block: 40px 24px; }
   .uses-body { padding-bottom: 56px; }
   .uses-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .uses-filters > * { flex: none; }

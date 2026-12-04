@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { useFixture } from './fixture';
+import type { Page } from '@playwright/test';
+import { test, expect, useFixture } from './fixture';
 
 test.beforeEach(async ({ page }) => {
   await useFixture(page, 'default');
@@ -14,18 +14,20 @@ const writeLink = (page: Page) =>
 async function spy(page: Page, barSelector: string) {
   await page.evaluate((sel) => {
     const w = window as unknown as Record<string, unknown>;
-    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1, group: null };
+    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1, group: null, done: false };
     const state = w.__vt as {
       calls: number;
       names: string[];
       bar: unknown;
       named: number;
       group: unknown;
+      done: boolean;
     };
     const orig = document.startViewTransition.bind(document);
     document.startViewTransition = ((arg?: unknown) => {
       state.calls++;
       const t = orig(arg as never);
+      t.finished.then(() => (state.done = true)).catch(() => (state.done = true));
       t.ready
         .then(() => {
           const r = document.querySelector(sel)!.getBoundingClientRect();
@@ -68,6 +70,7 @@ type Spy = {
   bar: { x: number; y: number; w: number; h: number } | null;
   named: number;
   group: { tagged: number; chromeInside: number; chromeFound: number; holdsMain: boolean } | null;
+  done: boolean;
 };
 const read = (page: Page) =>
   page.evaluate(() => (window as unknown as { __vt: Spy }).__vt);
@@ -112,7 +115,8 @@ test('reduced motion: transition fires but nothing animates', async ({ page }, i
   // The machinery ran...
   await expect.poll(async () => (await read(page)).calls).toBeGreaterThanOrEqual(1);
   await expect.poll(async () => (await read(page)).bar).not.toBeNull();
-  await page.waitForTimeout(100);
+  // Wait for the transition to end, then check what played.
+  await expect.poll(async () => (await read(page)).done).toBe(true);
   // ...and no page animation played.
   expect((await read(page)).names).not.toContain('vt-in');
   await expect(page.locator('h1').first()).toBeVisible();

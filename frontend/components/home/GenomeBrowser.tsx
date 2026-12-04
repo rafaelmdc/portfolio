@@ -63,7 +63,7 @@ export default function GenomeBrowser({
                 return (
                   <span className="fg" key={`${f.label}-${f.start}-${f.lane}-${i}`} data-selected={picked || undefined}>
                     <span className="feat" style={{ left: f.x, width: f.w, background: t.color, top: c }} />
-                    <span className="flab" style={{ left: f.x, top: c + 10 }}>{f.label}</span>
+                    <span className="flab" style={{ left: f.x, top: c + 10, maxWidth: f.lw }} aria-hidden="true">{f.label}</span>
                     <span id={did} className="sr-only">{spanLabel(f, tx.genome_present)}{f.info ? ` · ${f.info}` : ""}</span>
                     <button
                       type="button"
