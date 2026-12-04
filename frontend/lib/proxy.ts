@@ -30,10 +30,10 @@ const HOP = new Set([
  */
 export async function proxyTo(
   req: NextRequest,
-  prefix: string,
-  segments: string[],
 ): Promise<Response> {
-  const target = `${backend()}/${prefix}/${segments.join("/")}${req.nextUrl.search}`;
+  // Forward the incoming pathname verbatim: re-joining the catch-all segments
+  // drops the trailing slash Django requires (and would 301-loop against it).
+  const target = `${backend()}${req.nextUrl.pathname}${req.nextUrl.search}`;
 
   const headers = new Headers();
   req.headers.forEach((v, k) => {

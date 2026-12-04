@@ -3,10 +3,8 @@ import { proxyTo } from "@/lib/proxy";
 
 export const dynamic = "force-dynamic";
 
-type Ctx = { params: Promise<{ path: string[] }> };
-
-export async function GET(req: NextRequest, ctx: Ctx) {
-  return proxyTo(req, "media", (await ctx.params).path);
+export async function GET(req: NextRequest) {
+  return proxyTo(req);
 }
 
 export const HEAD = GET;

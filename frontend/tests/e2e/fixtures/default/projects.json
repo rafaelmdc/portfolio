@@ -1,0 +1,262 @@
+[
+  {
+    "id": 4,
+    "title": "COMENI",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "comeni",
+      "html_url": "http://localhost/comeni/",
+      "first_published_at": "2026-03-01"
+    },
+    "subtitle": "An auditable workspace for Nextflow pipelines.",
+    "date": "2026-03-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "nextflow",
+      "workspace"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "flagship",
+    "tech_list": [
+      "nextflow",
+      "workspace"
+    ],
+    "problem": "An auditable workspace for Nextflow pipelines.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 5,
+    "title": "PAARTA & PAASTA",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "paarta-paasta",
+      "html_url": "http://localhost/paarta-paasta/",
+      "first_published_at": "2025-06-01"
+    },
+    "subtitle": "A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.",
+    "date": "2025-06-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "nextflow",
+      "django",
+      "celery"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "nextflow",
+      "django",
+      "celery"
+    ],
+    "problem": "A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 6,
+    "title": "A shared airway-microbiome signal",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "a-shared-airway-microbiome-signal",
+      "html_url": "http://localhost/a-shared-airway-microbiome-signal/",
+      "first_published_at": "2025-04-01"
+    },
+    "subtitle": "Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.",
+    "date": "2025-04-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "16S",
+      "meta-analysis"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "16S",
+      "meta-analysis"
+    ],
+    "problem": "Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 7,
+    "title": "Braidworks",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "braidworks",
+      "html_url": "http://localhost/braidworks/",
+      "first_published_at": "2025-09-01"
+    },
+    "subtitle": "A typed planner that finds and executes routes between biological data sources.",
+    "date": "2025-09-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "python",
+      "asyncio",
+      "graph"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "python",
+      "asyncio",
+      "graph"
+    ],
+    "problem": "A typed planner that finds and executes routes between biological data sources.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 8,
+    "title": "Disease spread on Europe’s transport network",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "disease-spread-on-europe-s-transport-network",
+      "html_url": "http://localhost/disease-spread-on-europe-s-transport-network/",
+      "first_published_at": "2026-02-01"
+    },
+    "subtitle": "A multilayer simulation of disease spread through European air, land and ferry networks.",
+    "date": "2026-02-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "networkx",
+      "epidemiology"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "networkx",
+      "epidemiology"
+    ],
+    "problem": "A multilayer simulation of disease spread through European air, land and ferry networks.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 9,
+    "title": "Cladewright",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "cladewright",
+      "html_url": "http://localhost/cladewright/",
+      "first_published_at": "2026-05-01"
+    },
+    "subtitle": "A daily taxonomy game that builds a phylogenetic tree from each answer.",
+    "date": "2026-05-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "react",
+      "d3",
+      "django"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "react",
+      "d3",
+      "django"
+    ],
+    "problem": "A daily taxonomy game that builds a phylogenetic tree from each answer.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 10,
+    "title": "AllerBiome",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "allerbiome",
+      "html_url": "http://localhost/allerbiome/",
+      "first_published_at": "2025-11-01"
+    },
+    "subtitle": "Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.",
+    "date": "2025-11-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "evidence synthesis"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "evidence synthesis"
+    ],
+    "problem": "Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 11,
+    "title": "Neuroplasticity and learning in the age of AI",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "neuroplasticity-and-learning-in-the-age-of-ai",
+      "html_url": "http://localhost/neuroplasticity-and-learning-in-the-age-of-ai/",
+      "first_published_at": "2024-09-01"
+    },
+    "subtitle": "A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.",
+    "date": "2024-09-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "scicomm",
+      "neuroscience"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "scicomm",
+      "neuroscience"
+    ],
+    "problem": "A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  }
+]

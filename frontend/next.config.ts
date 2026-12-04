@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle for a small production Docker image.
   output: "standalone",
 
+  // Keep trailing slashes: Django's /api/v2/site/ must reach the proxy intact.
+  // Without this Next 308s it to /api/v2/site, which Django 301s back.
+  skipTrailingSlashRedirect: true,
+
   // Wrap client-side route changes in document.startViewTransition so the
   // @view-transition cross-fade in globals.css actually fires on <Link> nav.
   experimental: {

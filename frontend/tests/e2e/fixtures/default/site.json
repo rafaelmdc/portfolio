@@ -1,0 +1,197 @@
+{
+  "copy": {
+    "about_title": "About",
+    "about_lead": "Bioinformatics student.",
+    "about_intro_headline": "Hello",
+    "about_intro_body": "I turn biological questions into reproducible code.",
+    "about_quote": "",
+    "skills_title": "Skills",
+    "skills_lead": "",
+    "hero_eyebrow": "bioinformatics",
+    "hero_headline": "Biological questions, reproducible code",
+    "hero_highlight": "reproducible code",
+    "hero_cta_primary": "See work",
+    "hero_cta_secondary": "Read",
+    "contact_headline": "Get in touch",
+    "contact_note": "",
+    "about_focus": "Genomics"
+  },
+  "stats": {
+    "stat_focus": true,
+    "stat_repos": false,
+    "stat_stars": false,
+    "stat_language": false,
+    "stat_followers": false,
+    "stat_commits": false,
+    "stat_publications": false,
+    "stat_honors": true,
+    "stat_building": true,
+    "stat_projects": true,
+    "stat_status": true,
+    "stat_domain": true
+  },
+  "about_extra": {
+    "building_since": 2019,
+    "projects_count": 8,
+    "current_status": "MSc Bioinformatics",
+    "primary_domain": "Genomics"
+  },
+  "images": {
+    "about_profile": null,
+    "home_profile": null
+  },
+  "skills": [
+    {
+      "name": "Nextflow",
+      "description": "Pipelines",
+      "icon": ""
+    },
+    {
+      "name": "Python",
+      "description": "Analysis",
+      "icon": ""
+    }
+  ],
+  "education": [
+    {
+      "title": "Technological Course in Biotechnology",
+      "institution": "Colégio Internato dos Carvalhos",
+      "location": "Vila Nova de Gaia",
+      "start_year": 2019,
+      "end_year": 2022,
+      "blurb": ""
+    },
+    {
+      "title": "BSc Biology",
+      "institution": "Faculdade de Ciências da Universidade do Porto",
+      "location": "Porto",
+      "start_year": 2022,
+      "end_year": 2025,
+      "blurb": ""
+    },
+    {
+      "title": "MSc Bioinformatics",
+      "institution": "Faculdade de Ciências da Universidade do Porto",
+      "location": "Porto",
+      "start_year": 2025,
+      "end_year": null,
+      "blurb": ""
+    }
+  ],
+  "experience": [
+    {
+      "role": "Research trainee",
+      "company": "ICBAS",
+      "location": "Porto",
+      "start_year": 2021,
+      "end_year": 2022,
+      "blurb": "Compounds from Aspergillus stellatus",
+      "bullets": []
+    },
+    {
+      "role": "Research trainee",
+      "company": "i3S",
+      "location": "Porto",
+      "start_year": 2024,
+      "end_year": 2025,
+      "blurb": "Polyglutamine pipelines across Deuterostome genomes",
+      "bullets": []
+    },
+    {
+      "role": "Researcher",
+      "company": "ESS Porto",
+      "location": "Porto",
+      "start_year": 2025,
+      "end_year": null,
+      "blurb": "Gut microbiome and neurological/psychiatric disorders",
+      "bullets": []
+    }
+  ],
+  "publications": {
+    "groups": [],
+    "flat": []
+  },
+  "grants": [],
+  "awards": [
+    {
+      "title": "Best Poster Communication, IJUP",
+      "issuer": "University of Porto",
+      "year": 2024,
+      "description": "Best poster at the 18th IJUP (polyQ work).",
+      "url": ""
+    },
+    {
+      "title": "Maria de Sousa scholarship",
+      "issuer": "iiiUC, Coimbra",
+      "year": 2024,
+      "description": "",
+      "url": ""
+    }
+  ],
+  "languages": [
+    {
+      "name": "Portuguese",
+      "level": "native",
+      "level_display": "Native"
+    },
+    {
+      "name": "English",
+      "level": "c1",
+      "level_display": "C1"
+    }
+  ],
+  "github": null,
+  "orcid_id": "",
+  "has_research": false,
+  "sections": [],
+  "contact": {
+    "email": "rafael@example.com",
+    "linkedin_url": "https://linkedin.com/in/example",
+    "github_username": "example",
+    "full_name": "Rafael Correia",
+    "role_title": "Bioinformatics student",
+    "show_email": true,
+    "show_github": true,
+    "show_linkedin": true,
+    "show_blog": true
+  },
+  "uses": {
+    "intro": "The tools I reach for.",
+    "categories": [
+      {
+        "heading": "Editor",
+        "items": [
+          {
+            "name": "Neovim",
+            "detail": "Everything text",
+            "url": "https://neovim.io"
+          },
+          {
+            "name": "VS Code",
+            "detail": "Notebooks and remote work",
+            "url": ""
+          }
+        ]
+      },
+      {
+        "heading": "Pipelines",
+        "items": [
+          {
+            "name": "Nextflow",
+            "detail": "Workflow engine",
+            "url": "https://nextflow.io"
+          },
+          {
+            "name": "Docker",
+            "detail": "Reproducible environments",
+            "url": ""
+          }
+        ]
+      }
+    ]
+  },
+  "cv": {
+    "enabled": true,
+    "url": "/media/cv.pdf"
+  }
+}

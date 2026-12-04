@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "title": "Why a pipeline should outlive the registry that built it",
+    "meta": {
+      "type": "cms.BlogPage",
+      "slug": "why-a-pipeline-should-outlive-the-registry-that-built-it",
+      "html_url": "http://localhost/why-a-pipeline-should-outlive-the-registry-that-built-it/",
+      "first_published_at": "2026-11-08"
+    },
+    "intro": "An essay on pipeline longevity.",
+    "date": "2026-11-08",
+    "reading_time_minutes": 8,
+    "hero_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "essay",
+      "nextflow"
+    ],
+    "hero_image": null,
+    "hero_lqip": null,
+    "hero_caption": "",
+    "featured": false,
+    "body": []
+  },
+  {
+    "id": 2,
+    "title": "What 33 public 16S cohorts taught me about metadata",
+    "meta": {
+      "type": "cms.BlogPage",
+      "slug": "what-33-public-16s-cohorts-taught-me-about-metadata",
+      "html_url": "http://localhost/what-33-public-16s-cohorts-taught-me-about-metadata/",
+      "first_published_at": "2026-10-12"
+    },
+    "intro": "A field note on metadata.",
+    "date": "2026-10-12",
+    "reading_time_minutes": 3,
+    "hero_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "field note",
+      "16S"
+    ],
+    "hero_image": null,
+    "hero_lqip": null,
+    "hero_caption": "",
+    "featured": false,
+    "body": []
+  },
+  {
+    "id": 3,
+    "title": "Counting polyQ tracts without fooling yourself",
+    "meta": {
+      "type": "cms.BlogPage",
+      "slug": "counting-polyq-tracts-without-fooling-yourself",
+      "html_url": "http://localhost/counting-polyq-tracts-without-fooling-yourself/",
+      "first_published_at": "2026-09-20"
+    },
+    "intro": "A til on polyQ tracts.",
+    "date": "2026-09-20",
+    "reading_time_minutes": 2,
+    "hero_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "til",
+      "polyQ"
+    ],
+    "hero_image": null,
+    "hero_lqip": null,
+    "hero_caption": "",
+    "featured": false,
+    "body": []
+  }
+]

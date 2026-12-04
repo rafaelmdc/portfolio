@@ -15,7 +15,7 @@ const INTERNAL_API_URL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
-const REVALIDATE = 300; // seconds (ISR)
+const REVALIDATE = Number(process.env.API_REVALIDATE ?? 300); // seconds (ISR); 0 in e2e
 
 /**
  * Browser-facing asset URL (images, CV, documents). These are served
