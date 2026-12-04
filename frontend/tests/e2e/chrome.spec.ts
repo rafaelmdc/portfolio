@@ -1,0 +1,69 @@
+import { test, expect } from '@playwright/test';
+import { useFixture } from './fixture';
+
+const SLUG = 'counting-polyq-tracts-without-fooling-yourself';
+
+test.beforeEach(async ({ page }) => {
+  await useFixture(page, 'default');
+});
+
+test('active tab follows the route', async ({ page }) => {
+  await page.goto(`/blog/${SLUG}`);
+  for (const sel of ['.navtabs', '.mbar']) {
+    const current = page.locator(`${sel} a[aria-current="page"]`);
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveAttribute('href', '/blog');
+  }
+  await page.goto('/');
+  await expect(page.locator('.navtabs a[aria-current="page"]')).toHaveAttribute('href', '/');
+});
+
+test('phone shows bottom bar, hides desktop tabs', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await page.goto('/');
+  const bar = page.locator('.mbar');
+  await expect(bar).toBeVisible();
+  const box = (await bar.boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  expect(Math.round(box.y + box.height)).toBe(vh);
+  expect(box.height).toBeGreaterThanOrEqual(52);
+  await expect(page.locator('.navtabs')).toBeHidden();
+  await expect(page.locator('.vimbar')).toBeHidden();
+  await expect(page.locator('.nav-here')).toHaveText('~/home');
+});
+
+test('desktop shows tabs and vim bar, not the bottom bar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  await expect(page.locator('.navtabs')).toBeVisible();
+  await expect(page.locator('.vimbar')).toBeVisible();
+  await expect(page.locator('.mbar')).toBeHidden();
+});
+
+test('bottom bar never covers the last line', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  const last = page.locator('footer .m-only a').last();
+  const l = (await last.boundingBox())!;
+  const b = (await page.locator('.mbar').boundingBox())!;
+  expect(l.y + l.height).toBeLessThanOrEqual(b.y);
+});
+
+test('keyboard: Tab reaches nav links in order, Enter navigates', async ({ page }, info) => {
+  await page.goto('/');
+  const sel = info.project.name === 'phone' ? '.mbar a' : '.navtabs a';
+  const hrefs = ['/', '/portfolio', '/blog', '/about', '/uses'];
+  const links = page.locator(sel);
+  await expect(links).toHaveCount(5);
+  for (let i = 0; i < 5; i++) await expect(links.nth(i)).toHaveAttribute('href', hrefs[i]);
+  await links.nth(0).focus();
+  for (let i = 1; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    await expect(links.nth(i)).toBeFocused();
+  }
+  await links.nth(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/blog$/);
+});

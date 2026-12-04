@@ -14,8 +14,8 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label="Toggle colour theme"
-      className="grid h-[34px] w-[34px] place-items-center rounded-[9px] border border-border bg-surface text-[15px] transition hover:border-primary"
+      aria-label="Switch theme"
+      className="nav-btn"
     >
       ◐
     </button>

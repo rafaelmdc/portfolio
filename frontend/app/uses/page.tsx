@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getSiteBundle } from "@/lib/api";
-import InnerHeader from "@/components/InnerHeader";
 import Eyebrow from "@/components/Eyebrow";
 import Reveal from "@/components/Reveal";
 
@@ -17,7 +16,6 @@ export default async function UsesPage() {
 
   return (
     <>
-      <InnerHeader />
       <main className="mx-auto max-w-3xl px-7 py-20">
         <Reveal>
           <Eyebrow>§ — Uses</Eyebrow>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getBlogPosts } from "@/lib/api";
-import InnerHeader from "@/components/InnerHeader";
 import Eyebrow from "@/components/Eyebrow";
 import Reveal from "@/components/Reveal";
 import Media from "@/components/Media";
@@ -26,7 +25,6 @@ export default async function BlogIndex() {
 
   return (
     <>
-      <InnerHeader />
       <main className="mx-auto max-w-5xl px-7 py-20">
         <Reveal>
           <Eyebrow>§ — Blog</Eyebrow>

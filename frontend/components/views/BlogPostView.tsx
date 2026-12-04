@@ -1,5 +1,4 @@
 import type { BlogDetail, BlogListItem } from "@/lib/types";
-import InnerHeader from "@/components/InnerHeader";
 import StreamField from "@/components/streamfield/StreamField";
 import Media from "@/components/Media";
 import PostNav, { type NavLink } from "@/components/PostNav";
@@ -27,7 +26,6 @@ export default function BlogPostView({
 }) {
   return (
     <>
-      <InnerHeader />
       <main className="mx-auto max-w-5xl px-7 py-16">
         <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted">
           <span>{fmtDate(post.date)}</span>

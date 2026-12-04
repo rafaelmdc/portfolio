@@ -211,6 +211,159 @@ body {
   transform: none;
 }
 
+/* ---------------- Chrome: tmux bar, phone bar, vim footer, dock ---------------- */
+/* Ported from the board's v2.css (nav, v2.15-v2.25 dock + footer fades, v3
+   phone layer). The tmux bar and footer live inside `.site`, so their phone
+   rules are @container; the phone bar and dock are `position: fixed` and must
+   sit outside `.site` (its containment would capture them), so theirs use the
+   equivalent @media. The bars keep the dark panel colours in both themes. */
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 44px; }
+.m-only { display: none; }
+.cursor::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: var(--primary);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.tmux { background: #11121a; color: #c9cada; font: 500 13.5px var(--mono); border-bottom: 1px solid #23252f; }
+.tmux a, .mbar a, .dock a { text-decoration: none; }
+.navrow { display: flex; align-items: stretch; flex-wrap: wrap; min-height: 40px; }
+.nav-me { display: flex; align-items: center; padding: 0 14px; background: #a78bfa; color: #0b0c10; font-weight: 700; }
+.nav-here { display: none; align-items: center; padding: 0 12px; color: #c9cada; }
+.navtabs { display: flex; align-items: stretch; flex-wrap: wrap; flex: 1; }
+.navtabs a { flex: none; }
+.tab { position: relative; display: flex; align-items: center; padding: 0 14px; color: #c9cada; }
+.tab-label { position: relative; z-index: 1; }
+.tab-mark { position: absolute; inset: 0; background: #5fd39a; }
+.tab[aria-current="page"] { color: #0b0c10; }
+.tab:not([aria-current="page"]):hover { background: #23252f; color: #e8e8f0; }
+.navr { display: flex; align-items: center; gap: 14px; padding-left: 14px; color: #8e90a6; }
+.nav-branch { color: #5fd39a; }
+.nav-clock { color: #f2b35b; font-variant-numeric: tabular-nums; }
+.nav-btn {
+  min-height: 32px; padding: 0 8px; border: 1px solid #2c2e40; background: transparent;
+  color: #c9cada; font: 500 12.5px var(--mono); cursor: pointer;
+}
+.nav-btn:hover { border-color: #a78bfa; }
+.tmux a:focus-visible, .nav-btn:focus-visible, .mbar a:focus-visible, .dock a:focus-visible {
+  outline: 2px solid #a78bfa; outline-offset: -2px;
+}
+.progress { height: 2px; background: #a78bfa; transform-origin: left; transform: scaleX(0); }
+@keyframes progress-grow { to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll()) {
+  .progress { animation: progress-grow linear both; animation-timeline: scroll(root); }
+}
+
+/* footer: vim status line */
+.vf { background: var(--bg); border-top: 1px dashed var(--border); }
+.vf a { color: var(--primary-ink); text-decoration: none; }
+.vf a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vf-dim { color: var(--muted); }
+.vf-m { padding-top: 28px; font: 500 13px/2 var(--mono); }
+.vf-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding-block: 40px 28px; font-family: var(--mono); }
+.vf-col { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
+.vf-col:first-child { gap: 6px; }
+.vf-name { color: var(--primary); font-weight: 700; }
+.vf-small { font-size: 14px; line-height: 1.65; color: var(--muted); }
+.vimbar { display: flex; flex-wrap: wrap; align-items: stretch; background: #11121a; color: #c9cada; font: 500 13px var(--mono); min-height: 30px; }
+.vimbar > span { display: flex; align-items: center; padding: 0 12px; }
+.vim-mode { background: #5fd39a; color: #0b0c10; font-weight: 700; }
+.vim-branch { background: #23252f; }
+.vim-file { flex: 1; }
+.vim-enc { color: #8e90a6; }
+.vim-seq { background: #a78bfa; color: #0b0c10; font-weight: 700; }
+.vf-wq { padding: 8px 14px; font: 500 13px var(--mono); color: var(--muted); background: var(--bg); }
+.vf-spacer { height: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
+/* phone bottom bar */
+.mbar { display: none; }
+.mbar a b { font-size: 15px; color: #c9cada; }
+.mbar-mark { display: none; }
+
+/* dock: bottom-right chip, desktop only (v2.15 + v2.18 + v2.21) */
+.dock { display: none; }
+@supports (animation-timeline: scroll()) {
+  .dock {
+    position: fixed; right: 20px; bottom: 46px; z-index: 40; display: flex; flex-direction: row-reverse;
+    align-items: center; background: #11121a; border: 1px solid #2c2e40; white-space: nowrap;
+    font: 500 13px var(--mono); color: #c9cada;
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35), 0 14px 34px -12px rgba(0, 0, 0, 0.85);
+    animation: dockin3 linear both, dockaway linear both;
+    animation-timeline: scroll(root), scroll(root);
+    animation-range: 120px 260px, calc(100% - 520px) calc(100% - 380px);
+    animation-fill-mode: both, forwards;
+  }
+  .dock:hover, .dock:focus-within { opacity: 1; animation-name: none, dockaway; }
+  .dock-all { animation: dockpeek linear both; animation-timeline: scroll(root); animation-range: 200px 760px; }
+}
+@keyframes dockin3 {
+  from { opacity: 0; transform: translateY(12px); visibility: hidden; }
+  to { opacity: 1; transform: none; visibility: visible; }
+}
+@keyframes dockaway { to { opacity: 0; transform: translateY(14px); visibility: hidden; } }
+@keyframes dockpeek { 0%, 45% { max-width: 560px; } 100% { max-width: 0; } }
+.dock a { color: inherit; background: none; }
+.dock-me { padding: 7px 10px; background: #a78bfa !important; color: #0b0c10 !important; font-weight: 700; }
+.dock-me::after { content: "▍"; display: inline-block; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+.dock-cur { display: none; padding: 7px 10px; background: #5fd39a; color: #0b0c10; font-weight: 700; }
+.dock-cur::after { content: " ▸"; opacity: 0.6; }
+.dock:hover .dock-cur, .dock:focus-within .dock-cur { display: inline-block; }
+.dock-all { display: flex; flex-direction: row; max-width: 0; overflow: hidden; transition: max-width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.dock:hover .dock-all, .dock:focus-within .dock-all { max-width: 560px !important; }
+.dock-tab { padding: 7px 10px; }
+.dock-tab:hover { background: #23252f !important; color: #e8e8f0; }
+.dock-tab[aria-current="page"] { display: none; }
+.dock-top { padding: 7px 10px; color: #f2b35b !important; }
+.dock-pct { padding: 7px 8px; min-width: 46px; text-align: right; color: #a78bfa; }
+@property --p { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.pct { counter-reset: p var(--p); }
+.pct::after { content: counter(p) "%"; }
+@keyframes pct { from { --p: 0; } to { --p: 100; } }
+@supports (animation-timeline: scroll()) {
+  .pct { animation: pct linear both; animation-timeline: scroll(root); }
+}
+
+/* v2.25 / v3 phone layer, inside .site */
+@container (max-width: 640px) {
+  .wrap { padding-inline: 20px; }
+  .m-only { display: block; }
+  .navrow { flex-wrap: nowrap; }
+  .navtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .navtabs, .navr > :not(:last-child) { display: none !important; }
+  .nav-here { display: flex; }
+  .vimbar { display: none !important; }
+  .vf-g3 { grid-template-columns: minmax(0, 1fr); }
+  .vf-g3 > :nth-child(2), .vf-g3 > :nth-child(3) { display: none; }
+}
+/* fixed pieces, outside .site */
+@media (max-width: 640px) {
+  .dock { display: none !important; }
+  .mbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; align-items: stretch;
+    box-sizing: border-box; height: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: #11121a; border-top: 1px solid #2c2e40; font: 600 12px var(--mono);
+  }
+  .mbar a {
+    position: relative; flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px; color: #9293a8;
+  }
+  .mbar a > b, .mbar a > span:not(.mbar-mark) { position: relative; z-index: 1; }
+  .mbar a[aria-current="page"] { color: #0b0c10; }
+  .mbar a[aria-current="page"] b { color: #0b0c10; }
+  .mbar a[aria-current="page"] .mbar-mark { display: block; position: absolute; inset: 0; background: #5fd39a; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock { display: none !important; }
+  .dock-me::after { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

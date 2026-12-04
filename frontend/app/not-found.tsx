@@ -1,10 +1,8 @@
 import Link from "next/link";
-import InnerHeader from "@/components/InnerHeader";
 
 export default function NotFound() {
   return (
     <>
-      <InnerHeader />
       <main className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-4 px-7 text-center">
         <p className="font-mono text-[13px] tracking-[0.06em] text-primary">404 — not found</p>
         <h1 className="font-display text-[clamp(32px,6vw,56px)] font-medium">

@@ -14,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, priority: 1 },
+    { url: `${SITE_URL}/portfolio`, priority: 0.8 },
+    { url: `${SITE_URL}/about`, priority: 0.7 },
     { url: `${SITE_URL}/blog`, priority: 0.7 },
     { url: `${SITE_URL}/uses`, priority: 0.4 },
   ];

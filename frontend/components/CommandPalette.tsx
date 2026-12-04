@@ -1,33 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { NAV } from "@/components/chrome/TmuxBar";
 
 type Dest = { label: string; hint: string; href: string };
-type NavLink = { href: string; n: string; label: string };
 type SearchEntry = { title: string; href: string; type: "post" | "project"; tags: string[] };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// The home page publishes its live section list (order, titles, toggles) into
-// a hidden element; the palette reads it so it always mirrors the navbar.
-function readDests(): Dest[] {
-  const home: Dest = { label: "Home", hint: "top", href: "/" };
-  const blog: Dest = { label: "Blog", hint: "↗", href: "/blog" };
-  const uses: Dest = { label: "Uses", hint: "↗", href: "/uses" };
-  let links: NavLink[] = [];
-  try {
-    const raw = document.getElementById("__nav_sections")?.dataset.sections;
-    if (raw) links = JSON.parse(raw) as NavLink[];
-  } catch {
-    /* not on the home page — fall back to just Home + Blog */
-  }
-  const sections = links.map((l) => ({
-    label: cap(l.label),
-    hint: l.n,
-    href: `/${l.href}`, // "#about" -> "/#about"
-  }));
-  return [home, ...sections, blog, uses];
-}
+// Destinations mirror the tmux bar (NAV in chrome/TmuxBar).
+const DESTS: Dest[] = NAV.map((l) => ({
+  label: cap(l.label === "write" ? "writing" : l.label),
+  hint: String(l.n),
+  href: l.href,
+}));
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -51,7 +37,7 @@ export default function CommandPalette() {
   }, []);
 
   const reveal = useCallback(() => {
-    setDests(readDests());
+    setDests(DESTS);
     setOpen(true);
     // Lazy-load the content index once; cached by the browser thereafter.
     if (content.length === 0) {

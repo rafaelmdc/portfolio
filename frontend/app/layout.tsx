@@ -3,6 +3,14 @@ import Script from "next/script";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import CommandPalette from "@/components/CommandPalette";
+import { TmuxBar, PhoneBar } from "@/components/chrome/TmuxBar";
+import VimFooter from "@/components/chrome/VimFooter";
+import Dock from "@/components/chrome/Dock";
+import { getSiteBundle } from "@/lib/api";
+
+// The footer reads the site bundle, so the layout renders per request (the
+// build has no API to bake links from).
+export const dynamic = "force-dynamic";
 
 // Privacy-friendly analytics (self-hosted Umami). Plain (non-public) env vars
 // so they're read at request time on the server — NEXT_PUBLIC_* would be frozen
@@ -60,9 +68,10 @@ const themeScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const bundle = await getSiteBundle().catch(() => null);
   return (
     <html
       lang="en"
@@ -73,7 +82,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <div className="site">{children}</div>
+        <div className="site">
+          <TmuxBar />
+          {children}
+          <VimFooter bundle={bundle} />
+        </div>
+        <PhoneBar />
+        <Dock />
         <CommandPalette />
         {UMAMI_SRC && UMAMI_WEBSITE_ID && (
           <Script src={UMAMI_SRC} data-website-id={UMAMI_WEBSITE_ID} strategy="afterInteractive" />

@@ -5,8 +5,6 @@ import type {
   ProjectListItem,
 } from "@/lib/types";
 
-import Nav, { type NavLink } from "@/components/Nav";
-import ScrollProgress from "@/components/ScrollProgress";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Skills from "@/components/sections/Skills";
@@ -16,6 +14,8 @@ import Research from "@/components/sections/Research";
 import Contact from "@/components/sections/Contact";
 import Gallery from "@/components/sections/Gallery";
 import Carousel from "@/components/sections/Carousel";
+
+type NavLink = { href: string; n: string; label: string };
 
 // Marker sections appear in the navbar (in order); gallery/carousel do not.
 const NAV_TYPES: HomeSectionType[] = [
@@ -94,10 +94,6 @@ export default function HomeView({
 
   return (
     <>
-      <ScrollProgress />
-      <Nav links={links} />
-      {/* Exposes the section list to the global command palette (⌘K). */}
-      <div id="__nav_sections" data-sections={JSON.stringify(links)} hidden />
       <main>
         <Hero bundle={bundle} />
         {sections.map(render)}
