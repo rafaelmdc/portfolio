@@ -43,7 +43,8 @@ export default function Technical({ id, title, summary, children }: { id?: strin
             {title ? <span className="tech-title">{title}</span> : null}
             {summary ? <span className="t-small">{summary}</span> : null}
           </span>
-          <span className="btn-ghost" aria-hidden="true">
+          {/* The label is the button's name only when there is no title or summary. */}
+          <span className="btn-ghost" aria-hidden={title || summary ? true : undefined}>
             {open ? t.case_hide : t.case_show} {open ? "▴" : "▾"}
           </span>
         </button>

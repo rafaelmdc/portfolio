@@ -968,7 +968,7 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
   .g3.rows .prev.readme { display: none !important; }
   .case-hero { padding: 14px; }
   .case-chip { left: 22px; bottom: 22px; }
-  figure > figcaption { display: none; }
+  .case figure > figcaption { display: none; }
   .prose p, .prose .rich { font-size: 15px; line-height: 1.75; }
   .tech-btn { padding: 16px 18px; min-height: 64px; }
   .tech-title { font-size: 19px; }

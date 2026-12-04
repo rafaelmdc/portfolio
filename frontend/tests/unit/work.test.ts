@@ -20,6 +20,9 @@ describe("work filters", () => {
     expect(activeCategory(list, "TOOLS")).toBe("tools");
     expect(activeCategory(list, undefined)).toBe("");
   });
+  it("returns nothing for a category with no matches", () => {
+    expect(filterProjects(list, "nope")).toEqual([]);
+  });
   it("filters case-insensitively; uncategorised projects only show under all", () => {
     expect(filterProjects(list, "tools").map((x) => x.meta.slug)).toEqual(["b", "c"]);
     expect(filterProjects(list, "")).toHaveLength(6);

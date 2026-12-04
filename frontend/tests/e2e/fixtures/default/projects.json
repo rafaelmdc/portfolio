@@ -116,6 +116,26 @@
             }
           ]
         }
+      },
+      {
+        "type": "section",
+        "id": "b-anon",
+        "value": {
+          "background": "none",
+          "title": "",
+          "summary": "",
+          "collapsed": true,
+          "inner": [
+            {
+              "type": "paragraph",
+              "id": "b-anon-p",
+              "value": {
+                "text": "<p>Untitled detail.</p>",
+                "alignment": "left"
+              }
+            }
+          ]
+        }
       }
     ],
     "kind": "Pipelines and tools",

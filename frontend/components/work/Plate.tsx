@@ -3,9 +3,8 @@ import { ViewTransition } from "react";
 import type { ProjectDetail, ProjectListItem } from "@/lib/types";
 import AsciiImage from "@/components/term/AsciiImage";
 import type { SiteText } from "@/lib/text-defaults";
-import { fastaId } from "@/lib/work";
+import { fastaId, kebab } from "@/lib/work";
 
-const kebab = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The Work index's flagship plate: cover, FASTA header, title, one-line pitch,
     stack and the `[case study]` / `[source]` citations. `detail` (the full page)

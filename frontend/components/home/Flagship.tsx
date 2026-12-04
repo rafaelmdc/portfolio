@@ -4,9 +4,8 @@ import type { ProjectDetail, ProjectListItem } from "@/lib/types";
 import AsciiImage from "@/components/term/AsciiImage";
 import Badge from "@/components/term/Badge";
 import type { SiteText } from "@/lib/text-defaults";
+import { fastaId, kebab } from "@/lib/work";
 
-const fastaId = (p: ProjectListItem) => p.meta.slug.replace(/-/g, "_").toUpperCase();
-const kebab = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The flagship plate: the project's cover beside a FASTA header, badges, the
     one-line pitch and problem / my part / result. The detail fields come from

@@ -203,3 +203,24 @@ test('card morphs into hero', async ({ page }, info) => {
   expect(groups).toContain('::view-transition-old(cover-comeni)');
   expect(groups).toContain('::view-transition-new(cover-comeni)');
 });
+
+test('phones hide case-study captions only, not a blog post caption', async ({ page }, info) => {
+  await page.goto('/blog/why-a-pipeline-should-outlive-the-registry-that-built-it');
+  const post = page.locator('figcaption', { hasText: 'a caption in a post' });
+  await expect(post).toBeVisible();
+  await page.goto('/portfolio/comeni');
+  const cap = page.locator('.case-fig figcaption');
+  if (info.project.name === 'phone') await expect(cap).toBeHidden();
+  else await expect(cap).toBeVisible();
+});
+
+test('a collapsed section without title or summary still has an accessible name', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const toggle = page
+    .getByRole('button', { name: new RegExp(site.text.case_show) })
+    .filter({ hasNotText: 'The architecture' });
+  await expect(toggle).toHaveCount(1);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(page.locator('#b-anon-p')).toBeVisible();
+});

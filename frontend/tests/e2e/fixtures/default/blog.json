@@ -22,7 +22,26 @@
     "hero_lqip": null,
     "hero_caption": "",
     "featured": false,
-    "body": [],
+    "body": [
+      {
+        "type": "image",
+        "id": "blog-img",
+        "value": {
+          "image": {
+            "url": "/media/fixtures/cladewright.png",
+            "width": 800,
+            "height": 450,
+            "alt": "A clade tree"
+          },
+          "caption": "Fig. 1 · a caption in a post",
+          "alignment": "center",
+          "width_pct": 100,
+          "radius": "lg",
+          "link_url": "",
+          "open_in_new": false
+        }
+      }
+    ],
     "kind": "essay",
     "notes": [
       "A registry is a service; a pipeline is a recipe.",

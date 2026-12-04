@@ -3,6 +3,9 @@ import type { ProjectListItem } from "@/lib/types";
 /** A filter value: a category lowercased and trimmed. Blank means no category. */
 export const catKey = (c?: string | null): string => (c ?? "").trim().toLowerCase();
 
+/** `Pipelines and tools` -> `pipelines-and-tools`. */
+export const kebab = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 /** `PAARTA_PAASTA`: the FASTA id of a project, from its slug. */
 export const fastaId = (p: ProjectListItem): string => p.meta.slug.replace(/-/g, "_").toUpperCase();
 
