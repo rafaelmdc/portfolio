@@ -463,3 +463,34 @@ sup.fn{cursor:help;padding:0 2px}
 .g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:0 0 40%!important;min-height:280px}
 .g3 > .card:last-child:nth-child(3n+1) > .prev.readme{flex:0 0 30%;margin-top:0;border-top:0;border-left:1px solid var(--border)}
 @container (max-width:900px){.g3 > .card:last-child:nth-child(3n+1){flex-direction:column!important}.g3 > .card:last-child:nth-child(3n+1) > div:first-child{flex:none!important;min-height:0}.g3 > .card:last-child:nth-child(3n+1) > .prev.readme{border-left:0;border-top:1px solid var(--border)}}
+
+/* v2.24 · highlights sweep in after their words are typed (the band is a background-image now) */
+.typed-now .hl{background-size:0% 64%;animation:hlsweep .35s ease forwards;animation-delay:calc(var(--d, .35s) + var(--n) * 34ms)}
+@keyframes hlsweep{to{background-size:100% 64%}}
+@supports (animation-timeline: view()){
+  .sec .typed .hl{background-size:0% 64%;animation:hlsweep linear both;animation-timeline:--ty;animation-range:entry 54% entry 62%}
+}
+@media (prefers-reduced-motion:reduce){.typed-now .hl,.sec .typed .hl{background-size:100% 64%!important;animation:none!important}}
+
+/* v2.25 · fixes from the viewport-by-viewport review */
+/* panes finish their scan-in early, so tall ones are never left dimmed */
+@supports (animation-timeline: view()){.m .card,.m .win,.m .gb{animation-range:entry 0% entry 25%}}
+/* the post callout label sits on its own baseline */
+.callout-k{align-self:baseline;padding-top:2px}
+/* page status lines step aside for the footer's vim line */
+@supports (animation-timeline: scroll()){.pagebar{animation:railaway linear forwards;animation-timeline:scroll(root);animation-range:calc(100% - 520px) calc(100% - 380px)}}
+@container (max-width:640px){
+  /* tmux bar: one scrollable row, only the essentials on the right */
+  .navrow{flex-wrap:nowrap!important}
+  .navtabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .navtabs a{white-space:nowrap;padding:0 10px!important}
+  .navr > :not(:last-child){display:none}
+  /* status lines: drop the middle segments */
+  .vimbar,.pagebar{flex-wrap:nowrap!important}
+  .vimbar > span:nth-child(2),.vimbar > span:nth-child(4),.pagebar > span:nth-child(3){display:none!important}
+  .vimbar > span:nth-child(3),.pagebar > span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+}
+/* genome browser keeps its shape on small screens and scrolls sideways */
+@container (max-width:760px){.gb{overflow-x:auto}.gb > .row,.gb > .hdr{min-width:720px}}
+.navtabs a{flex:none}
+.callout-k{flex:none;margin-top:3px}
