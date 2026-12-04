@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "@/lib/api";
-import { gridRows, toAscii } from "@/lib/ascii";
+import { gridRows, initials, toAscii } from "@/lib/ascii";
 
 type Props = {
   src?: string | null;
@@ -15,11 +15,6 @@ type Props = {
   className?: string;
   imgClassName?: string;
 };
-
-function initials(alt: string): string {
-  const words = alt.split(/[^A-Za-z0-9]+/).filter(Boolean);
-  return (words.slice(0, 3).map((w) => w[0]).join("") || "?").toUpperCase();
-}
 
 /** Used when there is no image: bordered panel with the alt text's initials. */
 function Placeholder({ alt, width, height, className }: { alt: string; width: number; height: number; className: string }) {
@@ -41,7 +36,12 @@ function Placeholder({ alt, width, height, className }: { alt: string; width: nu
     then cross-fades to the real picture over 300ms. The `<img>` keeps its
     width and height, so nothing shifts. Without JS, or when the image is
     already cached, the real image simply shows. */
-export default function AsciiImage({ src, lqip, alt, width = 1600, height = 900, cols = 72, className = "", imgClassName = "" }: Props) {
+export default function AsciiImage(props: Props) {
+  // Keyed on the sources so a reused instance starts from scratch.
+  return <AsciiImageInner key={`${props.src ?? ""}|${props.lqip ?? ""}`} {...props} />;
+}
+
+function AsciiImageInner({ src, lqip, alt, width = 1600, height = 900, cols = 72, className = "", imgClassName = "" }: Props) {
   const [art, setArt] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -49,9 +49,15 @@ export default function AsciiImage({ src, lqip, alt, width = 1600, height = 900,
 
   useEffect(() => {
     const img = imgRef.current;
-    if (!src || !lqip || failed) return;
-    if (img?.complete && img.naturalWidth > 0) {
-      setLoaded(true);
+    if (!src || failed) return;
+    if (!lqip) {
+      if (imgRef.current?.complete && imgRef.current.naturalWidth === 0) setFailed(true);
+      return;
+    }
+    if (img?.complete) {
+      // Settled before hydration: either cached (skip the art) or broken.
+      if (img.naturalWidth > 0) setLoaded(true);
+      else setFailed(true);
       return;
     }
     let cancelled = false;

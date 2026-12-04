@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toAscii, gridRows } from "@/lib/ascii";
+import { toAscii, gridRows, initials } from "@/lib/ascii";
 
 describe("toAscii", () => {
   it("maps black to the first ramp char and white to the last", () => {
@@ -21,4 +21,24 @@ describe("gridRows", () => {
   it("never returns less than 1", () => {
     expect(gridRows(4, 1000, 10)).toBe(1);
   });
+});
+
+describe("guards", () => {
+  it("toAscii returns an empty string for bad sizes or short data", () => {
+    expect(toAscii(new Uint8ClampedArray(8), 0, 1)).toBe("");
+    expect(toAscii(new Uint8ClampedArray(8), 2, -1)).toBe("");
+    expect(toAscii(new Uint8ClampedArray(4), 2, 1)).toBe("");
+  });
+  it("gridRows returns 1 for non-positive sizes", () => {
+    expect(gridRows(72, 0, 100)).toBe(1);
+    expect(gridRows(72, 100, 0)).toBe(1);
+  });
+});
+
+describe("initials", () => {
+  it("keeps accented letters", () => {
+    expect(initials("Ágata Silva")).toBe("ÁS");
+    expect(initials("ana-maria ó conceição")).toBe("AMÓ");
+  });
+  it("falls back to ?", () => expect(initials("--")).toBe("?"));
 });

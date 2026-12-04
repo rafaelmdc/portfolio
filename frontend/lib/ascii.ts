@@ -3,6 +3,7 @@ export const RAMP = " .:-=+*#%@";
 /** RGBA pixels in, `h` lines of `w` characters out. Luminance picks the ramp
     character, dark to the first and light to the last. */
 export function toAscii(px: Uint8ClampedArray, w: number, h: number, ramp: string = RAMP): string {
+  if (!(w > 0) || !(h > 0) || px.length < w * h * 4) return "";
   const lines: string[] = [];
   for (let y = 0; y < h; y++) {
     let line = "";
@@ -19,5 +20,12 @@ export function toAscii(px: Uint8ClampedArray, w: number, h: number, ramp: strin
 /** Rows for a character grid `cols` wide over a w×h image. Characters are
     about twice as tall as wide, so the row count is halved. */
 export function gridRows(cols: number, w: number, h: number): number {
+  if (!(w > 0) || !(h > 0) || !(cols > 0)) return 1;
   return Math.max(1, Math.round(cols * (h / w) * 0.5));
+}
+
+/** Up to three initials of a name, Unicode-aware ("Ágata Silva" -> "ÁS"). */
+export function initials(alt: string): string {
+  const words = alt.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return (words.slice(0, 3).map((w) => Array.from(w)[0]).join("") || "?").toLocaleUpperCase();
 }
