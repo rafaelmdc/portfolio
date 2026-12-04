@@ -1071,3 +1071,5 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
   .post-body > div:first-child > .rich > p:first-child::first-letter { font-size: 56px; padding-right: 8px; }
 }
 .prose .code-fig > div, .prose figure img, .post-body .rounded-xl, .post-body .rounded-2xl, .post-body .rounded-lg { border-radius: 2px; }
+.doc > .post-notes[data-aligned] { padding-top: 0; display: block; }
+@supports (animation-timeline: view()) { .home .now-card { animation: none; clip-path: none; } }

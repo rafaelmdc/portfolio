@@ -45,7 +45,7 @@
         "type": "paragraph",
         "id": "blog-p2",
         "value": {
-          "text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>",
+          "text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>",
           "alignment": "left"
         }
       },
@@ -82,7 +82,7 @@
         "value": {
           "style": "info",
           "title": "",
-          "text": "<p>A decision record does not need to be clever. A small JSON file next to main.nf is enough.</p>"
+          "text": "<p>A decision record does not need to be clever. A small JSON file next to main.nf is enough.[^1]</p>"
         }
       },
       {

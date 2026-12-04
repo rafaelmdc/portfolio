@@ -132,7 +132,17 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
       );
     }
     case "callout":
-      return <Callout style={(v.style as string) || "info"} title={(v.title as string) || ""} html={v.text as string} />;
+      return (
+        <Callout
+          style={(v.style as string) || "info"}
+          title={(v.title as string) || ""}
+          html={
+            notes
+              ? splitFootnotes(v.text as string, notes.count, { seen: notes.seen, label: notes.label }).html
+              : (v.text as string)
+          }
+        />
+      );
     case "code":
       return <CodeBlock value={v} />;
     case "button":

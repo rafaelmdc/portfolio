@@ -135,8 +135,9 @@ test('post: prompt, typed-title text, meta row and the CMS metadata fallback', a
 
 test('post: [^n] markers become links to numbered notes, out-of-range ones stay text', async ({ page }) => {
   await page.goto(`/blog/${FIRST}`);
-  const ref1 = page.locator('a.fnref[href="#fn-1"]');
-  await expect(ref1).toHaveCount(1);
+  // note 1 is cited twice (text and callout): both link, only the first has the id
+  const ref1 = page.locator('a.fnref[href="#fn-1"]').first();
+  await expect(page.locator('a.fnref[href="#fn-1"]')).toHaveCount(2);
   await expect(ref1).toHaveAttribute('id', 'ref-1');
   await expect(ref1).toHaveAttribute('aria-label', t.post_note_ref_aria.replace('{n}', '1'));
   await expect(page.locator('#fn-1')).toContainText(posts[0].notes[0]);
@@ -174,12 +175,12 @@ test('hovering or focusing a reference lights its note', async ({ page }, info) 
   await page.goto(`/blog/${FIRST}`);
   const note = page.locator('#fn-1');
   const rest = await note.evaluate((e) => getComputedStyle(e).backgroundColor);
-  await page.locator('a.fnref[href="#fn-1"]').hover();
+  await page.locator('a.fnref[href="#fn-1"]').first().hover();
   await expect.poll(() => note.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(rest);
   await expect(page.locator('#fn-2')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.mouse.move(5, 5);
   await expect.poll(() => note.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(rest);
-  await page.locator('a.fnref[href="#fn-2"]').focus();
+  await page.locator('a.fnref[href="#fn-2"]').first().focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect.poll(() => page.locator('#fn-2').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(rest);
@@ -220,4 +221,38 @@ test('post: the read status line, the pager and the story card come from the CMS
   await page.goto(`/blog/${posts[1].meta.slug}`);
   await expect(page.locator('.post-story')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: t.post_nav_aria }).locator('a')).toHaveCount(2);
+});
+
+test('the Now card is not clipped by the scroll-driven scan-in', async ({ page }) => {
+  await page.goto('/blog');
+  const card = page.locator('.now-card');
+  await expect(card).toHaveCSS('clip-path', 'none');
+  await expect(card).toHaveCSS('animation-name', 'none');
+  await expect(card).toHaveCSS('opacity', '1');
+});
+
+test('sidenotes: the margin is a named landmark, notes sit level with their refs and never overlap', async ({ page }, info) => {
+  await page.goto(`/blog/${FIRST}`);
+  await expect(page.getByRole('complementary', { name: t.post_footnotes })).toBeVisible();
+  if (info.project.name === 'phone') {
+    await expect(page.locator('.post-notes')).not.toHaveAttribute('data-aligned', /.*/);
+    return;
+  }
+  await expect(page.locator('.post-notes')).toHaveAttribute('data-aligned', '');
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const r1 = await box('a.fnref[href="#fn-1"]');
+  const n1 = await box('#fn-1');
+  expect(Math.abs(n1.y - r1.y)).toBeLessThan(8);
+  // notes 1 and 2 are cited in the same sentence: note 2 is pushed down, with a gap
+  const n2 = await box('#fn-2');
+  expect(n2.y).toBeGreaterThanOrEqual(n1.y + n1.height + 11);
+  // a narrow window goes back to the plain stack
+  await page.setViewportSize({ width: 600, height: 900 });
+  await expect(page.locator('.post-notes')).not.toHaveAttribute('data-aligned', /.*/);
+});
+
+test('a [^n] marker in a callout is linked too,', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  await expect(page.locator('.callout a.fnref[href="#fn-1"]')).toHaveCount(1);
+  expect(await page.locator('[id="ref-1"]').count()).toBe(1);
 });

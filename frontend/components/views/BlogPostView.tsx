@@ -8,6 +8,7 @@ import Typed from "@/components/term/Typed";
 import AsciiImage from "@/components/term/AsciiImage";
 import Minimap from "@/components/term/Minimap";
 import PageBar from "@/components/term/PageBar";
+import Sidenotes from "@/components/term/Sidenotes";
 
 export type NavLink = { title: string; slug: string };
 
@@ -83,7 +84,7 @@ export default function BlogPostView({
             <StreamField blocks={post.body} notes={footnotes} />
           </article>
           {notes.length > 0 ? (
-            <aside className="margin keep-notes fn post-notes">
+            <Sidenotes className="margin keep-notes fn post-notes" label={t.post_footnotes}>
               <h2 className="fn-title">{t.post_footnotes}</h2>
               {notes.map((text, i) => (
                 <p key={i} id={`fn-${i + 1}`} className="note">
@@ -97,7 +98,7 @@ export default function BlogPostView({
                   {text}
                 </p>
               ))}
-            </aside>
+            </Sidenotes>
           ) : null}
         </div>
       </section>
