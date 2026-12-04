@@ -31,10 +31,10 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 <section style="position: relative">
   <div class="wrap g2" style="position: relative; gap: 56px; align-items: center; padding-block: 88px 96px">
     <div class="enter" style="display: flex; flex-direction: column; gap: 26px; animation-delay: 3.4s">
-      <p class="prompt">whoami <span style="color: var(--ink)">→ rafael · MSc Bioinformatics · biology ∩ data</span></p>
+      <p class="prompt">whoami <span style="color: var(--ink)">→ rafael<span class="d-only"> · MSc Bioinformatics · biology ∩ data</span></span></p>
       <div class="m-flex" style="display: none; align-items: center; gap: 14px">
         <div style="position: relative; width: 76px; height: 76px; flex: none; container-type: inline-size; background: #0B0C10; border: 1px solid var(--border); overflow: hidden"><pre class="ascii" aria-hidden="true" style="position: absolute; inset: 0; margin: 0; font-size: 2.3cqi; animation-delay: 3.2s">{{ascii}}</pre><img class="fade-at" src="/_blob/621c215da10c68eee4f8d796d59ae563" alt="Rafael Correia" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: 4.5s"></div>
-        <span class="meta" style="line-height: 1.7">species: <span style="color: var(--nA)">Homo sapiens</span><br>loc: Porto, PT<br>status: <span style="color: var(--ink)">MSc @ FCUP</span></span>
+        <span class="meta" style="line-height: 1.7"><span style="color: var(--ink)">MSc Bioinformatics</span><br>Porto · <span style="color: var(--nA)">Homo sapiens</span></span>
       </div>
       <h1 class="t-hero typed-now" style="--n: 51; --d: 3.5s; max-width: 26ch"><span class="ch" style="--i: 0">I</span> <span class="ch" style="--i: 2">t</span><span class="ch" style="--i: 3">u</span><span class="ch" style="--i: 4">r</span><span class="ch" style="--i: 5">n</span> <span class="ch" style="--i: 7">b</span><span class="ch" style="--i: 8">i</span><span class="ch" style="--i: 9">o</span><span class="ch" style="--i: 10">l</span><span class="ch" style="--i: 11">o</span><span class="ch" style="--i: 12">g</span><span class="ch" style="--i: 13">i</span><span class="ch" style="--i: 14">c</span><span class="ch" style="--i: 15">a</span><span class="ch" style="--i: 16">l</span> <span class="ch" style="--i: 18">q</span><span class="ch" style="--i: 19">u</span><span class="ch" style="--i: 20">e</span><span class="ch" style="--i: 21">s</span><span class="ch" style="--i: 22">t</span><span class="ch" style="--i: 23">i</span><span class="ch" style="--i: 24">o</span><span class="ch" style="--i: 25">n</span><span class="ch" style="--i: 26">s</span> <span class="ch" style="--i: 28">i</span><span class="ch" style="--i: 29">n</span><span class="ch" style="--i: 30">t</span><span class="ch" style="--i: 31">o</span> <span class="hl"><span class="ch" style="--i: 33">r</span><span class="ch" style="--i: 34">e</span><span class="ch" style="--i: 35">p</span><span class="ch" style="--i: 36">r</span><span class="ch" style="--i: 37">o</span><span class="ch" style="--i: 38">d</span><span class="ch" style="--i: 39">u</span><span class="ch" style="--i: 40">c</span><span class="ch" style="--i: 41">i</span><span class="ch" style="--i: 42">b</span><span class="ch" style="--i: 43">l</span><span class="ch" style="--i: 44">e</span> <span class="ch" style="--i: 46">c</span><span class="ch" style="--i: 47">o</span><span class="ch" style="--i: 48">d</span><span class="ch" style="--i: 49">e</span><span class="ch" style="--i: 50">.</span></span></h1>
       <p class="t-lede">Hi, I’m <strong style="color: var(--ink); font-weight: 600">Rafael Correia</strong>. I build pipelines, atlases and tools that let scientists see exactly how a result was made, and check it.</p>
@@ -42,7 +42,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <a class="btn" href="Work2.dc.html">cd ~/work</a>
         <a class="btn-ghost" href="About2.dc.html">cat cv.pdf</a>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 6px">
+      <div class="d-only" style="display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 6px">
         <span class="meta"><span style="color: var(--ink)">Now</span> · MSc at FCUP, gut-microbiome research at ESS Porto</span>
       </div>
     </div>
@@ -100,11 +100,11 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   </div>
   <div class="m-only win" style="padding: 4px 14px 10px; background: var(--surface); color: var(--ink)">
     <div class="gbm-track" style="font: 500 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between"><span><b style="color: var(--ink)">rafael.v2026</b> · 2019–2026</span><span>career</span></div>
-    <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
+    <sc-for list="{{mtracks}}" as="tr" hint-placeholder-count="3">
       <div class="gbm-track">
         <div class="gbm-name" style="color: {{tr.color}}">■ {{tr.name}}</div>
         <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3">
-          <div class="gbm-f"><span class="gbm-span">{{f.span}}</span><div class="gbm-bar"><i style="left: {{f.x}}; width: {{f.mw}}; background: {{tr.color}}; opacity: .85"></i><span>{{f.label}}</span></div></div>
+          <div class="gbm-f"><span class="gbm-span">{{f.span}}</span><div><div class="gbm-l">{{f.label}}</div><div class="gbm-bar thin"><i style="left: {{f.x}}; width: {{f.mw}}; background: {{tr.color}}"></i></div></div></div>
         </sc-for>
       </div>
     </sc-for>
@@ -123,11 +123,11 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <span class="pin" style="top: 62%; left: 40%"><b>2</b>open choices wait for you</span>
       </div>
       <div style="display: flex; flex-direction: column; gap: 16px">
-        <p class="fasta">&gt;<b>COMENI</b> | pipelines-and-tools | status=alpha | lang=python,typescript</p>
+        <p class="fasta d-only">&gt;<b>COMENI</b> | pipelines-and-tools | status=alpha | lang=python,typescript</p>
         <h2 class="t-title">COMENI</h2>
-        <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="badge"><span>status</span><span style="background: var(--peach); color: var(--ink)">alpha</span></span><span class="badge"><span>build</span><span style="background: var(--mint); color: var(--ink)">local ✓</span></span><span class="badge"><span>emits</span><span style="background: var(--sky); color: var(--ink)">nextflow</span></span></div>
+        <div class="d-only" style="display: flex; flex-wrap: wrap; gap: 6px"><span class="badge"><span>status</span><span style="background: var(--peach); color: var(--ink)">alpha</span></span><span class="badge"><span>build</span><span style="background: var(--mint); color: var(--ink)">local ✓</span></span><span class="badge"><span>emits</span><span style="background: var(--sky); color: var(--ink)">nextflow</span></span></div>
         <p style="font-size: 19px; line-height: 1.55; color: var(--soft)">An auditable workspace for building Nextflow pipelines, where <span class="hl">every step records why it was chosen</span>.</p>
-        <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; font-size: 15px">
+        <div class="d-only" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; font-size: 15px">
           <span class="meta" style="padding-top: 3px">problem</span><span style="color: var(--soft)">Pipeline builders hide why a step or parameter was picked.</span>
           <span class="meta" style="padding-top: 3px">my part</span><span style="color: var(--soft)">Product and technical design, Python packages, React UI, APIs.</span>
           <span class="meta" style="padding-top: 3px">result</span><span style="color: var(--soft)">Plain Nextflow, plus a portable record of every decision.</span>
@@ -237,7 +237,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   <div class="wrap w-narrow" style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px">
     <p class="eyebrow" style="width: 100%; max-width: 520px">contact</p>
     <h2 class="t-title" style="max-width: 18ch">Let’s make scientific research <span class="hl">easier to reproduce.</span></h2>
-    <div class="win" style="text-align: left; width: min(100%, 560px)"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">zsh</span></div><pre><span class="s">$</span> echo <span class="y">"hi rafael, saw your work"</span> | mail rafael
+    <div class="win d-only" style="text-align: left; width: min(100%, 560px)"><div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">zsh</span></div><pre><span class="s">$</span> echo <span class="y">"hi rafael, saw your work"</span> | mail rafael
 <span class="c"># thesis projects, internships, or a pipeline</span>
 <span class="c"># that needs a second pair of eyes</span></pre></div>
     <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
@@ -289,6 +289,7 @@ class Component extends DCLogic {
     const FACTS = ['An octopus has three hearts, and two of them stop while it swims.', 'Strawberries are not berries. Bananas are.', 'Wombats produce cube-shaped droppings.', 'Tardigrades have survived exposure to the vacuum of space.', 'A teaspoon of soil holds more microbes than there are people on Earth.'];
     return {
       ascii: "...................................................::::::::::::::::::::.\n.................................:-:::..:::::::.....::::::::::::::::::::\n..............................-++####*+=------:::.....::::::::::::::::::\n............................:*%#***####%#+------:::...::::::::::::::::::\n...........................:*#=-----==+*%%*=------::..::::::::::::::::::\n...........................+#--------===+%@#------::....::::::::::::::::\n..........................:*+-+++=-=+****#%@*------::...::::::::::::::::\n..........................:##+++**++*+****#@%+-----::..:::::::::::::::::\n..........................:##==+**+=+=+++=+@@*-----::.::::::::::::::::::\n..........................=##---====++====+##+----:::.::::::::::::::::::\n..........................:-+----===*+====+*+==--:::..::::::::::::::::::\n............................----=+******+++===--::....::::::::::::::::::\n..............................:-==+++*+++++=----:.....::::::::::::::::--\n.............................:++--==+++***+=----::....::::::::::::::----\n............................:#@%-+*###%#*+##=-----:::..:::::::::::------\n............................-@@%=-==++++++%@%---------:::::::::::-------\n.........................:::*@@%+=-===+==+%@@+::-----==---:::::---------\n.....................:::::-+#@@@#+-======*@@@+::-------===-:::----------\n.....................:::::::-*@@@#+-----=%@@@=:..::--::-===------------=\n......................::...::-@@@%*+=--=*@@@@=.....--:::-===---------===\n......................:...:..=@@@@#+-==*%@@@@*.....--::---===-------====\n.............................+@@@@%*=-+%@@@@@#.....-=-:---====---=======\n.............................#@@@@@#+-*@@@@@@%:...:-=--=--==============\n.............................%@@@@@@#*+@@@@@@@-..::-=====--=============\n........................... -@@@@@@@@%%@@@@@@@=.:::-=====-==============\n..................:........ +@@@@@@@@@@@@@@@@@*::::-=+==================\n................::::........*@@@@@@@@@@@@@@@@@#::::-=+==++==============\n................:-::.......:%@@@@@@@@@@@@@@@@@#::::-+#*++===============\n.................:-=:......=@@@@@@@@@@@@@@@@@@%::::-+#*++++=============\n.................::-:.....:%@@@@@@@@@@@@@@@@@@%-:---+*+++==-============\n................::--:.....=@@@@@@@@@@@@@@@@@@@@=---=+*+=================\n::..............:--=-....:#@@@@@@@@@@@@@@@@@@@@*---=***++===++==========\n-::::............:-=-....=@@@@@@@@@@@@@@@@@@@@@%=--=**++====++++===++===\n=:::::::........::::-::.:%@@@@@@@@@@@@@@@@@@@@@@*=-=**++++++++++++++++==\n+-::::::::.......::--:..+@@@@@@@@@@@@@@@@@@@@@@@@+-=+++====+++++++++++++\n--::::::::::.....:::=:.-%@@@@@@@@@@@@@@@@@@@@@@@@%=+*+======++++++++++=-",
+      mtracks: tracks.filter(t => t.name !== 'projects'),
       mapDots, opo, lis,
       cols, ticks, tracks, sel, fact: FACTS[this.state.fact % FACTS.length], nextFact: () => this.setState({ fact: this.state.fact + 1 }),
       themeClass: theme === 'dark' ? 'dark' : '',

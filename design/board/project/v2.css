@@ -584,3 +584,16 @@ sup.fn{cursor:help;padding:0 2px}
   .about-photo-col{align-items:flex-start!important}
   .about-photo-col > img{max-width:200px!important}
 }
+
+/* v3.2 · phone declutter: one piece of metadata per item, story first */
+.gbm-l{font:600 12px/1.4 var(--mono);color:var(--ink);margin-bottom:4px}
+.gbm-bar.thin{height:4px;background:color-mix(in srgb,var(--border) 70%,transparent)}
+.gbm-bar.thin i{top:0;bottom:0}
+@container (max-width:640px){
+  .rcol{opacity:.06!important}
+  .gbm-f{padding:6px 0;align-items:start}
+  .gbm-span{padding-top:1px}
+  .swipe .lang,.swipe .langkey,.swipe .prev.readme,.swipe .fasta{display:none!important}
+  figure > figcaption{display:none}
+  .prose p{font-size:15px;line-height:1.75}
+}
