@@ -480,7 +480,7 @@ Owner requirement (2026-12-04): "nothing should be hard coded, it should have CM
 
 ### Deploy
 
-Same pipeline as today (`docker-publish.yml` builds `portfolio-frontend` and the backend from one commit). Run migrations from Task 2 before the new frontend goes live: the backend image must deploy first or together, because the frontend reads the new fields (it treats them as optional, per Task 2, so an order mismatch degrades rather than breaks). **Content to enter, from audit 2** (the site works without it, but these are what make the design read as intended):
+Same pipeline as today (`docker-publish.yml` builds `portfolio-frontend` and the backend from one commit). Run migrations from Task 2 before the new frontend goes live: the backend image must deploy first or together, because the frontend requests new Wagtail API fields and the old backend rejects them with 400, so an order mismatch breaks pages rather than degrading them. Use the Recreate strategy (or one replica) for the backend. Migrations are expand-only: `SiteContent.contact_headline`/`contact_note` stay as deprecated columns and a follow-up release drops them. **Content to enter, from audit 2** (the site works without it, but these are what make the design read as intended):
 - Projects: `kind`, `category`, start `date` and `end_date` (genome browser), `role`, `status`; one `flagship`; card or cover images for the airway meta-analysis and AllerBiome.
 - Career: `short_label` on the 3 education and 3 experience entries; `group` on the 12 skills.
 - Awards: IJUP Best Poster and the Maria de Sousa scholarship (the board shows both; the site has 0 awards).

@@ -214,3 +214,12 @@ Nginx  →  Gunicorn (Django)  →  PostgreSQL
 `docker-compose.yml` runs three services: `web` (Django), `db` (PostgreSQL), `nginx`. At container startup, `manage.py migrate` and `collectstatic` run before Gunicorn starts.
 
 Static files are served by WhiteNoise middleware in production (no Nginx route needed for `/static/`). Media files are served by Nginx directly and require a persistent volume or external object store.
+
+### Deploy order
+
+Backend first, then frontend. The frontend requests new Wagtail API fields that an
+old backend rejects with 400, so the backend image (which runs migrations on start)
+must be live before the new frontend image. Run the backend with the Recreate
+strategy or a single replica so no old pod serves during migration. Migrations are
+expand-only: `SiteContent.contact_headline` and `contact_note` are deprecated but
+kept so old pods and rollbacks keep working; a follow-up release drops them.

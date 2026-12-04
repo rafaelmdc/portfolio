@@ -155,6 +155,23 @@ The manual Makefile release publishes:
 - `hydrodog11/portfolio:latest`
 - `hydrodog11/portfolio:<short-git-sha>`
 
+### Deploy order for the terminal redesign
+
+The new frontend asks the Wagtail pages API for fields the previous backend does
+not have, and that API answers **400** for an unknown field. So:
+
+1. **Backend image first.** It runs `migrate` on start; wait until it is live and
+   healthy.
+2. Then roll out the new frontend image.
+
+Use the **Recreate** strategy (or a single replica) for the backend: during a
+rolling update an old pod would serve requests while the new pod migrates.
+The migrations in this release are additive only. The two columns
+`SiteContent.contact_headline` and `contact_note` are deprecated (their copy now
+lives in Site text) but deliberately **kept**, so an old backend pod and a
+rollback keep working. A follow-up release drops them; do not ship that until
+this release is stable.
+
 ### Production Compose Smoke Test
 
 ```bash
