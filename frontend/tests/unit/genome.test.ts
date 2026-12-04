@@ -137,4 +137,25 @@ describe("layoutTracks: labels", () => {
     const r = layoutTracks([track("awards", [pt(2019.5, "Poster"), pt(2025.5, "Prize")])], 2027);
     expect(r.tracks[0].features.map((f) => f.lane)).toEqual([0, 0]);
   });
+  it("a label can end at its bar's end, so a crowded present packs into fewer lanes", () => {
+    // The later project's label has no room on its right (the track ends),
+    // the earlier one's label would run into the later bar: one ends at its
+    // bar instead, and both share a lane.
+    const long = "A label long enough to need space";
+    const r = layoutTracks(
+      [
+        track("projects", [
+          { label: "x", info: "", start: 2019, end: 2019.1 },
+          { label: long, info: "", start: 2025.0, end: 2025.3 },
+          { label: long, info: "", start: 2026.2, end: 2026.9 },
+        ]),
+      ],
+      2027,
+    );
+    const [, a, b] = r.tracks[0].features;
+    expect(a.lane).toBe(b.lane);
+    expect([a.labelEnd, b.labelEnd]).toContain(true);
+    const end = a.labelEnd ? a : b;
+    expect(parseFloat(end.lx) + parseFloat(end.lw)).toBeCloseTo(parseFloat(end.x) + parseFloat(end.w), 1);
+  });
 });

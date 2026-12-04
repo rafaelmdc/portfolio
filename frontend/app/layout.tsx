@@ -111,7 +111,9 @@ export default async function RootLayout({
       </head>
       <body>
         <div className="site">
+          <a className="skip" href="#main">{text.skip_link}</a>
           <TmuxBar text={text} />
+          <span id="main" tabIndex={-1} className="main-anchor" />
           <TextProvider text={text}>
             <ViewTransition default="page">{children}</ViewTransition>
           </TextProvider>

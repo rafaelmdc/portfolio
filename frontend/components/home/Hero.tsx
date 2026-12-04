@@ -27,12 +27,14 @@ function Portrait({ bundle, cols }: { bundle: SiteBundle; cols: number }) {
   );
 }
 
-function SpeciesCard({ t }: { t: SiteText }) {
+/** `compact` is the phone caption's form: just the name, no `species:` prefix. */
+function SpeciesCard({ t, compact = false }: { t: SiteText; compact?: boolean }) {
   return (
     <HoverCard
       label={
         <>
-          {t.species_label} <span style={{ color: "var(--nA)" }}>{t.species_name}</span>
+          {compact ? null : <>{t.species_label} </>}
+          <span style={{ color: "var(--nA)" }}>{t.species_name}</span>
         </>
       }
     >
@@ -65,7 +67,7 @@ function SpeciesCard({ t }: { t: SiteText }) {
 
 /** The location card: the label, and a dot map whose pin sits at lat/lon
     (hidden outside mainland Portugal, the label stays). */
-function LocationCard({ t }: { t: SiteText }) {
+function LocationCard({ t, compact }: { t: SiteText; compact?: string }) {
   const { dots, project, lisbon } = MAP;
   const { location_lat: lat, location_lon: lon, location_label: label } = t;
   const place = label.split(",")[0].trim();
@@ -73,7 +75,7 @@ function LocationCard({ t }: { t: SiteText }) {
   const here = lat != null && lon != null;
   const compass = { n: t.compass_n, s: t.compass_s, e: t.compass_e, w: t.compass_w };
   return (
-    <HoverCard align="right" label={<>{t.location_prefix} {here ? coordLabel(lat, lon, 2, " ", compass) : label}</>}>
+    <HoverCard align={compact ? "left" : "right"} label={compact ? compact : <>{t.location_prefix} {here ? coordLabel(lat, lon, 2, " ", compass) : label}</>}>
       <span className="pop-head">
         <span>{label}</span>
         <span>{t.location_tz}</span>
@@ -129,8 +131,8 @@ export default function Hero({ bundle }: { bundle: SiteBundle }) {
             <span className="meta">
               {role ? <span style={{ color: "var(--ink)" }}>{role}</span> : null}
               {role ? <br /> : null}
-              {city ? <>{city} · </> : null}
-              <span style={{ color: "var(--nA)" }}>{t.species_name}</span>
+              {city ? <>{t.location_label ? <LocationCard t={t} compact={city} /> : city} · </> : null}
+              <SpeciesCard t={t} compact />
             </span>
           </div>
           {headline ? (

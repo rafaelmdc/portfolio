@@ -66,7 +66,10 @@ export default function ProjectView({
             {front.map(([k, v, planned], i) => (
               <div key={`${k}-${i}`} className={planned ? "planned" : undefined}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd>
+                  {v}
+                  {planned && t.case_planned ? <span className="fm-planned">{t.case_planned}</span> : null}
+                </dd>
               </div>
             ))}
           </dl>

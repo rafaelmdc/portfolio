@@ -150,6 +150,7 @@ WORK = [
         ("case_label_status", "Status", False),
         ("case_label_stack", "Stack", False),
         ("case_result", "result", False),
+        ("case_planned", "planned", False),
         ("case_problem", "The problem", False),
         ("case_built", "What I built", False),
         ("case_outcome", "The result", False),
@@ -369,6 +370,8 @@ CHROME = [
 ERRORS = [
     ("Not found (404)", [
         ("error_404_code", "404 · not found", False),
+        ("error_404_cmd", "cd {path}", False),
+        ("error_404_err", "bash: cd: {path}: No such file or directory", False),
         ("error_404_title", "This page didn't sequence.", False),
         ("error_404_body", "The link may be broken or the page may have moved. Try the home page, or hit {key} to search.", True),
         ("error_home", "Home", False),
@@ -412,6 +415,8 @@ SITE = [
     ("Search palette", [
         ("palette_label", "Search", False),
         ("palette_open_aria", "Open quick navigation", False),
+        ("palette_title", "fzf", False),
+        ("skip_link", "Skip to content", False),
     ]),
     ("Editor preview", [
         ("preview_label", "CMS preview", False),
@@ -458,6 +463,11 @@ HELP = {
     "date_minutes": "The word after the reading time, e.g. 'min'.",
     "contact_cmd": "Placeholder: {name} is the first name, lowercase. Text in double quotes is highlighted.",
     "contact_link_mail": "Placeholder: {name} is the first name, lowercase.",
+    "error_404_cmd": "The command the 404 page shows being typed. Placeholder: {path} is the address that was asked for.",
+    "error_404_err": "The error the 404 page prints under it. Placeholder: {path} as above.",
+    "case_planned": "Tag after a case-study front-matter value that is planned, not done yet.",
+    "palette_title": "Title of the ⌘K search window (it looks like the fzf finder).",
+    "skip_link": "Keyboard-only link at the top of every page that jumps past the navigation.",
     "error_404_body": "Placeholder: {key} is replaced by the search shortcut key. Leave it out to omit the key.",
     "history_highlight": "A phrase inside the history title that gets the highlight.",
     "home_work_highlight": "A phrase inside the title that gets the highlight. Blank for none.",

@@ -14,8 +14,8 @@ export default function Dock({ text }: { text: SiteText }) {
   const cur = nav[active];
   return (
     <nav className="dock" aria-label={text.dock_label}>
-      <a href="#top" className="dock-me" title={text.dock_top_title}>
-        [{text.site_handle.charAt(0)}]
+      <a href="#top" className="dock-me" aria-label={text.dock_top_title}>
+        &gt;
       </a>
       <span className="dock-cur">{cur ? `${cur.n}:${cur.label}*` : ""}</span>
       <span className="dock-all">

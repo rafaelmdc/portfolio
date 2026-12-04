@@ -8,17 +8,23 @@ import type { SiteText } from "@/lib/text-defaults";
 type Dest = { label: string; hint: string; href: string };
 type SearchEntry = { title: string; href: string; type: "post" | "project"; tags: string[] };
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The label with the first match of the query marked, the way fzf marks it. */
+function Marked({ label, q }: { label: string; q: string }) {
+  const i = q ? label.toLowerCase().indexOf(q) : -1;
+  if (i < 0) return <>{label}</>;
+  return (
+    <>
+      {label.slice(0, i)}
+      <b className="fzf-m">{label.slice(i, i + q.length)}</b>
+      {label.slice(i + q.length)}
+    </>
+  );
+}
 
 export default function CommandPalette({ text }: { text: SiteText }) {
-  // Destinations mirror the tmux bar; the writing one reads as the footer's "writing".
+  // Destinations are the tmux bar's own tabs, in its words.
   const DESTS: Dest[] = useMemo(
-    () =>
-      navItems(text).map((l) => ({
-        label: cap(l.href === "/blog" ? text.footer_short_writing : l.label),
-        hint: String(l.n),
-        href: l.href,
-      })),
+    () => navItems(text).map((l) => ({ label: l.label, hint: String(l.n), href: l.href })),
     [text],
   );
   const router = useRouter();
@@ -89,67 +95,81 @@ export default function CommandPalette({ text }: { text: SiteText }) {
     router.push(href);
   }
 
+  const needle = q.trim().toLowerCase();
+  const total = dests.length + content.length;
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 pt-[18vh]"
-      onClick={close}
-    >
+    <div className="fzf-veil" onClick={close}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={text.palette_label}
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow)]"
+        className="win fzf"
         onClick={(e) => e.stopPropagation()}
       >
-        <input
-          autoFocus
-          aria-label={text.palette_label}
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setActive(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setActive((a) => Math.min(a + 1, results.length - 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setActive((a) => Math.max(a - 1, 0));
-            } else if (e.key === "Enter" && results[active]) {
-              go(results[active].href);
-            } else if (q === "" && /^[0-9]$/.test(e.key)) {
-              // Type a section number (0 home, 1 …) to jump straight there.
-              const dest = dests.find((d) => d.hint === e.key);
-              if (dest) {
+        <div className="bar">
+          <i aria-hidden="true" />
+          <i aria-hidden="true" />
+          <i aria-hidden="true" />
+          <span>{text.palette_title}</span>
+          <span className="fzf-count" aria-hidden="true">
+            {results.length}/{needle ? total : dests.length}
+          </span>
+        </div>
+        <label className="fzf-q">
+          <span className="fzf-prompt" aria-hidden="true">&gt;</span>
+          <input
+            autoFocus
+            aria-label={text.palette_label}
+            aria-controls="fzf-list"
+            aria-activedescendant={results[active] ? `fzf-${active}` : undefined}
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
                 e.preventDefault();
-                go(dest.href);
+                setActive((a) => Math.min(a + 1, results.length - 1));
+              } else if (e.key === "ArrowUp" || (e.ctrlKey && e.key === "p")) {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              } else if (e.key === "Enter" && results[active]) {
+                go(results[active].href);
+              } else if (q === "" && /^[0-9]$/.test(e.key)) {
+                // Type a section number (0 home, 1 …) to jump straight there.
+                const dest = dests.find((d) => d.hint === e.key);
+                if (dest) {
+                  e.preventDefault();
+                  go(dest.href);
+                }
               }
-            }
-          }}
-          placeholder={text.palette_placeholder}
-          className="w-full border-b border-border bg-transparent px-4 py-3.5 font-mono text-[14px] outline-none"
-        />
-        <ul className="max-h-[50vh] overflow-y-auto p-2">
+            }}
+            placeholder={text.palette_placeholder}
+            spellCheck={false}
+            autoComplete="off"
+          />
+        </label>
+        <ul className="fzf-list" id="fzf-list" role="listbox" aria-label={text.palette_label}>
           {results.map((d, i) => (
-            <li key={d.href}>
+            <li key={d.href} id={`fzf-${i}`} role="option" aria-selected={i === active}>
               <button
+                type="button"
+                tabIndex={-1}
+                className="fzf-row"
+                data-active={i === active || undefined}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(d.href)}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[14px] ${
-                  i === active ? "bg-hl text-primary-ink" : ""
-                }`}
               >
-                {d.label}
-                <span className="font-mono text-[11px] text-muted">{d.hint}</span>
+                <span className="fzf-ptr" aria-hidden="true">{i === active ? "▌" : " "}</span>
+                <span className="fzf-l">
+                  <Marked label={d.label} q={needle} />
+                </span>
+                <span className="fzf-h">{d.hint}</span>
               </button>
             </li>
           ))}
-          {results.length === 0 && (
-            <li className="px-3 py-2.5 font-mono text-[13px] text-muted">
-              {text.palette_empty}
-            </li>
-          )}
+          {results.length === 0 && <li className="fzf-empty">{text.palette_empty}</li>}
         </ul>
       </div>
     </div>

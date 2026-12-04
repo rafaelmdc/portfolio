@@ -446,7 +446,12 @@
     "uses_cta_title": "See these tools doing actual work",
     "uses_cta_button": "cd ~/work",
     "uses_meta_title": "~/uses",
-    "uses_meta_description": "The tools, software, and gear I use day to day."
+    "uses_meta_description": "The tools, software, and gear I use day to day.",
+    "case_planned": "planned",
+    "palette_title": "fzf",
+    "skip_link": "Skip to content",
+    "error_404_cmd": "cd {path}",
+    "error_404_err": "bash: cd: {path}: No such file or directory"
   },
   "history": [],
   "history_title": "From pipetting to pipelines, in three moves",

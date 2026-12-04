@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { SiteText } from "@/lib/text-defaults";
 import { axisTicks, layoutTracks, spanLabel, type LaidFeature, type Track } from "@/lib/genome";
 
@@ -28,7 +28,30 @@ export default function GenomeBrowser({
   // the line stays put while the pointer moves on. Click the pinned one to unpin.
   const [pressed, setPressed] = useState<{ f: LaidFeature; color: string } | null>(null);
   const uid = useId();
+  // One tab stop for the whole browser; arrow keys walk the features
+  // (←/→ along time, ↑/↓ across tracks), Home/End jump to the ends.
+  const [cursor, setCursor] = useState(0);
+  const hits = useRef<(HTMLButtonElement | null)[]>([]);
   if (laid.length === 0) return null;
+
+  const flat = laid.flatMap((t, ti) => t.features.map((f) => ({ ti, f })));
+  const indexOf = (f: LaidFeature) => flat.findIndex((e) => e.f === f);
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>, k: number) => {
+    let next = k;
+    if (e.key === "ArrowRight") next = Math.min(k + 1, flat.length - 1);
+    else if (e.key === "ArrowLeft") next = Math.max(k - 1, 0);
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = flat.length - 1;
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const ti = flat[k].ti + (e.key === "ArrowDown" ? 1 : -1);
+      const same = flat.findIndex((x) => x.ti === ti);
+      if (same === -1) return;
+      next = same;
+    } else return;
+    e.preventDefault();
+    setCursor(next);
+    hits.current[next]?.focus();
+  };
 
   const ticks = axisTicks(from, to);
 
@@ -60,12 +83,19 @@ export default function GenomeBrowser({
             <div className="trk" style={{ color: t.color }}>
               {t.features.map((f, i) => {
                 const did = `${uid}-${t.name}-${i}`;
+                const k = indexOf(f);
                 const c = 22 + f.lane * LANE_H;
                 const picked = pressed?.f === f;
                 return (
                   <span className="fg" key={`${f.label}-${f.start}-${f.lane}-${i}`} data-selected={picked || undefined}>
                     <span className="feat" style={{ left: f.x, width: f.w, background: t.color, top: c }} />
-                    <span className="flab" style={{ left: f.lx, top: c + 10, maxWidth: f.lw }} aria-hidden="true">{f.label}</span>
+                    <span
+                      className="flab"
+                      style={f.labelEnd ? { left: f.lx, top: c + 10, width: f.lw, textAlign: "right" } : { left: f.lx, top: c + 10, maxWidth: f.lw }}
+                      aria-hidden="true"
+                    >
+                      {f.label}
+                    </span>
                     <span id={did} className="sr-only">{spanLabel(f, tx.genome_present)}{f.info ? ` · ${f.info}` : ""}</span>
                     <button
                       type="button"
@@ -73,6 +103,11 @@ export default function GenomeBrowser({
                       aria-label={f.label}
                       aria-describedby={did}
                       aria-pressed={picked}
+                      tabIndex={k === cursor ? 0 : -1}
+                      ref={(el) => {
+                        hits.current[k] = el;
+                      }}
+                      onKeyDown={(e) => onKey(e, k)}
                       style={{ left: f.x, width: f.w, top: c - 12 }}
                       onClick={() => {
                         const next = picked ? null : { f, color: t.color };
@@ -81,7 +116,10 @@ export default function GenomeBrowser({
                       }}
                       onMouseEnter={() => setSel({ f, color: t.color })}
                       onMouseLeave={() => setSel(pressed)}
-                      onFocus={() => setSel({ f, color: t.color })}
+                      onFocus={() => {
+                        setCursor(k);
+                        setSel({ f, color: t.color });
+                      }}
                       onBlur={() => setSel(pressed)}
                     />
                   </span>

@@ -15,7 +15,7 @@ export type Track = {
   features: Feature[];
 };
 
-export type LaidFeature = Feature & { x: string; w: string; lane: number; /** label left */ lx: string; /** label max-width */ lw: string };
+export type LaidFeature = Feature & { x: string; w: string; lane: number; /** label left */ lx: string; /** label max-width */ lw: string; /** label ends at the bar's end */ labelEnd?: boolean };
 export type LaidTrack = Omit<Track, "features"> & { features: LaidFeature[]; lanes: number };
 
 const MIN_W = 0.6;
@@ -70,23 +70,49 @@ export function layoutTracks(
       const w = Math.min(Math.max(((ce - cs) / span) * 100, MIN_W), 100 - x);
       const labelPx = Math.min(Array.from(f.label).length, LABEL_MAX_CHARS_BY_TRACK[t.name] ?? LABEL_MAX_CHARS) * LABEL_CHAR_PX + 4;
       const lw = Math.min((labelPx / trackPx) * 100, 100);
-      const lx = Math.max(0, Math.min(x, 100 - lw));
-      return { f, x, w, lx, lw, left: Math.min(x, lx), right: Math.max(x + w, lx + lw + gap) };
+      // Two places the label can sit: from the bar's start rightwards, or
+      // ending where the bar ends (reaching left, into the past, which is
+      // usually empty: careers crowd towards now).
+      const startLx = Math.max(0, Math.min(x, 100 - lw));
+      const endLx = Math.max(0, x + w - lw);
+      return { f, x, w, lw, startLx, endLx };
     });
-    // Then lanes: by left edge, first lane already free at that point.
-    const order = [...placed].sort((a, b) => a.left - b.left || a.f.start - b.f.start);
-    const laneEnds: number[] = [];
-    const laneOf = new Map<(typeof placed)[number], number>();
-    for (const p of order) {
-      let lane = laneEnds.findIndex((e) => e <= p.left + 1e-9);
-      if (lane === -1) lane = laneEnds.length;
-      laneEnds[lane] = p.right;
-      laneOf.set(p, lane);
+    // Lanes: each keeps the spans it already holds; a feature takes the first
+    // lane where it fits with either label placement (start preferred).
+    // Placed from the present backwards, so a label that would run into what
+    // is already on its right can still reach left into the free past.
+    const lanes: [number, number][][] = [];
+    const fits = (lane: [number, number][], a: number, b: number) => lane.every(([l, r]) => b <= l + 1e-9 || a >= r - 1e-9);
+    const placedAt = new Map<(typeof placed)[number], { lane: number; lx: number; end: boolean }>();
+    for (const p of [...placed].sort((a, b) => b.x + b.w - (a.x + a.w) || b.f.start - a.f.start)) {
+      const options = [
+        { lx: p.startLx, end: false },
+        { lx: p.endLx, end: true },
+      ].map((o) => ({ ...o, a: Math.min(p.x, o.lx), b: Math.max(p.x + p.w, o.lx + p.lw + gap) }));
+      let pick: { lane: number; o: (typeof options)[number] } | null = null;
+      for (let i = 0; i < lanes.length && !pick; i++) {
+        const o = options.find((o) => fits(lanes[i], o.a, o.b));
+        if (o) pick = { lane: i, o };
+      }
+      if (!pick) {
+        lanes.push([]);
+        pick = { lane: lanes.length - 1, o: options[0] };
+      }
+      lanes[pick.lane].push([pick.o.a, pick.o.b]);
+      placedAt.set(p, { lane: pick.lane, lx: pick.o.lx, end: pick.o.end });
     }
+    // Number the lanes by their earliest feature, so the past stays on top.
+    const firstStart = lanes.map(() => Infinity);
+    for (const [p, at] of placedAt) firstStart[at.lane] = Math.min(firstStart[at.lane], p.f.start);
+    const rank = firstStart.map((_, i) => i).sort((a, b) => firstStart[a] - firstStart[b] || a - b);
+    const laneNo = new Map(rank.map((lane, i) => [lane, i]));
     const features = [...placed]
       .sort((a, b) => a.f.start - b.f.start)
-      .map((p) => ({ ...p.f, x: pct(p.x), w: pct(p.w), lane: laneOf.get(p)!, lx: pct(p.lx), lw: pct(p.lw) }));
-    return { ...t, features, lanes: Math.max(laneEnds.length, 1) };
+      .map((p) => {
+        const at = placedAt.get(p)!;
+        return { ...p.f, x: pct(p.x), w: pct(p.w), lane: laneNo.get(at.lane)!, lx: pct(at.lx), lw: pct(p.lw), labelEnd: at.end };
+      });
+    return { ...t, features, lanes: Math.max(lanes.length, 1) };
   });
   return { from, to, tracks: laid };
 }

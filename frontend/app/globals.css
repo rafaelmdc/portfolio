@@ -52,11 +52,11 @@
   --peach: #fbebdd;
   --sky: #e4edfb;
   --chip-ink: #2a2c3a;
-  /* green and amber darkened from the board to pass AA on light surfaces */
-  --nA: #21824c;
+  /* green, amber and red darkened from the board: AA for small text on the light bars too */
+  --nA: #1a6f40;
   --nC: #2f5fb8;
-  --nG: #a76009;
-  --nT: #c73a2e;
+  --nG: #8f5206;
+  --nT: #b5342a;
   /* light terminal: pale panels, dark ink (the dark slabs read heavy on white) */
   --panel: #f2f1f7;
   --panel-ink: #1e2029;
@@ -499,7 +499,7 @@ html[data-intro] .typed .hl {
 .badge span { padding: 3px 7px; }
 .badge span:first-child { background: var(--border); color: var(--soft); }
 
-.hov { position: relative; cursor: help; border-bottom: 1px dashed rgba(201, 202, 218, 0.35); outline: none; }
+.hov { position: relative; cursor: help; border-bottom: 1px dashed color-mix(in srgb, var(--panel-muted) 55%, transparent); outline: none; }
 .hov:focus-visible { outline: 1px solid var(--primary); outline-offset: 3px; }
 .pop {
   position: absolute; bottom: calc(100% + 12px); z-index: 20; width: 330px; max-width: 80vw; display: block;
@@ -1259,4 +1259,70 @@ button.cite { cursor: pointer; }
 
 @container (max-width: 900px) {
   .case-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+
+/* ---------------- audit round: finder, 404, a11y, touch ---------------- */
+
+/* Skip link: off-screen until it has keyboard focus. */
+.skip { position: absolute; left: 12px; top: 8px; z-index: 200; padding: 8px 12px; background: var(--primary); color: var(--on-primary); font: 600 13px var(--mono); text-decoration: none; transform: translateY(-160%); }
+.skip:focus-visible { transform: none; outline: 2px solid var(--ink); outline-offset: 2px; }
+.main-anchor { display: block; height: 0; scroll-margin-top: 48px; outline: none; }
+
+:root[data-theme="light"] .pop { box-shadow: var(--shadow); }
+
+/* ⌘K: an fzf window. */
+.fzf-veil { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 18vh 16px 0; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); }
+.fzf { width: 100%; max-width: 560px; font-family: var(--mono); animation: fzf-in 0.14s ease-out both; }
+@keyframes fzf-in { from { opacity: 0; transform: translateY(-6px); } }
+.fzf .bar { gap: 7px; }
+.fzf-count { margin-left: auto; color: var(--panel-muted); font-variant-numeric: tabular-nums; }
+.fzf-q { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--panel-line); cursor: text; }
+.fzf-prompt { color: var(--primary); font-weight: 700; }
+.fzf-q input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--panel-ink); font: 500 14px var(--mono); caret-color: var(--primary); }
+.fzf-q input::placeholder { color: var(--panel-muted); }
+.fzf-list { max-height: 50vh; overflow-y: auto; padding: 6px 0; margin: 0; list-style: none; }
+.fzf-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 16px 7px 8px; background: none; border: 0; color: var(--panel-soft); font: 500 13.5px var(--mono); text-align: left; cursor: pointer; }
+.fzf-row[data-active] { background: var(--panel-2); color: var(--panel-ink); }
+.fzf-ptr { width: 1ch; color: var(--primary); }
+.fzf-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fzf-m { color: var(--nG); font-weight: 700; }
+.fzf-h { color: var(--panel-muted); font-size: 12px; }
+.fzf-row[data-active] .fzf-h { color: var(--primary); }
+.fzf-empty { padding: 8px 16px 10px; color: var(--panel-muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .fzf { animation: none; } }
+
+/* 404: a shell transcript, then the page. */
+.nf .sec { padding-block: 96px 120px; }
+.nf-sh { margin-bottom: 34px; font: 500 14px/1.8 var(--mono); color: var(--soft); }
+.nf-sh p { margin: 0; overflow-wrap: anywhere; }
+.nf-ps { color: var(--nA); }
+.nf-err { color: var(--nT); }
+.nf-code { margin-bottom: 18px !important; }
+.nf-title { margin: 0 0 18px; }
+.nf-body { margin: 0 0 30px; }
+.nf-key { padding: 1px 6px; border: 1px solid var(--border); background: var(--surface); font: 500 12.5px var(--mono); color: var(--ink); }
+
+/* One reading readout per page: where the status line shows NN%, the top
+   progress bar and the dock's copy of it step aside. */
+html:has(.pagebar) .tmux .progress,
+html:has(.pagebar) .dock-pct { display: none; }
+
+/* Case front matter: a planned value gets a small tag, not an ellipsis. */
+.case-front .planned dd::after { content: none; }
+.fm-planned { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px dashed var(--border); color: var(--muted); font-size: 11.5px; line-height: 1.6; vertical-align: 1px; }
+
+/* Phone: the hero caption's cards open below the caption, full width. */
+@container (max-width: 640px) {
+  .hero-me { position: relative; z-index: 5; }
+  .hero-me .hov { position: static; }
+  .hero-me .pop { left: 0; right: 0; width: auto; max-width: none; top: calc(100% + 10px); bottom: auto; }
+  .hero-me .pop::after { top: auto; bottom: 100%; }
+}
+
+/* Touch: grow the small links' hit areas without changing how they look. */
+@media (pointer: coarse) {
+  .vf a, .cite, .sec-head > a, .nav-btn { position: relative; }
+  .vf a::before, .cite::before, .sec-head > a::before, .nav-btn::before {
+    content: ""; position: absolute; inset: -10px -6px;
+  }
 }
