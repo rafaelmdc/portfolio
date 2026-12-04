@@ -658,4 +658,4 @@ def portfolio_upload_to(instance, filename):
     name, ext = os.path.splitext(filename)
     # Try using a slug if your model has one; otherwise bucket by pk.
     slug = getattr(instance, "slug", None) or f"item-{getattr(instance, 'pk', 'new')}"
-    return f"portfolio/{slug}/{uuid.uuid4().hex}{ext.lower()}"
+    return f"portfolio/{slug}/{uuid.uuid4().hex}{ext.lower()}"

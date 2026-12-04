@@ -467,7 +467,11 @@ class _RelatedProjectField(serializers.Field):
 
     def to_representation(self, page):
         project = page.related_project
-        if project is None or not project.live:
+        if project is None:
+            return None
+        # Same rule as the site bundle: live and public (no view restriction).
+        project = PortfolioProjectPage.objects.live().public().filter(pk=project.pk).first()
+        if project is None:
             return None
         image = project.card_image or project.cover_image
         thumb = image.get_rendition("fill-800x800").url if image else None

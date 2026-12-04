@@ -7,7 +7,7 @@ from django.core.files.base import ContentFile
 from django.test import override_settings
 
 from wagtail.documents import get_document_model
-from wagtail.models import Page, Site
+from wagtail.models import Page, PageViewRestriction, Site
 from wagtail.test.utils import WagtailPageTestCase
 
 from cms.content_sync import page_to_dict, upsert_page
@@ -113,6 +113,19 @@ class TerminalFieldsTests(WagtailPageTestCase):
         self.assertEqual(data["related_project"]["slug"], "comeni")
         self.assertIn("card_thumb", data["related_project"])
         project.unpublish()
+        self.assertIsNone(self.api(post)["related_project"])
+
+    def test_related_project_hidden_when_view_restricted(self):
+        project = self.project()
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Post", slug="post", date=datetime.date(2025, 2, 1),
+            related_project=project,
+        ))
+        self.assertEqual(self.api(post)["related_project"]["slug"], "comeni")
+        PageViewRestriction.objects.create(
+            page=project, restriction_type=PageViewRestriction.PASSWORD, password="x"
+        )
+        self.assertTrue(project.live)
         self.assertIsNone(self.api(post)["related_project"])
 
     def test_blog_defaults(self):
