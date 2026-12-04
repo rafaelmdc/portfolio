@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { startTransition, useOptimistic } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Uses } from "@/lib/types";
 import { fill, type SiteText } from "@/lib/text-defaults";
 import { monthYear } from "@/lib/writing";
-import { THIS_SITE, countText, itemLit, projectChips, shownCategories } from "@/lib/uses";
+import { ALL_KEY, countText, itemLit, projectChips, shownCategories } from "@/lib/uses";
 import Typed from "@/components/term/Typed";
 import Win from "@/components/term/Win";
 
@@ -17,6 +17,7 @@ import Win from "@/components/term/Win";
 export default function UsesView({ uses, project, t }: { uses: Uses; project: string; t: SiteText }) {
   const router = useRouter();
   const pathname = usePathname();
+  const params = useSearchParams();
   const [active, setActive] = useOptimistic(project);
 
   const cats = shownCategories(uses.categories);
@@ -30,7 +31,12 @@ export default function UsesView({ uses, project, t }: { uses: Uses; project: st
   function pick(key: string) {
     startTransition(() => {
       setActive(key);
-      router.replace(key ? `${pathname}?project=${encodeURIComponent(key)}` : pathname, { scroll: false });
+      // Keep any other query parameters; only `project` changes.
+      const next = new URLSearchParams(params.toString());
+      if (key) next.set("project", key);
+      else next.delete("project");
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     });
   }
 
@@ -48,7 +54,7 @@ export default function UsesView({ uses, project, t }: { uses: Uses; project: st
           <div className="uses-filters" role="group" aria-label={t.uses_filter_aria}>
             {[{ key: "", label: t.uses_filter_all }, ...chips].map((c) => (
               <button
-                key={c.key || "all"}
+                key={c.key || ALL_KEY}
                 type="button"
                 className={`pill${active === c.key ? " on" : ""}`}
                 aria-pressed={active === c.key}
@@ -60,7 +66,7 @@ export default function UsesView({ uses, project, t }: { uses: Uses; project: st
           </div>
         ) : null}
 
-        <Win title={t.uses_window_title} aside={<span className="ycount">{count}</span>}>
+        <Win title={t.uses_window_title} aside={<span className="ycount" aria-live="polite">{count}</span>}>
           <div className="yml">
             <div className="yl">
               <span className="k">{t.uses_yml_name_key}</span>: {t.uses_yml_name_value}

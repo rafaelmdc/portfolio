@@ -40,5 +40,10 @@ describe("initials", () => {
     expect(initials("Ágata Silva")).toBe("ÁS");
     expect(initials("ana-maria ó conceição")).toBe("AMÓ");
   });
+  it("treats a decomposed accent as part of its letter (NFC first)", () => {
+    // "A" + combining acute, as macOS file names and some CMS input produce it.
+    expect(initials("A\u0301gata Silva")).toBe("\u00C1S");
+    expect(initials("e\u0301mile")).toBe("\u00C9");
+  });
   it("falls back to ?", () => expect(initials("--")).toBe("?"));
 });

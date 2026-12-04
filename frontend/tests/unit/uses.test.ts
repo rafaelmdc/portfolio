@@ -32,6 +32,15 @@ describe("uses helpers", () => {
     expect(projectChips([], t)).toEqual([]);
   });
 
+  it("the reserved values are not slugs, so a project called this-site is its own chip", () => {
+    expect(THIS_SITE).not.toMatch(/^[\w-]+$/);
+    const clash: UsesCategory[] = [{ heading: "a", items: [it_("x", [["Clash", "this-site"]], true)] }];
+    const chips = projectChips(clash, t);
+    expect(chips.map((c) => c.key)).toEqual(["this-site", THIS_SITE]);
+    expect(activeProject("this-site", chips)).toBe("this-site");
+    expect(activeProject(THIS_SITE, chips)).toBe(THIS_SITE);
+  });
+
   it("an unknown or repeated slug means All", () => {
     const chips = projectChips(cats, t);
     expect(activeProject("braid", chips)).toBe("braid");

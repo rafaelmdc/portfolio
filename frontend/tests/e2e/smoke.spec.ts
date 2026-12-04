@@ -22,8 +22,6 @@ test('api proxy keeps the trailing slash', async ({ request }) => {
   await ok.json();
 
   const bare = await request.get('/api/v2/site', { maxRedirects: 0 });
-  expect([200, 301, 308]).toContain(bare.status());
-  if (bare.status() !== 200) {
-    expect(new URL(bare.headers()['location'], 'http://x').pathname).toBe('/api/v2/site/');
-  }
+  expect([301, 308]).toContain(bare.status());
+  expect(new URL(bare.headers()['location'], 'http://x').pathname).toBe('/api/v2/site/');
 });

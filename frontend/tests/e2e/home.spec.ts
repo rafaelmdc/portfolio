@@ -120,6 +120,35 @@ test('hover cards: species and location', async ({ page }, info) => {
   await expect(loc.locator('svg .mpin')).toHaveCount(1);
 });
 
+test('Esc closes a hover-opened card, and the card can be hovered', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  const species = page.locator('.hov', { hasText: 'species:' });
+  const tip = species.locator('[role="tooltip"]');
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await species.hover();
+    await expect(tip).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // The pointer moves from the trigger onto the card: it stays open.
+  await tip.hover();
+  await expect(species).toHaveAttribute('data-open', 'true');
+  await expect(tip).toBeVisible();
+  // Focus is not on the trigger, yet Esc still dismisses it.
+  await page.keyboard.press('Escape');
+  await expect(species).toHaveAttribute('data-open', 'false');
+  await expect(tip).toBeHidden();
+});
+
+test('a typed title is named by its full text; its character spans are hidden from AT', async ({ page }) => {
+  await page.goto('/');
+  const h1 = page.locator('h1.typed').first();
+  const text = (await h1.textContent())!;
+  await expect(h1).toHaveAttribute('aria-label', text);
+  expect(await h1.locator('.ch:not([aria-hidden="true"])').count()).toBe(0);
+  await expect(page.getByRole('heading', { level: 1, name: text })).toHaveCount(1);
+});
+
 test('phone first screen holds name and both commands', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone');
   await page.goto('/');

@@ -1,8 +1,13 @@
 import type { UsesCategory, UsesItem } from "./types";
 import { fill, type SiteText } from "./text-defaults";
 
-/** The `?project=` value of the "This site" chip. */
-export const THIS_SITE = "this-site";
+/** The `?project=` value of the "This site" chip. Not a slug (a colon cannot
+    appear in one), so a project whose slug is `this-site` cannot collide. All is
+    the absence of the parameter, an empty key. */
+export const THIS_SITE = ":site";
+
+/** React key of the All chip; likewise cannot equal a slug. */
+export const ALL_KEY = ":all";
 
 export type ProjectChip = { key: string; label: string };
 

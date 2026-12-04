@@ -13,7 +13,9 @@ type Props = {
 /** A heading that types itself on the first visit of a session. The full text
     is in the server HTML; per-character spans exist only so the CSS reveal in
     globals.css has something to stagger (it runs under `html[data-intro]`
-    only). Spaces stay plain text so the title still wraps. */
+    only). Spaces stay plain text so the title still wraps. The full text is the
+    element's accessible name and the character spans are hidden from AT, so a
+    screen reader reads the title once, not letter by letter. */
 export default function Typed({ as: Tag = "h1", text, highlight, delay = 0.35, className }: Props) {
   const at = highlight ? text.indexOf(highlight) : -1;
   const hlStart = at;
@@ -29,7 +31,7 @@ export default function Typed({ as: Tag = "h1", text, highlight, delay = 0.35, c
         continue;
       }
       out.push(
-        <span key={i} className="ch" style={{ "--i": i } as CSSProperties}>
+        <span key={i} className="ch" aria-hidden="true" style={{ "--i": i } as CSSProperties}>
           {text[i]}
         </span>,
       );
@@ -41,12 +43,13 @@ export default function Typed({ as: Tag = "h1", text, highlight, delay = 0.35, c
   return (
     <Tag
       className={`typed${className ? ` ${className}` : ""}`}
+      aria-label={text}
       style={{ "--n": text.length, "--d": `${delay}s` } as CSSProperties}
     >
       {hlStart >= 0 ? (
         <>
           {chars(0, hlStart)}
-          <span className="hl">{chars(hlStart, hlEnd)}</span>
+          <span className="hl" aria-hidden="true">{chars(hlStart, hlEnd)}</span>
           {chars(hlEnd, text.length)}
         </>
       ) : (

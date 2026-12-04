@@ -99,7 +99,7 @@ export default function WritingView({
             <div className="write-filters" role="group" aria-label={t.writing_filter_aria}>
               {filters.map(([key, label]) => (
                 <button
-                  key={key || "all"}
+                  key={key || ":all"}
                   type="button"
                   className={`pill${active === key ? " on" : ""}`}
                   aria-pressed={active === key}

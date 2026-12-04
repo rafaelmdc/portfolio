@@ -100,3 +100,22 @@ test('phone: footer theme toggle flips data-theme', async ({ page }, info) => {
   await page.locator('footer .m-only button[aria-label="Switch theme"]').click();
   await expect(html).not.toHaveAttribute('data-theme', before ?? '');
 });
+
+test('nucleotide rails: decorative, desktop only', async ({ page }, info) => {
+  await page.goto(`/blog/${SLUG}`);
+  const rails = page.locator('.rails');
+  await expect(rails).toHaveAttribute('aria-hidden', 'true');
+  await expect(rails.locator('.rail')).toHaveCount(2);
+  if (info.project.name === 'phone') {
+    await expect(rails.locator('.rail').first()).toBeHidden();
+    return;
+  }
+  const box = (await rails.locator('.rail-l').boundingBox())!;
+  expect(box.x).toBeLessThan(40);
+  await expect(rails.locator('.rail-l')).toBeVisible();
+  await expect(rails.locator('.rail-r')).toBeVisible();
+  // Fixed, so it lives outside .site (whose containment would trap it).
+  expect(await page.locator('.site .rails').count()).toBe(0);
+  await page.goto('/');
+  await expect(page.locator('.rails .rail-l')).toBeVisible();
+});

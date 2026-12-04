@@ -71,7 +71,7 @@ export default function WorkView({
           <div className="work-chips" role="group" aria-label={t.work_filter_aria}>
             {["", ...chips].map((key) => (
               <button
-                key={key || "all"}
+                key={key || ":all"}
                 type="button"
                 className={`pill${active === key ? " on" : ""}`}
                 aria-pressed={active === key}

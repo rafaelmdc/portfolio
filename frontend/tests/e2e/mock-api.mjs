@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.MOCK_PORT ?? 3101);
 let active = 'default';
+const SETS = ['default', 'empty', 'edge'];
 
 const load = (name) => JSON.parse(readFileSync(join(here, 'fixtures', active, `${name}.json`), 'utf8'));
 const json = (res, status, body) => {
@@ -27,6 +28,7 @@ createServer((req, res) => {
     req.on('end', () => {
       try {
         const { set } = JSON.parse(raw);
+        if (!SETS.includes(set)) throw new Error('unknown fixture set');
         readFileSync(join(here, 'fixtures', set, 'site.json'));
         active = set;
         json(res, 200, { set });

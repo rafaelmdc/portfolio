@@ -1,13 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
-const WEB_PORT = Number(process.env.WEB_PORT ?? 3100);
-const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3101);
+import { WEB_PORT, MOCK_PORT, DATA_WEB_PORT, DATA_MOCK_PORT } from './tests/e2e/ports';
+
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 // A second app + mock pair for tests that switch fixture sets. The mock's
 // active set is global, so those tests get their own server and run serially;
 // the main pair always serves `default` to the parallel tests.
-const DATA_WEB_PORT = Number(process.env.DATA_WEB_PORT ?? 3102);
-const DATA_MOCK_PORT = Number(process.env.DATA_MOCK_PORT ?? 3103);
 const DATA_MOCK_URL = `http://127.0.0.1:${DATA_MOCK_PORT}`;
 const DATA_SPECS = /.*\.data\.spec\.ts/;
 const WRITING_DATA = /writing\.data\.spec\.ts/;

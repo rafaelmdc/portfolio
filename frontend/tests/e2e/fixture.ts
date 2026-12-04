@@ -1,12 +1,17 @@
 import type { Page } from '@playwright/test';
 
-export const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3101);
-/** The mock behind the `data-sets` project's own app server. */
-export const DATA_MOCK_PORT = Number(process.env.DATA_MOCK_PORT ?? 3103);
+import { MOCK_PORT, DATA_MOCK_PORT } from './ports';
+
+export { MOCK_PORT, DATA_MOCK_PORT };
 
 /** Switch a mock API to a fixture set ('default' | 'empty' | 'edge'). The set
-    is global to that mock: only `*.data.spec.ts` (serial, own server) may pick
-    anything but 'default'. */
+    is global to that mock, so only `*.data.spec.ts` (serial, own server) may
+    pick anything but 'default'.
+
+    A spec file that switches sets must be its OWN serial Playwright project in
+    `playwright.config.ts` (`fullyParallel: false`, `dependencies` on the
+    previous data project): two files switching the one mock at the same time
+    would see each other's data, and files in one project run in parallel. */
 export async function useFixture(
   page: Page,
   set: 'default' | 'empty' | 'edge',

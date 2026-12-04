@@ -34,9 +34,33 @@ test('no items shows the empty environment', async ({ page, baseURL }) => {
 
 test('an item without projects or a long name still renders without overflow', async ({ page, baseURL }) => {
   const errors = await open(page, baseURL, 'edge');
-  await expect(page.locator('.yi')).toHaveCount(1);
-  await expect(page.locator('.yu')).toHaveText('');
-  await expect(page.getByRole('group', { name: t.uses_filter_aria })).toHaveCount(0);
+  await expect(page.locator('.yi')).toHaveCount(3);
+  await expect(page.locator('.yi', { hasText: 'zzzz' }).locator('.yu')).toHaveText('');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
+});
+
+test('a project whose slug is this-site does not collide with the This site chip', async ({ page, baseURL }) => {
+  const errors = await open(page, baseURL, 'edge', '/uses?project=this-site');
+  const chip = (label: string) => page.getByRole('button', { name: label, exact: true });
+  const item = (name: string) => page.locator('.yi', { hasText: name }).first();
+  await expect(chip('Collides with a chip')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip(t.uses_this_site)).toHaveAttribute('aria-pressed', 'false');
+  await expect(item('Slug collision')).toHaveCSS('opacity', '1');
+  await expect(item('Runs the site')).toHaveCSS('opacity', '0.35');
+
+  await page.goto('/uses?project=:site');
+  await expect(chip(t.uses_this_site)).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip('Collides with a chip')).toHaveAttribute('aria-pressed', 'false');
+  await expect(item('Runs the site')).toHaveCSS('opacity', '1');
+  await expect(item('Slug collision')).toHaveCSS('opacity', '0.35');
+  expect(errors).toEqual([]);
+});
+
+test('picking a chip keeps the other query parameters', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'edge', '/uses?ref=mail');
+  await page.getByRole('button', { name: t.uses_this_site, exact: true }).click();
+  await expect(page).toHaveURL(/\?ref=mail&project=%3Asite$/);
+  await page.getByRole('button', { name: t.uses_filter_all, exact: true }).click();
+  await expect(page).toHaveURL(/\?ref=mail$/);
 });

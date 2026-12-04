@@ -24,8 +24,9 @@ export function gridRows(cols: number, w: number, h: number): number {
   return Math.max(1, Math.round(cols * (h / w) * 0.5));
 }
 
-/** Up to three initials of a name, Unicode-aware ("Ágata Silva" -> "ÁS"). */
+/** Up to three initials of a name, Unicode-aware ("Ágata Silva" -> "ÁS").
+    NFC first, so a decomposed "A" + combining acute is one letter, not two. */
 export function initials(alt: string): string {
-  const words = alt.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const words = alt.normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return (words.slice(0, 3).map((w) => Array.from(w)[0]).join("") || "?").toLocaleUpperCase();
 }

@@ -107,7 +107,7 @@ test('filter dims unrelated items, keeps them in the file, and is linkable', asy
 });
 
 test('This site chip lights the packages that run the site', async ({ page }) => {
-  await page.goto('/uses?project=this-site');
+  await page.goto('/uses?project=:site');
   await expect(chip(page, t.uses_this_site)).toHaveAttribute('aria-pressed', 'true');
   await expect(item(page, 'Neovim')).toHaveCSS('opacity', '1');
   await expect(item(page, 'Django')).toHaveCSS('opacity', '1');
