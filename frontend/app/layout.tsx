@@ -6,6 +6,9 @@ import CommandPalette from "@/components/CommandPalette";
 import { TmuxBar, PhoneBar } from "@/components/chrome/TmuxBar";
 import VimFooter from "@/components/chrome/VimFooter";
 import Dock from "@/components/chrome/Dock";
+import BootScreen from "@/components/chrome/BootScreen";
+import IntroGate from "@/components/chrome/IntroGate";
+import { introScript } from "@/lib/intro";
 import { getSiteBundle } from "@/lib/api";
 
 
@@ -81,6 +84,7 @@ export default async function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
         <div className="site">
@@ -88,6 +92,8 @@ export default async function RootLayout({
           {children}
           <VimFooter bundle={bundle} />
         </div>
+        <BootScreen />
+        <IntroGate />
         <PhoneBar />
         <Dock />
         <CommandPalette />

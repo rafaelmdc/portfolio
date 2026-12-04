@@ -1,5 +1,6 @@
 import type { SiteBundle } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
+import Typed from "../term/Typed";
 import HeroBackground from "../HeroBackground";
 
 export default function Hero({ bundle }: { bundle: SiteBundle }) {
@@ -12,20 +13,6 @@ export default function Hero({ bundle }: { bundle: SiteBundle }) {
   const eyebrow = copy.hero_eyebrow || "MSc Bioinformatics · biology ∩ data";
   const headline =
     copy.hero_headline || "I turn biological questions into reproducible code.";
-  // Highlight the configured phrase within the headline, if present.
-  const hl = copy.hero_highlight;
-  const idx = hl ? headline.indexOf(hl) : -1;
-  const headlineEl =
-    idx >= 0 ? (
-      <>
-        {headline.slice(0, idx)}
-        <span className="hl-sweep">{headline.slice(idx, idx + hl.length)}</span>
-        {headline.slice(idx + hl.length)}
-      </>
-    ) : (
-      headline
-    );
-
   // The profile image moved here from the About section.
   const img = bundle.images.about_profile || bundle.images.home_profile;
 
@@ -40,25 +27,25 @@ export default function Hero({ bundle }: { bundle: SiteBundle }) {
         <div>
           <div
             className="rise mb-[18px] font-mono text-[12px] tracking-[0.06em] text-primary"
-            style={{ animationDelay: "0.18s" }}
+            style={{ animationDelay: "0.18s", "--rd": "0.18s" } as React.CSSProperties}
           >
             §0 — {eyebrow}
           </div>
-          <h1
-            className="rise m-0 mb-[26px] max-w-[15ch] font-display text-[clamp(38px,5.2vw,68px)] font-medium leading-[1.04]"
-            style={{ animationDelay: "0.31s" }}
-          >
-            {headlineEl}
-          </h1>
+          <Typed
+            text={headline}
+            highlight={copy.hero_highlight || undefined}
+            delay={3.4}
+            className="m-0 mb-[26px] max-w-[15ch] font-display text-[clamp(38px,5.2vw,68px)] font-medium leading-[1.04]"
+          />
           <p
             className="rise m-0 mb-[34px] max-w-[52ch] text-[clamp(17px,2vw,20px)] text-muted"
-            style={{ animationDelay: "0.44s" }}
+            style={{ animationDelay: "0.44s", "--rd": "0.44s" } as React.CSSProperties}
           >
             Hi, I&apos;m <strong className="font-medium text-ink">{name}</strong>. {lead}
           </p>
           <div
             className="rise flex flex-wrap gap-[14px]"
-            style={{ animationDelay: "0.57s" }}
+            style={{ animationDelay: "0.57s", "--rd": "0.57s" } as React.CSSProperties}
           >
             <a
               href="#work"
@@ -77,7 +64,7 @@ export default function Hero({ bundle }: { bundle: SiteBundle }) {
 
         {/* Right: big square portrait */}
         {img && (
-          <div className="rise" style={{ animationDelay: "0.5s" }}>
+          <div className="rise" style={{ animationDelay: "0.5s", "--rd": "0.5s" } as React.CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={mediaUrl(img.url)}

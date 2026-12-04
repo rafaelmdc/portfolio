@@ -3,5 +3,5 @@ import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./", import.meta.url)) } },
-  test: { passWithNoTests: true, include: ["lib/**/*.test.ts", "components/**/*.test.ts", "components/**/*.test.tsx"] },
+  test: { passWithNoTests: true, include: ["tests/unit/**/*.test.ts", "lib/**/*.test.ts", "components/**/*.test.ts", "components/**/*.test.tsx"] },
 });

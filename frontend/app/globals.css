@@ -389,3 +389,67 @@ body {
     animation: none !important;
   }
 }
+
+/* ---------------- Intro: boot screen + typing, first visit of a session ---------------- */
+/* `introScript` sets html[data-intro] before paint; IntroGate / a click clears it.
+   Without it, the boot is gone and every typed title is plain, fully visible text. */
+.boot { display: none; }
+html[data-intro] .boot {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  padding: 40px 44px;
+  font: 500 14px/1.9 var(--mono);
+  color: var(--muted);
+  overflow: hidden;
+  animation: bootout 0.5s ease 2.75s forwards;
+}
+.boot div { opacity: 0; animation: bootline 0.01s linear forwards; }
+.boot .ok { color: var(--nA); font-weight: 700; }
+.boot .wn { color: var(--nG); font-weight: 700; }
+@keyframes bootline { to { opacity: 1; } }
+@keyframes bootout { to { opacity: 0; visibility: hidden; } }
+@keyframes chr { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hlsweep { to { background-size: 100% 64%; } }
+
+/* The page builds itself behind the boot: hero pieces wait for it to lift. */
+html[data-intro] .rise { animation-delay: calc(3.1s + var(--rd, 0s)) !important; }
+
+.typed .hl {
+  background-image: linear-gradient(var(--hl), var(--hl));
+  background-repeat: no-repeat;
+  background-position: 0 86%;
+  background-size: 100% 64%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html[data-intro] .typed .ch {
+  opacity: 0;
+  animation: chr 0.01s linear forwards;
+  animation-delay: calc(var(--d, 0.35s) + var(--i) * 34ms);
+}
+html[data-intro] .typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  margin-left: 0.1em;
+  vertical-align: -0.06em;
+  background: var(--primary);
+  opacity: 0;
+  animation: chr 0.01s linear forwards, blink 1.1s steps(1) infinite;
+  animation-delay: calc(var(--d, 0.35s) + var(--n) * 34ms), calc(var(--d, 0.35s) + var(--n) * 34ms);
+}
+html[data-intro] .typed .hl {
+  background-size: 0% 64%;
+  animation: hlsweep 0.35s ease forwards;
+  animation-delay: calc(var(--d, 0.35s) + var(--n) * 34ms);
+}
+@media (max-width: 640px) {
+  html[data-intro] .boot { padding: 28px 22px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot, html[data-intro] .boot { display: none !important; }
+}
