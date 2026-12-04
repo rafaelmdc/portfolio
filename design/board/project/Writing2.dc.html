@@ -107,7 +107,7 @@ class Component extends DCLogic {
     const list = P.filter(p => !map[cur] || p[1] === map[cur]);
     const HS = ['a3f9c21', '7be0d4e', '19c8f02', 'e44b7a9', '0c2d91f', '5f13ab6'];
     const KC = { 'essay': 'var(--primary)', 'field note': 'var(--nA)', 'til': 'var(--nC)' };
-    const IM = ['02fae85d74e68ca7165ea9ced03c1238', '5d14dab35f1b909f90b37ee3c93273d6', '4b6cfddd47d61ec6a79cebb44514e635', '8f930d4b969c611f4f55bc3809b48361', 'c3264126ab493c05e8fa3a6283ce3b35', 'cb467b1a8aa49342ad16e9f89b361be3'];
+    const IM = ['d7cbec5875b3e1ecee69126039a3b38c', '4ae66ce8161642cb84da461fa1c1e8ea', '32765fa3aceca5756cfffdc46b21114e', 'cbbf34ad6e906d92ef0c7a385889397f', 'c8c495b4c0f03bfd24492483187d9318', '6be98a1e25003bc187bcb654d155adc2'];
     const years = ['2026', '2025'].map(y => ({ year: y, posts: list.filter(p => p[0] === y).map(p => ({ kc: KC[p[1]], img: '/_blob/' + IM[P.indexOf(p)], hash: HS[P.indexOf(p)], kind: p[1], bg: BG[p[1]], title: p[2], dek: p[3], meta: p[4] })) })).filter(y => y.posts.length);
     const mm = [{ k: 'f', w: '100%' }];
     years.forEach(y => { mm.push({ k: 'h', w: '40%' }); y.posts.forEach(() => { mm.push({ k: '', w: '92%' }); mm.push({ k: '', w: '64%' }); mm.push({ k: '', w: '30%' }); }); });

@@ -49,7 +49,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 <section class="wrap w-wide" style="padding-bottom: 40px">
   <a href="Case2.dc.html" class="card lift plate" style="padding: 22px; color: var(--ink); gap: 36px">
     <div style="position: relative; border-radius: 2px; overflow: hidden; background: #0E1016; padding: 14px">
-      <img src="/_blob/312d7ffc40c6c689929a4729978ca503" alt="COMENI builder" style="display: block; width: 100%; height: auto; border-radius: 2px">
+      <img src="/_blob/ba09fb585aa404b9787439bbde3ef990" alt="COMENI builder" style="display: block; width: 100%; height: auto; border-radius: 2px">
       <span class="pin" style="top: 30%; left: 6%"><b>1</b>contracts as edges</span>
     </div>
     <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 12px">
@@ -108,7 +108,7 @@ class Component extends DCLogic {
       { title: 'AllerBiome', cat: 'Microbiome', kind: 'Design proposal', fig: 'stacked', cap: 'Fig. · composition by study', sub: 'Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.', tags: ['evidence synthesis'], stack: 'Study design' },
       { title: 'Neuroplasticity and learning in the age of AI', cat: 'Outreach', kind: 'Science communication', fig: 'network', cap: 'Fig. · a week at iiiUC', sub: 'A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.', tags: ['scicomm', 'neuroscience'], stack: 'Outreach' }
     ];
-    const IMG = {"COMENI": "c8d8c0153af5fd8bc1782f9a7e250375", "Braidworks": "7a74102442bf1aaa3832c151df00b9dd", "PAARTA & PAASTA": "171f30c4972192369490d62c12efae60", "Disease spread on Europe’s transport network": "f5714fb164e8cf399a84d81275afb536", "Cladewright": "3de816b5db71ffb113b6633b321192e0", "AllerBiome": "dd1143894884c15e811e3d0dca84ebae", "A shared airway-microbiome signal": "e6fab591fbd173ac4e3ce56891931c74", "Neuroplasticity and learning in the age of AI": "283ce34315a3c4183cc2214f694f3e36"};
+    const IMG = {"COMENI": "d5c995113d045ee6fb45f9d84779e897", "Braidworks": "f098ec7f57a0353991a24df09bdca092", "PAARTA & PAASTA": "672b67f42e474dff45e0264c0c594486", "Disease spread on Europe’s transport network": "46bb94b6eab6d812425cfdd24a43761e", "Cladewright": "5f1d6a348afc77d9daf8a0f7e621a161", "AllerBiome": "fbf604129d476c0be8261191c94c2d20", "A shared airway-microbiome signal": "1808e0daa16ff0dbc6289d551b402233", "Neuroplasticity and learning in the age of AI": "a646ee62e94855800f9591c610aa89e0"};
     const cur = this.state.cat, grid = this.state.view === 'grid';
     const shown = P.filter(p => cur === 'All' || p.cat === cur).map((p, i) => ({ ...p, n: String(i + 1), img: '/_blob/' + IMG[p.title], id: p.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '').toUpperCase().slice(0, 22) }));
     const cats = ['All', 'Tools', 'Genomes', 'Microbiome', 'Outreach'];

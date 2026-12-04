@@ -11,7 +11,7 @@ the site is drawn twice:
   (A green · C blue · G orange · T red) and the violet accent.
 
 Live canvas (owner's account at the time of writing):
-https://claude.ai/artifact/YSn6tYAayKnH6e7aBAbA5J
+https://claude.ai/artifact/DqUrLfa8ZdxjwSbuvnnVVp
 
 ## What the after row settles
 
@@ -57,11 +57,11 @@ rebuild the canvas elsewhere:
 
 | Old URL | File |
 |---|---|
-| `/_blob/fd832580c790da7cb18ff2f887b8f7cf` | `assets/portrait.jpg` |
-| `/_blob/312d7ffc40c6c689929a4729978ca503` | `assets/comeni.jpg` |
-| `/_blob/ad4c5fe9272a07ed006b3ee69d00f8e9` | `assets/portrait16.png` |
-| `/_blob/516a4e2a482b7958375a75119b4b14cf` | `assets/portrait32.png` |
-| `/_blob/cd46720812f804a932191cbd16a7eafb` | `assets/portrait64.png` |
+| `/_blob/621c215da10c68eee4f8d796d59ae563` | `assets/portrait.jpg` |
+| `/_blob/ba09fb585aa404b9787439bbde3ef990` | `assets/comeni.jpg` |
+| `/_blob/ed0d4a8e42d06d1df751cc30313a39bc` | `assets/portrait16.png` |
+| `/_blob/1a1004a986c6bc7f93b6b12967e65ac6` | `assets/portrait32.png` |
+| `/_blob/0a8ca4ced0899698043672ad6fe502f1` | `assets/portrait64.png` |
 
 `assets/portrait.ascii.txt` is the 72×36 ASCII rendering of the portrait
 (ramp ` .:-=+*#%@`); it is already inlined in `Main2.dc.html` and
@@ -75,20 +75,20 @@ each project's subject, until real images are uploaded in the CMS.
 
 | Old URL | File |
 |---|---|
-| `/_blob/c8d8c0153af5fd8bc1782f9a7e250375` | `assets/covers/comeni.png` |
-| `/_blob/7a74102442bf1aaa3832c151df00b9dd` | `assets/covers/braidworks.png` |
-| `/_blob/171f30c4972192369490d62c12efae60` | `assets/covers/paarta-paasta.png` |
-| `/_blob/f5714fb164e8cf399a84d81275afb536` | `assets/covers/netsci-disease-spread.png` |
-| `/_blob/3de816b5db71ffb113b6633b321192e0` | `assets/covers/cladewright.png` |
-| `/_blob/dd1143894884c15e811e3d0dca84ebae` | `assets/covers/allerbiome.png` |
-| `/_blob/e6fab591fbd173ac4e3ce56891931c74` | `assets/covers/airway-microbiome-meta-analysis.png` |
-| `/_blob/283ce34315a3c4183cc2214f694f3e36` | `assets/covers/coimbra-neuroplasticity-ai.png` |
-| `/_blob/02fae85d74e68ca7165ea9ced03c1238` | `assets/covers/post-metadata.png` |
-| `/_blob/5d14dab35f1b909f90b37ee3c93273d6` | `assets/covers/post-polyq.png` |
-| `/_blob/4b6cfddd47d61ec6a79cebb44514e635` | `assets/covers/post-taxonomy.png` |
-| `/_blob/8f930d4b969c611f4f55bc3809b48361` | `assets/covers/post-vocab.png` |
-| `/_blob/c3264126ab493c05e8fa3a6283ce3b35` | `assets/covers/post-bench.png` |
-| `/_blob/cb467b1a8aa49342ad16e9f89b361be3` | `assets/covers/post-nextflow.png` |
+| `/_blob/d5c995113d045ee6fb45f9d84779e897` | `assets/covers/comeni.png` |
+| `/_blob/f098ec7f57a0353991a24df09bdca092` | `assets/covers/braidworks.png` |
+| `/_blob/672b67f42e474dff45e0264c0c594486` | `assets/covers/paarta-paasta.png` |
+| `/_blob/46bb94b6eab6d812425cfdd24a43761e` | `assets/covers/netsci-disease-spread.png` |
+| `/_blob/5f1d6a348afc77d9daf8a0f7e621a161` | `assets/covers/cladewright.png` |
+| `/_blob/fbf604129d476c0be8261191c94c2d20` | `assets/covers/allerbiome.png` |
+| `/_blob/1808e0daa16ff0dbc6289d551b402233` | `assets/covers/airway-microbiome-meta-analysis.png` |
+| `/_blob/a646ee62e94855800f9591c610aa89e0` | `assets/covers/coimbra-neuroplasticity-ai.png` |
+| `/_blob/d7cbec5875b3e1ecee69126039a3b38c` | `assets/covers/post-metadata.png` |
+| `/_blob/4ae66ce8161642cb84da461fa1c1e8ea` | `assets/covers/post-polyq.png` |
+| `/_blob/32765fa3aceca5756cfffdc46b21114e` | `assets/covers/post-taxonomy.png` |
+| `/_blob/cbbf34ad6e906d92ef0c7a385889397f` | `assets/covers/post-vocab.png` |
+| `/_blob/c8c495b4c0f03bfd24492483187d9318` | `assets/covers/post-bench.png` |
+| `/_blob/6be98a1e25003bc187bcb654d155adc2` | `assets/covers/post-nextflow.png` |
 
 ## Rendering the board locally
 
