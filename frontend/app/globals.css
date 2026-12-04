@@ -194,10 +194,42 @@ body {
   }
 }
 
-/* Smooth cross-fade between routes (View Transitions API). Disabled under
-   reduced-motion by the media query below. */
+/* Full page loads (cross-document). Client-side <Link> navigation is driven
+   by the React <ViewTransition> wrappers; reduced-motion disables both below. */
 @view-transition {
   navigation: auto;
+}
+
+/* Calm page change: old page fades out, new one fades in and rises 8px.
+   Chrome (nav, bars, footer) sits outside the wrapper and does not move.
+   The root snapshot is not animated, so only the wrapped content fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@keyframes vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+::view-transition-old(.page) {
+  animation: vt-out 120ms ease-in both;
+}
+::view-transition-new(.page) {
+  animation: vt-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* The active tab marker slides between tabs. */
+::view-transition-group(tab-active) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-old(tab-active),
+::view-transition-new(tab-active) {
+  animation: none;
+  height: 100%;
 }
 
 /* Scroll-reveal primitive */

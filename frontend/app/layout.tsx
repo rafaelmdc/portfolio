@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import Script from "next/script";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -89,7 +90,7 @@ export default async function RootLayout({
       <body>
         <div className="site">
           <TmuxBar />
-          {children}
+          <ViewTransition default="page">{children}</ViewTransition>
           <VimFooter bundle={bundle} />
         </div>
         <BootScreen />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -71,7 +72,11 @@ export function TmuxBar() {
               className="tab"
               aria-current={l.n === active ? "page" : undefined}
             >
-              {l.n === active && <span className="tab-mark" aria-hidden="true" />}
+              {l.n === active && (
+                <ViewTransition name="tab-active">
+                  <span className="tab-mark" aria-hidden="true" />
+                </ViewTransition>
+              )}
               <span className="tab-label">
                 {l.n}:{l.label}
                 {l.n === active ? "*" : ""}
@@ -108,7 +113,13 @@ export function PhoneBar() {
           href={l.href}
           aria-current={l.n === active ? "page" : undefined}
         >
-          <span className="mbar-mark" aria-hidden="true" />
+          {l.n === active ? (
+            <ViewTransition name="tab-active">
+              <span className="mbar-mark" aria-hidden="true" />
+            </ViewTransition>
+          ) : (
+            <span className="mbar-mark" aria-hidden="true" />
+          )}
           <b>{l.n}</b>
           <span>{l.label}</span>
         </Link>

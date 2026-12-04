@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const WEB_PORT = 3100;
+const WEB_PORT = Number(process.env.WEB_PORT ?? 3100);
 const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3101);
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 
