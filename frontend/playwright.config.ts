@@ -19,7 +19,7 @@ export default defineConfig({
       command: 'node tests/e2e/mock-api.mjs',
       url: `${MOCK_URL}/api/v2/site/`,
       env: { MOCK_PORT: String(MOCK_PORT) },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
     },
     {
       command: 'npm run build && npm run start',
@@ -30,7 +30,7 @@ export default defineConfig({
         INTERNAL_API_URL: MOCK_URL,
         API_REVALIDATE: '0',
       },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
     },
   ],
   projects: [
