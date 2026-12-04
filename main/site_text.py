@@ -159,7 +159,7 @@ WORK = [
         ("case_live", "live", False),
         ("case_back", "cd ..", False),
         ("case_related", "Related", False),
-        ("project_meta_suffix", "· rafael@porto:~/work", False),
+        ("project_meta_title", "rafael@porto:~/work/{slug}", False),
         ("code_copy", "copy", False),
         ("code_copied", "copied", False),
         ("code_copy_aria", "Copy code", False),
@@ -214,7 +214,7 @@ WRITING = [
         ("post_status_mode", "READ", False),
         ("post_status_path", "writing/{slug}.md", False),
         ("post_status_meta", "markdown · {minutes}", False),
-        ("post_meta_suffix", "· rafael@porto:~/blog", False),
+        ("post_meta_title", "rafael@porto:~/blog/{slug}", False),
     ]),
 ]
 
@@ -386,7 +386,7 @@ SITE = [
     ("Browser tab and link previews", [
         ("site_name", "Rafael Correia", False),
         ("site_title", "rafael@porto:~", False),
-        ("site_title_template", "{title} · rafael@porto", False),
+        ("site_title_template", "rafael@porto:{title}", False),
         ("site_description", "Bioinformatics student turning biological questions into reproducible code. Pipelines, genomics, data-driven analysis.", True),
         ("preview_title", "Rafael Correia · bioinformatics", False),
         ("twitter_title", "", False),
@@ -427,7 +427,7 @@ HELP = {
     "site_name": "The site's name: link previews (Open Graph site name), the preview image wordmark and the fallback name in search-engine data. "
                  "The person's name in search-engine data comes from Site content.",
     "site_title": "The browser tab title of the home page, and the title of link previews.",
-    "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title, e.g. {title} · rafael@porto.",
+    "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title, e.g. rafael@porto:{title} with titles like ~/work.",
     "site_description": "The description search engines and link previews show when a page has none of its own.",
     "preview_title": "The title of link previews (Open Graph) for the home page, where the terminal-style tab title would mean nothing. Blank uses the tab title.",
     "twitter_title": "The title of the Twitter/X card. Blank uses the preview title.",
@@ -537,10 +537,8 @@ HELP = {
     "post_story": "Placeholder: {project} is the related project's title. The card is hidden without one.",
     "post_status_path": "Placeholder: {slug} is the post's URL name.",
     "post_status_meta": "Placeholder: {minutes} is the reading time with its unit.",
-    "post_meta_suffix": "Added after a post's title in the browser tab. Blank for none. "
-                        "A post's own SEO title and description (Promote tab) win over its title and intro.",
-    "project_meta_suffix": "Added after a project's title in the browser tab. Blank for none. "
-                           "A project's own SEO title and description (Promote tab) win over its title and subtitle.",
+    "post_meta_title": "A post's browser tab title. Placeholders: {slug} (the post's URL slug) and {title} (its title). The post's own SEO title wins.",
+    "project_meta_title": "A project's browser tab title. Placeholders: {slug} (the project's URL slug) and {title} (its title). The project's own SEO title wins.",
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 

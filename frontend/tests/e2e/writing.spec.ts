@@ -128,7 +128,7 @@ test('post: prompt, typed-title text, meta row and the CMS metadata fallback', a
   await expect(page.locator('.post-meta')).toContainText('Nov 2026');
   await expect(page.locator('.post-meta')).toContainText(`8 ${t.date_minutes} ${t.post_read}`);
   await expect(page.locator('.post-meta')).toContainText('pipelines · reproducibility');
-  await expect(page).toHaveTitle(`${posts[0].title} ${t.post_meta_suffix}`);
+  await expect(page).toHaveTitle(t.post_meta_title.replace('{slug}', FIRST).replace('{title}', posts[0].title));
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', posts[0].intro);
   expect(await noHScroll(page)).toBeLessThanOrEqual(0);
 });

@@ -172,7 +172,7 @@ test('project metadata comes from the page, with fallbacks', async ({ page }) =>
     'A workspace for building, reviewing and running Nextflow pipelines.',
   );
   await page.goto('/portfolio/braidworks');
-  await expect(page).toHaveTitle(`Braidworks ${site.text.project_meta_suffix}`);
+  await expect(page).toHaveTitle(site.text.project_meta_title.replace('{slug}', 'braidworks').replace('{title}', 'Braidworks'));
 });
 
 test('related excludes self and caps at 3', async ({ page }) => {
