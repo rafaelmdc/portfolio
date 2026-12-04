@@ -204,12 +204,15 @@ body {
   animation: vt-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 /* The active tab marker slides between tabs. */
-::view-transition-group(tab-active) {
+::view-transition-group(tab-active),
+::view-transition-group(tab-active-phone) {
   animation-duration: 240ms;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 ::view-transition-old(tab-active),
-::view-transition-new(tab-active) {
+::view-transition-new(tab-active),
+::view-transition-old(tab-active-phone),
+::view-transition-new(tab-active-phone) {
   animation: none;
   height: 100%;
 }
@@ -717,6 +720,9 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .plate-lede { font-size: 19px; line-height: 1.55; color: var(--soft); }
 .plate-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; font-size: 15px; color: var(--soft); }
 .plate-facts .meta { padding-top: 3px; }
+.plate-rich > :first-child { margin-top: 0; }
+.plate-rich > :last-child { margin-bottom: 0; }
+.plate-rich p { margin: 0; }
 .plate-cites { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 
 /* featured cards (README at the bottom) and the rest */

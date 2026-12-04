@@ -33,6 +33,15 @@ test('sections follow the board order', async ({ page }) => {
   expect(ids).toEqual(['hero', 'flagship', 'work', 'history', 'writing', 'proof', 'contact']);
 });
 
+test('flagship facts render rich text, not raw HTML', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the facts grid is desktop-only');
+  await page.goto('/');
+  const facts = page.locator('#flagship .plate-facts');
+  await expect(facts).toBeVisible();
+  await expect(facts).not.toContainText('<p>');
+  await expect(facts.locator('.plate-rich p').first()).toBeVisible();
+});
+
 test('flagship is the newest flagged project', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#flagship h2')).toHaveText('COMENI');

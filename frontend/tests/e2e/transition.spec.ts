@@ -14,7 +14,7 @@ const writeLink = (page: Page) =>
 async function spy(page: Page, barSelector: string) {
   await page.evaluate((sel) => {
     const w = window as unknown as Record<string, unknown>;
-    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1, group: null, done: false };
+    w.__vt = { calls: 0, names: [] as string[], bar: null, named: -1, group: null, done: false, vtNames: [] as string[] };
     const state = w.__vt as {
       calls: number;
       names: string[];
@@ -22,6 +22,7 @@ async function spy(page: Page, barSelector: string) {
       named: number;
       group: unknown;
       done: boolean;
+      vtNames: string[];
     };
     const orig = document.startViewTransition.bind(document);
     document.startViewTransition = ((arg?: unknown) => {
@@ -32,9 +33,12 @@ async function spy(page: Page, barSelector: string) {
         .then(() => {
           const r = document.querySelector(sel)!.getBoundingClientRect();
           state.bar = { x: r.x, y: r.y, w: r.width, h: r.height };
+          state.vtNames = [...document.querySelectorAll('*')]
+            .map((el) => getComputedStyle(el).viewTransitionName)
+            .filter((n) => n && n !== 'none');
           state.named = [...document.querySelectorAll('*')].filter(
             (el) =>
-              getComputedStyle(el).viewTransitionName === 'tab-active' &&
+              getComputedStyle(el).viewTransitionName.startsWith('tab-active') &&
               el.getClientRects().length > 0,
           ).length;
           const poll = () => {
@@ -71,6 +75,7 @@ type Spy = {
   named: number;
   group: { tagged: number; chromeInside: number; chromeFound: number; holdsMain: boolean } | null;
   done: boolean;
+  vtNames: string[];
 };
 const read = (page: Page) =>
   page.evaluate(() => (window as unknown as { __vt: Spy }).__vt);
@@ -130,4 +135,16 @@ test('no view-transition support: navigation still lands', async ({ page }) => {
   await writeLink(page).click();
   await expect(page).toHaveURL(/\/blog$/);
   await expect(page.locator('h1').first()).toBeVisible();
+});
+
+test('no two elements share a view-transition name', async ({ page }, info) => {
+  // Both tab markers stay mounted (CSS hides one bar); if they shared a name,
+  // React warns in dev and the browser can abort the transition.
+  await page.goto('/');
+  await spy(page, barFor(info.project.name));
+  await writeLink(page).click();
+  await expect.poll(async () => (await read(page)).bar).not.toBeNull();
+  const names = (await read(page)).vtNames;
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
 });

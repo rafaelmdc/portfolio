@@ -14,11 +14,14 @@ export default function Flagship({ project, detail, t }: { project: ProjectListI
   const cover = detail?.cover_image ?? project.cover_thumb ?? project.card_thumb;
   const lqip = detail?.cover_image ? detail.cover_lqip : project.cover_thumb ? null : project.card_lqip;
   const href = `/portfolio/${project.meta.slug}`;
-  const facts = [
-    [t.flagship_problem, detail?.problem],
-    [t.flagship_part, detail?.role],
-    [t.flagship_result, detail?.outcome],
-  ].filter((f): f is [string, string] => Boolean(f[1]));
+  // problem and outcome are Wagtail rich text (HTML); role is plain text.
+  const facts = (
+    [
+      [t.flagship_problem, detail?.problem, true],
+      [t.flagship_part, detail?.role, false],
+      [t.flagship_result, detail?.outcome, true],
+    ] as [string, string | undefined, boolean][]
+  ).filter((f): f is [string, string, boolean] => Boolean(f[1]));
   const header = [project.kind && kebab(project.kind), project.status && `${t.flagship_status}=${project.status}`].filter(Boolean);
   const badges = (detail?.badges ?? []).filter((b) => !b.planned);
 
@@ -57,10 +60,10 @@ export default function Flagship({ project, detail, t }: { project: ProjectListI
             {project.subtitle ? <p className="plate-lede">{project.subtitle}</p> : null}
             {facts.length ? (
               <div className="plate-facts d-only">
-                {facts.map(([k, v]) => (
+                {facts.map(([k, v, isHtml]) => (
                   <span key={k} style={{ display: "contents" }}>
                     <span className="meta">{k}</span>
-                    <span>{v}</span>
+                    {isHtml ? <div className="rich plate-rich" dangerouslySetInnerHTML={{ __html: v }} /> : <span>{v}</span>}
                   </span>
                 ))}
               </div>

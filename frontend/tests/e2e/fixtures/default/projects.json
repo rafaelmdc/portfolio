@@ -52,7 +52,7 @@
       "nextflow",
       "workspace"
     ],
-    "problem": "An auditable workspace for Nextflow pipelines.",
+    "problem": "<p>An auditable workspace for Nextflow pipelines.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -192,7 +192,7 @@
       "django",
       "celery"
     ],
-    "problem": "A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.",
+    "problem": "<p>A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -241,7 +241,7 @@
       "16S",
       "meta-analysis"
     ],
-    "problem": "Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.",
+    "problem": "<p>Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -287,7 +287,7 @@
       "asyncio",
       "graph"
     ],
-    "problem": "A typed planner that finds and executes routes between biological data sources.",
+    "problem": "<p>A typed planner that finds and executes routes between biological data sources.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -347,7 +347,7 @@
       "networkx",
       "epidemiology"
     ],
-    "problem": "A multilayer simulation of disease spread through European air, land and ferry networks.",
+    "problem": "<p>A multilayer simulation of disease spread through European air, land and ferry networks.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -413,7 +413,7 @@
       "d3",
       "django"
     ],
-    "problem": "A daily taxonomy game that builds a phylogenetic tree from each answer.",
+    "problem": "<p>A daily taxonomy game that builds a phylogenetic tree from each answer.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -460,7 +460,7 @@
     "tech_list": [
       "evidence synthesis"
     ],
-    "problem": "Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.",
+    "problem": "<p>Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",
@@ -503,7 +503,7 @@
       "scicomm",
       "neuroscience"
     ],
-    "problem": "A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.",
+    "problem": "<p>A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.</p>",
     "approach": "",
     "outcome": "",
     "external_url": "",

@@ -80,6 +80,8 @@ export function TmuxBar({ text }: { text: SiteText }) {
               className="tab"
               aria-current={l.n === active ? "page" : undefined}
             >
+              {/* Each bar needs its own name: both bars stay mounted (CSS hides one),
+                  and two mounted ViewTransitions sharing a name break transitions. */}
               {l.n === active && (
                 <ViewTransition name="tab-active">
                   <span className="tab-mark" aria-hidden="true" />
@@ -127,7 +129,7 @@ export function PhoneBar({ text }: { text: SiteText }) {
           aria-current={l.n === active ? "page" : undefined}
         >
           {l.n === active ? (
-            <ViewTransition name="tab-active">
+            <ViewTransition name="tab-active-phone">
               <span className="mbar-mark" aria-hidden="true" />
             </ViewTransition>
           ) : (
