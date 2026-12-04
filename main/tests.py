@@ -369,3 +369,43 @@ class ContactCopyRealMigrationTests(TransactionTestCase):
         st = SiteText()
         self.assertEqual(st.home_contact_title, DEFAULTS["home_contact_title"])
         self.assertEqual(st.home_contact_note, DEFAULTS["home_contact_note"])
+
+
+class SeedDevTests(TestCase):
+    """`manage.py seed_dev` fills a database for local preview."""
+
+    def seed(self):
+        import shutil
+        import tempfile
+        from io import StringIO
+
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        media = tempfile.mkdtemp(prefix="seed-dev-media-")
+        self.addCleanup(shutil.rmtree, media, True)
+        with override_settings(MEDIA_ROOT=media):
+            call_command("seed_dev", "--force", "--bundle", "/nonexistent.zip",
+                         stdout=StringIO())
+
+    def test_runs_twice_and_fills_the_site(self):
+        from cms.models import BlogPage
+
+        self.seed()
+        self.seed()
+        self.assertEqual(PortfolioProjectPage.objects.count(), 8)
+        flagships = PortfolioProjectPage.objects.filter(flagship=True)
+        self.assertEqual([p.slug for p in flagships], ["comeni"])
+        self.assertEqual(BlogPage.objects.count(), 3)
+        self.assertEqual(PortfolioIndexPage.objects.count(), 1)
+        sc = SiteContent.objects.get()
+        self.assertTrue(sc.now)
+        self.assertEqual(len(sc.uses), 4)
+        self.assertEqual(Skill.objects.filter(group="biology").count(), 4)
+
+    def test_refuses_without_debug(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command("seed_dev")

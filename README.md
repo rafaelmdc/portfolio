@@ -21,6 +21,25 @@ through Wagtail.
 - [Architecture](docs/architecture.md) - app structure, models, URL routing, block types
 - [Maintainability](docs/maintainability.md) - patterns to follow, upgrade notes, testing notes
 
+## See it locally
+
+```bash
+cp .env.example .env     # first time only
+make dev-seed            # stack up, migrate, load realistic data
+make dev-preview         # the same, plus the Next dev server
+```
+
+`make dev-preview` prints the URLs: the site on http://localhost:8000 and the
+CMS on http://localhost:$HOST_PORT/cms/ (HOST_PORT from `.env`). Run
+`make createsuperuser` once to log into the CMS. `make local-down` stops it all.
+
+The seed (`manage.py seed_dev`) is idempotent and dev-only. By default it loads
+the real CV data plus board-derived projects and posts. To see the **real live
+content** instead: in the live CMS admin open **Content bundle**, download the
+zip, save it as `content-bundle.zip` in the repo root, and run `make dev-seed`.
+The pages, images and documents are imported and the new design fields are
+filled in only where the bundle left them empty.
+
 ## Local Development
 
 ### Docker
