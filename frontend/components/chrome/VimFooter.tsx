@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { SiteBundle } from "@/lib/types";
 
 type Remote = { label: string; short: string; href: string; external: boolean };
@@ -60,6 +61,9 @@ export default function VimFooter({ bundle }: { bundle: SiteBundle | null }) {
             </a>
           </span>
         ))}
+        <br />
+        <span className="vf-dim">:set theme </span>
+        <ThemeToggle />
       </div>
       <div className="wrap vf-g3">
         <div className="vf-col">

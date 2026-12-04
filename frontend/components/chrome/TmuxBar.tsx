@@ -101,6 +101,7 @@ export function PhoneBar() {
   const active = activeIndex(usePathname());
   return (
     <nav className="mbar" aria-label="Sections">
+      <div className="mbar-progress" aria-hidden="true" />
       {NAV.map((l) => (
         <Link
           key={l.href}

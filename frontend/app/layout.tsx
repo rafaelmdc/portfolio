@@ -8,9 +8,6 @@ import VimFooter from "@/components/chrome/VimFooter";
 import Dock from "@/components/chrome/Dock";
 import { getSiteBundle } from "@/lib/api";
 
-// The footer reads the site bundle, so the layout renders per request (the
-// build has no API to bake links from).
-export const dynamic = "force-dynamic";
 
 // Privacy-friendly analytics (self-hosted Umami). Plain (non-public) env vars
 // so they're read at request time on the server — NEXT_PUBLIC_* would be frozen
@@ -71,7 +68,11 @@ const themeScript = `
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const bundle = await getSiteBundle().catch(() => null);
+  const bundle = await getSiteBundle().catch((err) => {
+    // Footer links degrade to the static set; don't fail the page over them.
+    console.error("layout: site bundle unavailable for the footer", err);
+    return null;
+  });
   return (
     <html
       lang="en"

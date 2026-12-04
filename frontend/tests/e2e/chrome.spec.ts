@@ -67,3 +67,36 @@ test('keyboard: Tab reaches nav links in order, Enter navigates', async ({ page 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/blog$/);
 });
+
+test('desktop: scroll progress stays in view and grows', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForTimeout(300);
+  const box = (await page.locator('.tmux .progress').boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  expect(box.width).toBeGreaterThan(0);
+});
+
+test('phone: progress line lives in the bottom bar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, 1000));
+  await page.waitForTimeout(300);
+  const line = page.locator('.mbar .mbar-progress');
+  await expect(line).toHaveCount(1);
+  const l = (await line.boundingBox())!;
+  const b = (await page.locator('.mbar').boundingBox())!;
+  expect(Math.abs(l.y - b.y)).toBeLessThanOrEqual(2);
+  expect(l.width).toBeGreaterThan(0);
+});
+
+test('phone: footer theme toggle flips data-theme', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await page.goto('/');
+  const html = page.locator('html');
+  const before = await html.getAttribute('data-theme');
+  await page.locator('footer .m-only button[aria-label="Switch theme"]').click();
+  await expect(html).not.toHaveAttribute('data-theme', before ?? '');
+});

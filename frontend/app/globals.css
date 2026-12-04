@@ -231,7 +231,7 @@ body {
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-.tmux { background: #11121a; color: #c9cada; font: 500 13.5px var(--mono); border-bottom: 1px solid #23252f; }
+.tmux { position: sticky; top: 0; z-index: 50; background: #11121a; color: #c9cada; font: 500 13.5px var(--mono); border-bottom: 1px solid #23252f; }
 .tmux a, .mbar a, .dock a { text-decoration: none; }
 .navrow { display: flex; align-items: stretch; flex-wrap: wrap; min-height: 40px; }
 .nav-me { display: flex; align-items: center; padding: 0 14px; background: #a78bfa; color: #0b0c10; font-weight: 700; }
@@ -255,9 +255,10 @@ body {
   outline: 2px solid #a78bfa; outline-offset: -2px;
 }
 .progress { height: 2px; background: #a78bfa; transform-origin: left; transform: scaleX(0); }
+.mbar-progress { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: #a78bfa; transform-origin: left; transform: scaleX(0); }
 @keyframes progress-grow { to { transform: scaleX(1); } }
 @supports (animation-timeline: scroll()) {
-  .progress { animation: progress-grow linear both; animation-timeline: scroll(root); }
+  .progress, .mbar-progress { animation: progress-grow linear both; animation-timeline: scroll(root); }
 }
 
 /* footer: vim status line */
@@ -333,6 +334,7 @@ body {
 @container (max-width: 640px) {
   .wrap { padding-inline: 20px; }
   .m-only { display: block; }
+  .tmux { position: static; }
   .navrow { flex-wrap: nowrap; }
   .navtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .navtabs, .navr > :not(:last-child) { display: none !important; }
@@ -360,6 +362,8 @@ body {
   .mbar a[aria-current="page"] .mbar-mark { display: block; position: absolute; inset: 0; background: #5fd39a; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* scroll progress is a position indicator, not motion: keep it updating */
+  .progress, .mbar-progress { animation: progress-grow linear both !important; animation-timeline: scroll(root) !important; }
   .dock { display: none !important; }
   .dock-me::after { animation: none; }
 }
