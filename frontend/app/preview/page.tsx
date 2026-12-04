@@ -1,4 +1,4 @@
-import { getPreview, getSiteBundle, getProjects } from "@/lib/api";
+import { getPreview, getSiteBundle, getProjects, getBlogPosts } from "@/lib/api";
 import type { SiteBundle, HomeSection, BlogDetail, ProjectDetail } from "@/lib/types";
 import HomeView from "@/components/views/HomeView";
 import BlogPostView from "@/components/views/BlogPostView";
@@ -38,12 +38,12 @@ export default async function PreviewPage({
     case "cms.homepage": {
       // The home page is built from the site bundle (snippet data); only the
       // draft's sections/order/titles differ, so overlay them onto live data.
-      const [bundle, projects] = await Promise.all([getSiteBundle(), getProjects()]);
+      const [bundle, projects, posts] = await Promise.all([getSiteBundle(), getProjects(), getBlogPosts()]);
       const merged: SiteBundle = {
         ...bundle,
         sections: (draft.sections as HomeSection[]) ?? bundle.sections,
       };
-      return <HomeView bundle={merged} projects={projects} />;
+      return <HomeView bundle={merged} projects={projects} posts={posts} />;
     }
     case "cms.blogpage":
       return <BlogPostView post={draft as unknown as BlogDetail} />;

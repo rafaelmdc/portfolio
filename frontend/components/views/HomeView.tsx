@@ -1,103 +1,52 @@
-import type {
-  SiteBundle,
-  HomeSection,
-  HomeSectionType,
-  ProjectListItem,
-} from "@/lib/types";
+import type { BlogListItem, ProjectDetail, ProjectListItem, SiteBundle } from "@/lib/types";
+import { buildTracks, fractionalYear } from "@/lib/genome";
+import { pickWork } from "@/lib/home";
+import NucleotideRain from "@/components/home/NucleotideRain";
+import Hero from "@/components/home/Hero";
+import GenomeBrowser from "@/components/home/GenomeBrowser";
+import Flagship from "@/components/home/Flagship";
+import Featured from "@/components/home/Featured";
+import GitLog from "@/components/home/GitLog";
+import Proof from "@/components/home/Proof";
+import Contact from "@/components/home/Contact";
 
-import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import Skills from "@/components/sections/Skills";
-import Timeline from "@/components/sections/Timeline";
-import Work from "@/components/sections/Work";
-import Research from "@/components/sections/Research";
-import Contact from "@/components/sections/Contact";
-import Gallery from "@/components/sections/Gallery";
-import Carousel from "@/components/sections/Carousel";
-
-type NavLink = { href: string; n: string; label: string };
-
-// Marker sections appear in the navbar (in order); gallery/carousel do not.
-const NAV_TYPES: HomeSectionType[] = [
-  "about",
-  "skills",
-  "timeline",
-  "work",
-  "research",
-  "contact",
-];
-const NAV_LABEL: Record<string, string> = {
-  about: "about",
-  skills: "skills",
-  timeline: "timeline",
-  work: "work",
-  research: "research",
-  contact: "contact",
-};
-
-/** The single-page landing site, shared by the live home page and CMS preview. */
+/** The home page (board `Main2`), shared by the live page and the CMS preview.
+    Every section without data is left out. */
 export default function HomeView({
   bundle,
   projects,
+  posts,
+  flagshipDetail = null,
 }: {
   bundle: SiteBundle;
   projects: ProjectListItem[];
+  posts: BlogListItem[];
+  /** Detail fields (problem, role, outcome, badges, cover) of the flagship. */
+  flagshipDetail?: ProjectDetail | null;
 }) {
-  // Fall back to a sensible default order if the CMS has no sections yet.
-  const sections: HomeSection[] =
-    bundle.sections && bundle.sections.length
-      ? bundle.sections
-      : (["about", "skills", "timeline", "work", "contact"] as HomeSectionType[]).map(
-          (type) => ({ id: type, type, value: {} }),
-        );
-
-  // Assign §-numbers + build the navbar from nav-eligible sections in order.
-  const num = new Map<string, number>();
-  const links: NavLink[] = [];
-  let n = 0;
-  for (const s of sections) {
-    if (NAV_TYPES.includes(s.type)) {
-      n += 1;
-      num.set(s.id, n);
-      links.push({
-        href: `#${s.type}`,
-        n: `§${n}`,
-        label: s.value.title || NAV_LABEL[s.type] || s.type,
-      });
-    }
-  }
-
-  function render(s: HomeSection) {
-    const i = num.get(s.id) ?? 0;
-    const title = s.value.title;
-    switch (s.type) {
-      case "about":
-        return <About key={s.id} bundle={bundle} num={i} title={title} />;
-      case "skills":
-        return <Skills key={s.id} bundle={bundle} num={i} title={title} />;
-      case "timeline":
-        return <Timeline key={s.id} bundle={bundle} num={i} title={title} />;
-      case "work":
-        return <Work key={s.id} projects={projects} num={i} title={title} />;
-      case "research":
-        return <Research key={s.id} bundle={bundle} num={i} title={title} />;
-      case "contact":
-        return <Contact key={s.id} bundle={bundle} num={i} title={title} />;
-      case "gallery":
-        return <Gallery key={s.id} section={s} />;
-      case "carousel":
-        return <Carousel key={s.id} section={s} />;
-      default:
-        return null;
-    }
-  }
+  const { flagship, featured, rest } = pickWork(projects);
+  const tracks = buildTracks(bundle, projects);
+  const now = fractionalYear(new Date().toISOString());
+  const fortunes = (bundle.fortunes ?? []).filter(Boolean);
+  const latest = posts.slice(0, 3);
 
   return (
-    <>
-      <main>
+    <main className="home">
+      <div className="hero-band" data-home="hero">
+        <NucleotideRain />
         <Hero bundle={bundle} />
-        {sections.map(render)}
-      </main>
-    </>
+        <section className="wrap genome">
+          <GenomeBrowser tracks={tracks} now={now} />
+          <p className="note d-only gb-note">click a feature · tracks come from the CV in the CMS</p>
+        </section>
+      </div>
+      {flagship ? (
+        <Flagship project={flagship} detail={flagshipDetail?.id === flagship.id ? flagshipDetail : null} />
+      ) : null}
+      {featured.length ? <Featured featured={featured} rest={rest} /> : null}
+      {latest.length || fortunes.length ? <GitLog posts={latest} fortunes={fortunes} /> : null}
+      {bundle.awards.length ? <Proof awards={bundle.awards} /> : null}
+      <Contact bundle={bundle} />
+    </main>
   );
 }
