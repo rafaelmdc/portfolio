@@ -56,9 +56,9 @@ export function getSiteBundle(): Promise<SiteBundle> {
 }
 
 const BLOG_FIELDS =
-  "intro,date,kind,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
+  "intro,date,kind,featured,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
 const BLOG_DETAIL_FIELDS =
-  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project";
+  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project,seo_title,search_description";
 const PROJECT_FIELDS =
   "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names," +
   "kind,category,status,flagship,end_date,card_caption";

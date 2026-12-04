@@ -10,6 +10,7 @@ const DATA_WEB_PORT = Number(process.env.DATA_WEB_PORT ?? 3102);
 const DATA_MOCK_PORT = Number(process.env.DATA_MOCK_PORT ?? 3103);
 const DATA_MOCK_URL = `http://127.0.0.1:${DATA_MOCK_PORT}`;
 const DATA_SPECS = /.*\.data\.spec\.ts/;
+const WRITING_DATA = /writing\.data\.spec\.ts/;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -68,6 +69,16 @@ export default defineConfig({
     {
       name: 'data-sets',
       testMatch: DATA_SPECS,
+      testIgnore: WRITING_DATA,
+      fullyParallel: false,
+      use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      // The data-sets pair has one active fixture set, so a second data spec
+      // file runs after the first instead of beside it.
+      name: 'data-sets-writing',
+      testMatch: WRITING_DATA,
+      dependencies: ['data-sets'],
       fullyParallel: false,
       use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
     },

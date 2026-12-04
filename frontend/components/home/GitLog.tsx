@@ -2,15 +2,10 @@ import Link from "next/link";
 import type { BlogListItem } from "@/lib/types";
 import { shortHash } from "@/lib/hash";
 import { postMeta } from "@/lib/home";
+import { KIND_COLOR, isKind, kindLabel } from "@/lib/writing";
 import Typed from "@/components/term/Typed";
 import Fortune from "@/components/home/Fortune";
 import type { SiteText } from "@/lib/text-defaults";
-
-const KIND_COLOR: Record<string, string> = {
-  essay: "var(--nC)",
-  til: "var(--nA)",
-  "field-note": "var(--nG)",
-};
 
 /** Writing as `git log --writing` (latest three posts), with the fortune box in
     the margin. Each half is left out when it has nothing to show. */
@@ -33,9 +28,9 @@ export default function GitLog({ posts, fortunes, t }: { posts: BlogListItem[]; 
                   <span className="h">{shortHash(w.id)}</span>
                   <span className="glog-t">
                     <span className="glog-title">{w.title}</span>
-                    {w.kind ? (
-                      <span className="ktag" style={{ color: KIND_COLOR[w.kind] ?? "var(--primary)" }}>
-                        {w.kind.replace(/-/g, " ")}
+                    {isKind(w.kind) ? (
+                      <span className="ktag" style={{ color: KIND_COLOR[w.kind] }}>
+                        {kindLabel(w.kind, t)}
                       </span>
                     ) : null}
                   </span>

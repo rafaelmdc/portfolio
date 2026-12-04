@@ -8,21 +8,83 @@
       "html_url": "http://localhost/why-a-pipeline-should-outlive-the-registry-that-built-it/",
       "first_published_at": "2026-11-08"
     },
-    "intro": "An essay on pipeline longevity.",
+    "intro": "What it takes for a generated workflow to stay understandable after the tool that generated it is gone.",
     "date": "2026-11-08",
     "reading_time_minutes": 8,
     "hero_thumb": null,
-    "card_thumb": null,
-    "card_lqip": null,
+    "card_thumb": {
+      "url": "/media/fixtures/cladewright.png",
+      "width": 800,
+      "height": 450,
+      "alt": "A clade tree"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/cladewright-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "A clade tree"
+    },
     "tag_names": [
-      "essay",
-      "nextflow"
+      "pipelines",
+      "reproducibility"
     ],
     "hero_image": null,
     "hero_lqip": null,
     "hero_caption": "",
-    "featured": false,
+    "featured": true,
     "body": [
+      {
+        "type": "paragraph",
+        "id": "blog-p1",
+        "value": {
+          "text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>",
+          "alignment": "left"
+        }
+      },
+      {
+        "type": "paragraph",
+        "id": "blog-p2",
+        "value": {
+          "text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>",
+          "alignment": "left"
+        }
+      },
+      {
+        "type": "heading",
+        "id": "blog-h1",
+        "value": {
+          "text": "A pipeline is a set of decisions",
+          "level": "h2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "id": "blog-p3",
+        "value": {
+          "text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>",
+          "alignment": "left"
+        }
+      },
+      {
+        "type": "code",
+        "id": "blog-code",
+        "value": {
+          "title": "",
+          "language": "text",
+          "style": "terminal",
+          "caption": "The same workflow, with every edge annotated by the rule that chose it.",
+          "code": "$ jq '.steps[] | {tool, because}' decisions.json\n{ \"tool\": \"STAR_ALIGN\", \"because\": \"splice-aware aligner required\" }"
+        }
+      },
+      {
+        "type": "callout",
+        "id": "blog-callout",
+        "value": {
+          "style": "info",
+          "title": "",
+          "text": "<p>A decision record does not need to be clever. A small JSON file next to main.nf is enough.</p>"
+        }
+      },
       {
         "type": "image",
         "id": "blog-img",
@@ -40,6 +102,27 @@
           "link_url": "",
           "open_in_new": false
         }
+      },
+      {
+        "type": "heading",
+        "id": "blog-h2",
+        "value": {
+          "text": "What outlive means in practice",
+          "level": "h2"
+        }
+      },
+      {
+        "type": "paragraph",
+        "id": "blog-p4",
+        "value": {
+          "text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2] A [^3] marker out of range stays text.</p>",
+          "alignment": "left"
+        }
+      },
+      {
+        "type": "quote",
+        "id": "blog-quote",
+        "value": "The product is not a screenshot of a graph."
       }
     ],
     "kind": "essay",
@@ -66,10 +149,20 @@
     "date": "2026-10-12",
     "reading_time_minutes": 3,
     "hero_thumb": null,
-    "card_thumb": null,
-    "card_lqip": null,
+    "card_thumb": {
+      "url": "/media/fixtures/disease-spread.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Spread over a network"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/disease-spread-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Spread"
+    },
     "tag_names": [
-      "field note",
+      "microbiome",
       "16S"
     ],
     "hero_image": null,
@@ -99,8 +192,8 @@
     "card_thumb": null,
     "card_lqip": null,
     "tag_names": [
-      "til",
-      "polyQ"
+      "polyQ",
+      "repeats"
     ],
     "hero_image": null,
     "hero_lqip": null,
@@ -108,6 +201,34 @@
     "featured": false,
     "body": [],
     "kind": "til",
+    "notes": [],
+    "related_project": null
+  },
+  {
+    "id": 4,
+    "title": "From chromatography to code",
+    "meta": {
+      "type": "cms.BlogPage",
+      "slug": "from-chromatography-to-code",
+      "html_url": "http://localhost/from-chromatography-to-code/",
+      "first_published_at": "2025-11-15"
+    },
+    "intro": "What the bench taught me that a terminal never would.",
+    "date": "2025-11-15",
+    "reading_time_minutes": 6,
+    "hero_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "bench",
+      "teaching"
+    ],
+    "hero_image": null,
+    "hero_lqip": null,
+    "hero_caption": "",
+    "featured": false,
+    "body": [],
+    "kind": "essay",
     "notes": [],
     "related_project": null
   }

@@ -47,7 +47,12 @@ export default async function PreviewPage({
       return <HomeView bundle={bundle} projects={projects} posts={posts} flagshipDetail={flagshipDetail} />;
     }
     case "cms.blogpage":
-      return <BlogPostView post={draft as unknown as BlogDetail} />;
+      return (
+        <BlogPostView
+          post={draft as unknown as BlogDetail}
+          t={textOf(await getSiteBundle().catch(() => null))}
+        />
+      );
     case "cms.portfolioprojectpage":
       return (
         <ProjectView

@@ -146,6 +146,18 @@ class TerminalFieldsTests(WagtailPageTestCase):
         self.assertEqual(listed["meta"]["search_description"], "Build pipelines with a record of why.")
         self.assertEqual(self.api(p)["meta"]["seo_title"], "COMENI, an auditable workspace")
 
+    def test_blog_api_serves_seo_and_featured_for_the_writing_pages(self):
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Post", slug="post", date=datetime.date(2025, 2, 1), featured=True,
+            seo_title="Post, for search", search_description="About the post."))
+        listed = self.client.get(
+            "/api/v2/pages/?type=cms.BlogPage&slug=post&fields=featured,seo_title,search_description"
+        ).json()["items"][0]
+        self.assertIs(listed["featured"], True)
+        self.assertEqual(listed["meta"]["seo_title"], "Post, for search")
+        self.assertEqual(listed["meta"]["search_description"], "About the post.")
+        self.assertEqual(self.api(post)["meta"]["seo_title"], "Post, for search")
+
     def test_section_and_code_block_new_values(self):
         p = self.project(body=[
             ("section", {

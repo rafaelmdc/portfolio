@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-/** The page's own status line, sticky at the bottom: `MODE  path  meta  NN%`.
+/** The page's own status line, sticky at the bottom: `MODE  path  meta  NN%`; `tone` picks the mode colour (read: blue, list: green).
     The percentage is the scroll position. CSS fades the bar out as the footer
     comes in, and hides it on phones (the phone layer has its own bar). */
-export default function PageBar({ mode, path, meta }: { mode: string; path: string; meta?: ReactNode }) {
+export default function PageBar({ mode, path, meta, tone = "read" }: { mode: string; path: string; meta?: ReactNode; tone?: "read" | "list" }) {
   const [pct, setPct] = useState(0);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function PageBar({ mode, path, meta }: { mode: string; path: stri
   }, []);
 
   return (
-    <div className="pagebar">
+    <div className={`pagebar ${tone}`}>
       <span className="pb-mode">{mode}</span>
       <span className="pb-path">{path}</span>
       <span className="pb-meta">{meta}</span>

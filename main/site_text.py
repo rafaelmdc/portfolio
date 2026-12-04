@@ -166,6 +166,58 @@ WORK = [
     ]),
 ]
 
+WRITING = [
+    ("Writing index", [
+        ("writing_cmd", "git log --oneline writing/", False),
+        ("writing_title", "Notes from the lab bench and the terminal", False),
+        ("writing_highlight", "and the terminal", False),
+        ("writing_lede", "Essays when I have an argument, field notes when I learned something the hard way, "
+                         "and TILs when it fits in a paragraph.", True),
+        ("writing_featured_label", "Featured essay", False),
+        ("writing_filter_aria", "Filter by kind", False),
+        ("writing_filter_all", "All", False),
+        ("writing_filter_essay", "Essays", False),
+        ("writing_filter_til", "TILs", False),
+        ("writing_filter_field_note", "Field notes", False),
+        ("writing_kind_essay", "essay", False),
+        ("writing_kind_til", "til", False),
+        ("writing_kind_field_note", "field note", False),
+        ("writing_year_tag", "tag", False),
+        ("writing_empty", "fatal: your current branch has no commits yet", False),
+        ("writing_empty_kind", "fatal: no {kind} commits on this branch", False),
+        ("writing_now_heading", "Now", False),
+        ("writing_feed_note", "Every entry is in the feed.", False),
+        ("writing_subscribe", "Subscribe", False),
+        ("writing_topics", "Topics", False),
+        ("writing_count", "{n} entries", False),
+        ("writing_count_one", "{n} entry", False),
+        ("writing_status_mode", "LIST", False),
+        ("writing_status_path", "~/writing/", False),
+        ("writing_status_meta", "{count} · git log", False),
+        ("writing_meta_title", "Writing — Rafael Correia", False),
+        ("writing_meta_description", "Notes on bioinformatics, pipelines, and data-driven biology.", True),
+        ("writing_feed_title", "Rafael Correia — Writing", False),
+        ("writing_feed_description", "Notes on bioinformatics, code, and data.", True),
+    ]),
+    ("Post", [
+        ("post_cmd", "less writing/{slug}.md", False),
+        ("post_read", "read", False),
+        ("post_footnotes", "footnotes", False),
+        ("post_note_ref_aria", "Footnote {n}", False),
+        ("post_note_back_aria", "Back to footnote {n} in the text", False),
+        ("post_callout", "note", False),
+        ("post_older", "Older", False),
+        ("post_newer", "Newer", False),
+        ("post_nav_aria", "More writing", False),
+        ("post_story", "Part of the {project} story", False),
+        ("post_story_link", "open case-study", False),
+        ("post_status_mode", "READ", False),
+        ("post_status_path", "writing/{slug}.md", False),
+        ("post_status_meta", "markdown · {minutes}", False),
+        ("post_meta_suffix", "— Rafael Correia", False),
+    ]),
+]
+
 CHROME = [
     ("Navigation", [
         ("site_handle", "rafael", False),
@@ -271,12 +323,40 @@ HELP = {
     "work_meta_description": "The description search engines and link previews show for the Work page.",
     "case_cmd": "Placeholder: {slug} is the project's URL name.",
     "case_clone": "The source button. Placeholder: {slug} is the project's URL name.",
+    "writing_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
+    "writing_filter_all": "The label of the filter that shows every post.",
+    "writing_kind_essay": "The coloured tag on an essay's row.",
+    "writing_kind_til": "The coloured tag on a TIL's row.",
+    "writing_kind_field_note": "The coloured tag on a field note's row.",
+    "writing_year_tag": "The word before the year on each year header (tag v2026).",
+    "writing_empty": "Shown when there are no posts at all.",
+    "writing_empty_kind": "Shown when a filter matches nothing. Placeholder: {kind} is the tag's label.",
+    "writing_now_heading": "The date of the Now note (from Site content) follows it.",
+    "writing_feed_note": "Sits before the Subscribe link, which goes to the RSS feed.",
+    "writing_count": "Placeholder: {n} is the number of posts shown.",
+    "writing_count_one": "Used when exactly one post is shown. Placeholder: {n}.",
+    "writing_status_meta": "Right side of the list's status line. Placeholder: {count} is the entry count text.",
+    "writing_meta_title": "The browser tab title of the Writing page.",
+    "writing_meta_description": "The description search engines and link previews show for the Writing page.",
+    "writing_feed_title": "The title feed readers show for the RSS feed.",
+    "writing_feed_description": "The description feed readers show for the RSS feed.",
+    "post_cmd": "Placeholder: {slug} is the post's URL name.",
+    "post_read": "The word after the reading time, e.g. '8 min read'. The unit itself is set under Home, with the writing texts.",
+    "post_footnotes": "The heading of the notes list on phones (shown after ##).",
+    "post_note_ref_aria": "Screen-reader label of a footnote number in the text. Placeholder: {n}.",
+    "post_note_back_aria": "Screen-reader label of the number on a note. Placeholder: {n}.",
+    "post_callout": "The label of a callout, shown after '!'.",
+    "post_story": "Placeholder: {project} is the related project's title. The card is hidden without one.",
+    "post_status_path": "Placeholder: {slug} is the post's URL name.",
+    "post_status_meta": "Placeholder: {minutes} is the reading time with its unit.",
+    "post_meta_suffix": "Added after a post's title in the browser tab. Blank for none. "
+                        "A post's own SEO title and description (Promote tab) win over its title and intro.",
     "project_meta_suffix": "Added after a project's title in the browser tab. Blank for none. "
                            "A project's own SEO title and description (Promote tab) win over its title and subtitle.",
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 
-TABS = [("Home", HOME), ("Work", WORK), ("Chrome", CHROME), ("Errors", ERRORS)]
+TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("Chrome", CHROME), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
 DEFAULTS = {name: default for name, default, _ in TEXT}
@@ -356,6 +436,7 @@ class SiteText(BaseGenericSetting):
             + _panels(HOME[5:]),
             heading="Home", help_text=PANEL_HELP),
         ObjectList(_panels(WORK), heading="Work", help_text=PANEL_HELP),
+        ObjectList(_panels(WRITING), heading="Writing", help_text=PANEL_HELP),
         ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
         ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])

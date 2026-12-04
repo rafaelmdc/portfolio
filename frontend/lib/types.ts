@@ -212,7 +212,7 @@ export type PageMeta = {
   slug: string;
   html_url: string;
   first_published_at: string;
-  /** Wagtail's built-in SEO fields; only on project pages here. */
+  /** Wagtail's built-in SEO fields; on project and blog pages. */
   seo_title?: string;
   search_description?: string;
 };
@@ -229,6 +229,7 @@ export type BlogListItem = {
   card_lqip: ImageRendition | null;
   tag_names: string[];
   kind?: string; // essay | til | field-note
+  featured?: boolean;
 };
 
 export type BlogDetail = BlogListItem & {

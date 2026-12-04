@@ -1,0 +1,223 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { useFixture } from './fixture';
+
+const fx = (set: string, name: string) => JSON.parse(readFileSync(join(__dirname, 'fixtures', set, `${name}.json`), 'utf8'));
+const site = fx('default', 'site');
+const posts = fx('default', 'blog');
+const t = site.text;
+const FIRST = posts[0].meta.slug;
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await useFixture(page, 'default');
+  await page.context().addCookies([{ name: 'rc_intro', value: '1', url: baseURL! }]);
+});
+
+const rows = (page: Page) => page.locator('.wrow');
+const chip = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true });
+const noHScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test('index: CMS prompt, title and lede, rows grouped under tag vYEAR headers', async ({ page }) => {
+  await page.goto('/blog');
+  await expect(page.locator('.prompt').first()).toHaveText(t.writing_cmd);
+  await expect(page.locator('h1')).toContainText(t.writing_title);
+  await expect(page.locator('.t-lede')).toHaveText(t.writing_lede);
+  await expect(rows(page)).toHaveCount(posts.length);
+  await expect(page.locator('.write-year-h')).toHaveText([`${t.writing_year_tag} v2026`, `${t.writing_year_tag} v2025`]);
+  await expect(page).toHaveTitle(t.writing_meta_title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.writing_meta_description);
+  expect(await noHScroll(page)).toBeLessThanOrEqual(0);
+});
+
+test('rows carry the coloured kind pill, a short hash and the date line', async ({ page }) => {
+  await page.goto('/blog');
+  const first = rows(page).first();
+  await expect(first.locator('.ktag')).toHaveText(t.writing_kind_essay);
+  await expect(first.locator('.wrow-title')).toHaveText(posts[0].title);
+  await expect(first.locator('.wrow-m .meta')).toContainText('Nov · 8 min');
+  await expect(first.locator('.wrow-m .meta')).toContainText(/[0-9a-f]{7}/);
+  const colours = await page.evaluate(() => {
+    const c = (k: string) =>
+      getComputedStyle([...document.querySelectorAll('.wrow .ktag')].find((e) => e.textContent === k)!).color;
+    return [c('essay'), c('til'), c('field note')];
+  });
+  expect(new Set(colours).size).toBe(3);
+});
+
+test('kind filter narrows, is linkable and survives a reload', async ({ page }) => {
+  await page.goto('/blog');
+  await expect(chip(page, t.writing_filter_all)).toHaveAttribute('aria-pressed', 'true');
+  await chip(page, t.writing_filter_til).click();
+  await expect(page).toHaveURL(/\?kind=til$/);
+  await expect(chip(page, t.writing_filter_til)).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText('polyQ');
+  await expect(page.locator('.pagebar .pb-meta')).toContainText('1 entry');
+  await page.reload();
+  await expect(chip(page, t.writing_filter_til)).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows(page)).toHaveCount(1);
+  await chip(page, t.writing_filter_all).click();
+  await expect(page).not.toHaveURL(/kind/);
+  await expect(rows(page)).toHaveCount(posts.length);
+});
+
+test('kind filter on /blog: the server renders it from the URL, junk shows all', async ({ request, page }) => {
+  const html = await (await request.get('/blog?kind=field-note')).text();
+  expect(html).toContain('What 33 public 16S cohorts');
+  expect(html.match(/class="wrow"/g)).toHaveLength(1);
+  await page.goto('/blog?kind=nope');
+  await expect(chip(page, t.writing_filter_all)).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows(page)).toHaveCount(posts.length);
+});
+
+test('the Now aside and topics come from the CMS; the feed link is there', async ({ page }) => {
+  await page.goto('/blog');
+  const now = page.locator('.now-card');
+  await expect(now).toContainText(site.now.text);
+  await expect(now).toContainText(`${t.writing_now_heading} · Dec 2026`);
+  await expect(page.locator('.write-aside a[href="/blog/feed.xml"]')).toHaveText(`${t.writing_subscribe} →`);
+  await expect(page.locator('.write-aside')).toContainText(new RegExp(`${t.writing_topics}: .*pipelines`));
+});
+
+test('the featured essay card quotes the post (desktop) and links to it', async ({ page }, info) => {
+  await page.goto('/blog');
+  const card = page.locator('.feat-card');
+  await expect(card).toHaveAttribute('href', `/blog/${FIRST}`);
+  await expect(card).toContainText(posts[0].title);
+  if (info.project.name === 'phone') await expect(card.locator('.feat-quote')).toBeHidden();
+  else {
+    await expect(card.locator('.feat-quote')).toContainText('The product is not a screenshot of a graph.');
+    await expect(card.locator('.feat-quote')).toContainText(t.writing_featured_label);
+  }
+});
+
+test('desktop shows the list status line and the minimap; phones show neither, but keep Now', async ({ page }, info) => {
+  await page.goto('/blog');
+  const phone = info.project.name === 'phone';
+  await expect(page.locator('.pagebar')).toBeVisible({ visible: !phone });
+  await expect(page.locator('.minimap')).toBeVisible({ visible: !phone });
+  if (!phone) {
+    await expect(page.locator('.pagebar .pb-mode')).toHaveText(t.writing_status_mode);
+    await expect(page.locator('.pagebar .pb-path')).toHaveText(t.writing_status_path);
+    await expect(page.locator('.pagebar .pb-meta')).toHaveText(`${posts.length} entries · git log`);
+    await expect(page.locator('.minimap .meta')).toHaveText(t.minimap_label);
+  }
+  await expect(page.locator('.now-card')).toBeVisible();
+});
+
+test('RSS feed still valid, with the CMS title and one item per post', async ({ request }) => {
+  const res = await request.get('/blog/feed.xml');
+  expect(res.ok()).toBe(true);
+  expect(res.headers()['content-type']).toContain('application/rss+xml');
+  const xml = await res.text();
+  expect(xml.startsWith('<?xml')).toBe(true);
+  expect(xml).toContain(`<title>${t.writing_feed_title}</title>`);
+  expect(xml).toContain(`<description>${t.writing_feed_description}</description>`);
+  expect(xml.match(/<item>/g)).toHaveLength(posts.length);
+  expect(xml.match(/<\/item>/g)).toHaveLength(posts.length);
+  expect(xml.endsWith('</rss>')).toBe(true);
+});
+
+test('post: prompt, typed-title text, meta row and the CMS metadata fallback', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  await expect(page.locator('.post-head .prompt')).toHaveText(t.post_cmd.replace('{slug}', FIRST));
+  await expect(page.locator('.post-head .prompt')).toHaveAttribute('href', '/blog');
+  await expect(page.locator('h1')).toHaveText(posts[0].title);
+  await expect(page.locator('.post-meta')).toContainText('Nov 2026');
+  await expect(page.locator('.post-meta')).toContainText(`8 ${t.date_minutes} ${t.post_read}`);
+  await expect(page.locator('.post-meta')).toContainText('pipelines · reproducibility');
+  await expect(page).toHaveTitle(`${posts[0].title} ${t.post_meta_suffix}`);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', posts[0].intro);
+  expect(await noHScroll(page)).toBeLessThanOrEqual(0);
+});
+
+test('post: [^n] markers become links to numbered notes, out-of-range ones stay text', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const ref1 = page.locator('a.fnref[href="#fn-1"]');
+  await expect(ref1).toHaveCount(1);
+  await expect(ref1).toHaveAttribute('id', 'ref-1');
+  await expect(ref1).toHaveAttribute('aria-label', t.post_note_ref_aria.replace('{n}', '1'));
+  await expect(page.locator('#fn-1')).toContainText(posts[0].notes[0]);
+  await expect(page.locator('#fn-2')).toContainText(posts[0].notes[1]);
+  await expect(page.locator('#fn-1 a.n')).toHaveAttribute('href', '#ref-1');
+  await expect(page.locator('.post-body')).toContainText('[^3]');
+  const ids = await page.locator('[id^="ref-"]').evaluateAll((els) => els.map((e) => e.id));
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
+test('phone shows the footnotes section, desktop shows sidenotes', async ({ page }, info) => {
+  await page.goto(`/blog/${FIRST}`);
+  const notes = page.locator('.post-notes');
+  await expect(notes).toBeVisible();
+  await expect(page.locator('#fn-1')).toBeVisible();
+  const title = page.locator('.fn-title');
+  if (info.project.name === 'phone') {
+    await expect(title).toBeVisible();
+    await expect(title).toHaveText(t.post_footnotes);
+    const before = await title.evaluate((e) => getComputedStyle(e, '::before').content);
+    expect(before).toContain('##');
+    // the notes sit below the text
+    const [a, b] = await Promise.all([page.locator('.post-body').boundingBox(), notes.boundingBox()]);
+    expect(b!.y).toBeGreaterThan(a!.y + a!.height - 2);
+  } else {
+    await expect(title).toBeHidden();
+    // a sidenote: beside the article, not under it
+    const [a, b] = await Promise.all([page.locator('.post-body').boundingBox(), notes.boundingBox()]);
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width - 2);
+  }
+});
+
+test('hovering or focusing a reference lights its note', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'sidenote highlight is a desktop feature');
+  await page.goto(`/blog/${FIRST}`);
+  const note = page.locator('#fn-1');
+  const rest = await note.evaluate((e) => getComputedStyle(e).backgroundColor);
+  await page.locator('a.fnref[href="#fn-1"]').hover();
+  await expect.poll(() => note.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(rest);
+  await expect(page.locator('#fn-2')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.mouse.move(5, 5);
+  await expect.poll(() => note.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(rest);
+  await page.locator('a.fnref[href="#fn-2"]').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect.poll(() => page.locator('#fn-2').evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(rest);
+});
+
+test('post body: ! note callout, pull quote, jq block caption, h2 with an id for the minimap', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  await expect(page.locator('.callout-k')).toHaveText(`! ${t.post_callout}`);
+  await expect(page.locator('.callout')).toContainText('A decision record does not need to be clever');
+  await expect(page.locator('.prose blockquote')).toHaveText('The product is not a screenshot of a graph.');
+  await expect(page.locator('figcaption', { hasText: 'every edge annotated' })).toBeVisible();
+  await expect(page.locator('.prose h2[id]').first()).toHaveText('A pipeline is a set of decisions');
+});
+
+test('post without notes has no footnotes section', async ({ page }) => {
+  await page.goto('/blog/counting-polyq-tracts-without-fooling-yourself');
+  await expect(page.locator('.post-notes')).toHaveCount(0);
+  await expect(page.locator('.fn-title')).toHaveCount(0);
+  await expect(page.locator('.post-story')).toHaveCount(0);
+});
+
+test('post: the read status line, the pager and the story card come from the CMS', async ({ page }, info) => {
+  await page.goto(`/blog/${FIRST}`);
+  if (info.project.name !== 'phone') {
+    await expect(page.locator('.pagebar .pb-mode')).toHaveText(t.post_status_mode);
+    await expect(page.locator('.pagebar .pb-path')).toHaveText(t.post_status_path.replace('{slug}', FIRST));
+    await expect(page.locator('.pagebar .pb-meta')).toHaveText(`markdown · 8 ${t.date_minutes}`);
+    await expect(page.locator('.minimap')).toBeVisible();
+  }
+  // newest post: only an "older" link
+  const nav = page.getByRole('navigation', { name: t.post_nav_aria });
+  await expect(nav.locator('a')).toHaveCount(1);
+  await expect(nav).toContainText(`← ${t.post_older}`);
+  await expect(nav).toContainText(posts[1].title);
+  await expect(page.locator('.post-story-t')).toHaveText('Part of the COMENI story');
+  await expect(page.locator('.post-story a')).toHaveText(t.post_story_link);
+  await expect(page.locator('.post-story a')).toHaveAttribute('href', '/portfolio/comeni');
+  await page.goto(`/blog/${posts[1].meta.slug}`);
+  await expect(page.locator('.post-story')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: t.post_nav_aria }).locator('a')).toHaveCount(2);
+});

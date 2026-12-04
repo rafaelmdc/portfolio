@@ -2,6 +2,12 @@ import type { StreamBlock, ImageRendition } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
 import CodeBlock from "./CodeBlock";
 import Technical from "./Technical";
+import Callout from "./Callout";
+import { splitFootnotes } from "@/lib/footnotes";
+
+/** Footnotes of a post: how many notes it has (so `[^n]` markers can link) and
+    the screen-reader label of a marker. `seen` is shared by every nested list. */
+export type Footnotes = { count: number; label: (n: number) => string; seen: Set<number> };
 
 /* ---------- helpers ---------- */
 function embedSrc(url: string): string | null {
@@ -65,14 +71,7 @@ function ImageBlock({ value }: { value: Record<string, unknown> }) {
   );
 }
 
-const CALLOUT: Record<string, string> = {
-  info: "border-sky bg-sky",
-  tip: "border-mint bg-mint",
-  warn: "border-peach bg-peach",
-  note: "border-hl bg-hl",
-};
-
-function block(b: StreamBlock): React.ReactNode {
+function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
   const v = b.value as Record<string, unknown>;
   switch (b.type) {
     case "heading": {
@@ -80,7 +79,7 @@ function block(b: StreamBlock): React.ReactNode {
       const size =
         Tag === "h2" ? "text-[30px]" : Tag === "h3" ? "text-[24px]" : "text-[20px]";
       return (
-        <Tag className={`mb-3 mt-8 font-display font-medium ${size}`}>
+        <Tag id={`h-${b.id}`} className={`mb-3 mt-8 font-display font-medium ${size}`}>
           {v.text as string}
         </Tag>
       );
@@ -90,7 +89,11 @@ function block(b: StreamBlock): React.ReactNode {
         <div
           className="rich my-2"
           style={{ textAlign: (v.alignment as CanvasTextAlign) || "left" }}
-          dangerouslySetInnerHTML={{ __html: v.text as string }}
+          dangerouslySetInnerHTML={{
+            __html: notes
+              ? splitFootnotes(v.text as string, notes.count, { seen: notes.seen, label: notes.label }).html
+              : (v.text as string),
+          }}
         />
       );
     case "image":
@@ -129,12 +132,7 @@ function block(b: StreamBlock): React.ReactNode {
       );
     }
     case "callout":
-      return (
-        <div className={`my-6 rounded-xl border-l-4 p-4 ${CALLOUT[(v.style as string) || "info"]}`}>
-          {v.title ? <p className="mb-1 font-display text-[17px] font-medium">{v.title as string}</p> : null}
-          <div className="rich" dangerouslySetInnerHTML={{ __html: v.text as string }} />
-        </div>
-      );
+      return <Callout style={(v.style as string) || "info"} title={(v.title as string) || ""} html={v.text as string} />;
     case "code":
       return <CodeBlock value={v} />;
     case "button":
@@ -177,7 +175,7 @@ function block(b: StreamBlock): React.ReactNode {
       if (v.collapsed) {
         return (
           <Technical id={`section-${b.id}`} title={title} summary={summary}>
-            <StreamField blocks={inner} />
+            <StreamField blocks={inner} notes={notes} />
           </Technical>
         );
       }
@@ -191,7 +189,7 @@ function block(b: StreamBlock): React.ReactNode {
         <div className={`my-6 rounded-2xl ${bg} ${bg ? "p-6" : ""}`}>
           {title ? <h2 className="t-section mb-2">{title}</h2> : null}
           {summary ? <p className="t-small mb-3">{summary}</p> : null}
-          <StreamField blocks={inner} />
+          <StreamField blocks={inner} notes={notes} />
         </div>
       );
     }
@@ -248,13 +246,13 @@ function block(b: StreamBlock): React.ReactNode {
   }
 }
 
-export default function StreamField({ blocks }: { blocks: StreamBlock[] }) {
+export default function StreamField({ blocks, notes }: { blocks: StreamBlock[]; notes?: Footnotes }) {
   if (!blocks?.length) return null;
   return (
     <>
       {blocks.map((b) => (
         <div key={b.id} id={b.id}>
-          {block(b)}
+          {block(b, notes)}
         </div>
       ))}
     </>
