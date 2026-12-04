@@ -9,6 +9,7 @@ from .validators import validate_image_file
 from modelcluster.models import ClusterableModel
 from modelcluster.fields import ParentalKey
 from wagtail import blocks
+from wagtail.blocks import PageChooserBlock
 from wagtail.admin.panels import (
     FieldPanel,
     MultiFieldPanel,
@@ -24,6 +25,22 @@ class UsesItemBlock(blocks.StructBlock):
     name = blocks.CharBlock(help_text="Tool / app / piece of gear.")
     detail = blocks.CharBlock(required=False, help_text="Optional short note.")
     url = blocks.URLBlock(required=False, help_text="Optional link.")
+    projects = blocks.ListBlock(
+        PageChooserBlock(page_type="cms.PortfolioProjectPage"),
+        required=False,
+        help_text="Projects that use this item.",
+    )
+    this_site = blocks.BooleanBlock(
+        required=False, default=False, help_text="Mark as used to build this site."
+    )
+
+
+class NeofetchRowBlock(blocks.StructBlock):
+    key = blocks.CharBlock(max_length=20)
+    value = blocks.CharBlock(max_length=60)
+
+    class Meta:
+        label = "Row"
 
 
 class UsesCategoryBlock(blocks.StructBlock):
@@ -62,6 +79,10 @@ class Education(models.Model):
     start_year = models.PositiveIntegerField()
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
     blurb = models.TextField(blank=True)
+    short_label = models.CharField(
+        max_length=40, blank=True,
+        help_text='Genome-browser label, e.g. "BSc Biology". Falls back to the title.',
+    )
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -81,6 +102,7 @@ class Education(models.Model):
             heading="Years",
         ),
         FieldPanel("blurb"),
+        FieldPanel("short_label"),
         FieldPanel("order"),
     ]
 
@@ -92,6 +114,10 @@ class Experience(ClusterableModel):
     start_year = models.PositiveIntegerField()
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
     blurb = models.TextField(blank=True)
+    short_label = models.CharField(
+        max_length=40, blank=True,
+        help_text='Genome-browser label, e.g. "i3S · polyQ". Falls back to the company.',
+    )
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -112,6 +138,7 @@ class Experience(ClusterableModel):
         ),
         FieldPanel("blurb"),
         InlinePanel("bullets", heading="Bullet points", label="Bullet"),
+        FieldPanel("short_label"),
         FieldPanel("order"),
     ]
 
@@ -341,6 +368,23 @@ class SiteContent(BaseGenericSetting):
         on_delete=models.SET_NULL, related_name="+",
     )
 
+    # ---- Now and personality ----
+    location = models.CharField(max_length=60, blank=True, default="Porto, PT")
+    now = models.TextField(
+        max_length=280, blank=True, help_text="What you are doing now. Empty hides the Now line."
+    )
+    now_updated = models.DateField(null=True, blank=True)
+    fortunes = StreamField(
+        [("fact", blocks.TextBlock())],
+        blank=True, use_json_field=True,
+        help_text="Short biology facts for the fortune box. Empty hides the box.",
+    )
+    neofetch = StreamField(
+        [("row", NeofetchRowBlock())],
+        blank=True, use_json_field=True,
+        help_text="Neofetch rows. Uptime and Projects are computed automatically.",
+    )
+
     # ---- /uses page ----
     uses_intro = models.CharField(
         max_length=250, blank=True,
@@ -349,6 +393,7 @@ class SiteContent(BaseGenericSetting):
         [("category", UsesCategoryBlock())],
         blank=True, use_json_field=True,
         help_text="Tools/gear grouped by category, shown on /uses.")
+    uses_updated = models.DateField(null=True, blank=True)
 
     # Grouped into tabs to keep this (large) settings model manageable.
     identity_panels = [
@@ -433,9 +478,22 @@ class SiteContent(BaseGenericSetting):
         ),
     ]
 
+    personality_panels = [
+        MultiFieldPanel(
+            [
+                FieldPanel("location"),
+                FieldPanel("now"),
+                FieldPanel("now_updated"),
+                FieldPanel("fortunes"),
+                FieldPanel("neofetch"),
+            ],
+            heading="Now and personality",
+        ),
+    ]
+
     uses_panels = [
         MultiFieldPanel(
-            [FieldPanel("uses_intro"), FieldPanel("uses")],
+            [FieldPanel("uses_intro"), FieldPanel("uses_updated"), FieldPanel("uses")],
             heading="/uses page",
         ),
     ]
@@ -457,6 +515,7 @@ class SiteContent(BaseGenericSetting):
             ObjectList(hero_panels, heading="Hero"),
             ObjectList(about_panels, heading="About & Skills"),
             ObjectList(contact_panels, heading="Contact"),
+            ObjectList(personality_panels, heading="Now"),
             ObjectList(uses_panels, heading="/uses"),
             ObjectList(cv_panels, heading="CV"),
         ]
@@ -546,8 +605,17 @@ class Publication(models.Model):
     ]
 
 
+SKILL_GROUP_CHOICES = [
+    ("computational", "Computational"),
+    ("biology", "Biology"),
+]
+
+
 class Skill(Timestamped):
     name = models.CharField(max_length=80)
+    group = models.CharField(
+        max_length=20, choices=SKILL_GROUP_CHOICES, default="computational",
+    )
     description = models.CharField(max_length=240, blank=True)
     order = models.PositiveIntegerField(default=0, db_index=True)
     active = models.BooleanField(default=True)
@@ -567,6 +635,7 @@ class Skill(Timestamped):
 
     panels = [
         FieldPanel("name"),
+        FieldPanel("group"),
         FieldPanel("description"),
         FieldPanel("icon"),
         FieldPanel("order"),

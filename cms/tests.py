@@ -1,3 +1,191 @@
-from django.test import TestCase
+import datetime
+import shutil
+import tempfile
 
-# Create your tests here.
+from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+from django.test import override_settings
+
+from wagtail.documents import get_document_model
+from wagtail.models import Page, Site
+from wagtail.test.utils import WagtailPageTestCase
+
+from cms.content_sync import page_to_dict, upsert_page
+from cms.models import (
+    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage,
+)
+
+MEDIA = tempfile.mkdtemp(prefix="cms-tests-media-")
+
+
+def tearDownModule():
+    shutil.rmtree(MEDIA, ignore_errors=True)
+
+
+def make_doc(name, title=None):
+    Document = get_document_model()
+    doc = Document(title=title or name)
+    doc.file.save(name, ContentFile(b"x"), save=False)
+    doc.save()
+    return doc
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class TerminalFieldsTests(WagtailPageTestCase):
+    def setUp(self):
+        home = HomePage.objects.first()
+        if home is None:
+            home = HomePage(title="Home", slug="home-t")
+            Page.get_first_root_node().add_child(instance=home)
+        # The pages API only serves pages under a Site's root page.
+        Site.objects.update(root_page=home)
+        self.portfolio = PortfolioIndexPage.objects.first() or home.add_child(
+            instance=PortfolioIndexPage(title="Work", slug="work-t")
+        )
+        self.blog_index = BlogIndexPage.objects.first() or home.add_child(
+            instance=BlogIndexPage(title="Writing", slug="writing-t")
+        )
+
+    def project(self, **kw):
+        kw.setdefault("title", "COMENI")
+        kw.setdefault("slug", "comeni")
+        return self.portfolio.add_child(instance=PortfolioProjectPage(**kw))
+
+    def api(self, page):
+        res = self.client.get(f"/api/v2/pages/{page.pk}/")
+        self.assertEqual(res.status_code, 200)
+        return res.json()
+
+    def test_project_api_exposes_card_fields(self):
+        video = make_doc("loop.mp4")
+        p = self.project(
+            kind="Pipelines and tools", category="Tools", status="alpha",
+            status_note="local construction works", role="product and technical lead",
+            flagship=True, date=datetime.date(2025, 1, 5),
+            end_date=datetime.date(2025, 9, 1), card_caption="Fig. repeat length",
+            badges=[("badge", {"key": "emits", "value": "nextflow", "planned": False})],
+            cover_video=video, cover_video_label="0:40 · building counts",
+        )
+        data = self.api(p)
+        self.assertEqual(data["kind"], "Pipelines and tools")
+        self.assertEqual(data["category"], "Tools")
+        self.assertEqual(data["status"], "alpha")
+        self.assertEqual(data["status_note"], "local construction works")
+        self.assertEqual(data["role"], "product and technical lead")
+        self.assertIs(data["flagship"], True)
+        self.assertEqual(data["end_date"], "2025-09-01")
+        self.assertEqual(data["card_caption"], "Fig. repeat length")
+        self.assertEqual(
+            data["badges"], [{"key": "emits", "value": "nextflow", "planned": False}]
+        )
+        self.assertEqual(data["cover_video"]["url"], video.url)
+        self.assertEqual(data["cover_video"]["mime"], "video/mp4")
+        self.assertEqual(data["cover_video_label"], "0:40 · building counts")
+
+    def test_project_without_new_fields_still_serializes(self):
+        data = self.api(self.project())
+        self.assertEqual(data["kind"], "")
+        self.assertIs(data["flagship"], False)
+        self.assertEqual(data["badges"], [])
+        self.assertIsNone(data["end_date"])
+        self.assertIsNone(data["cover_video"])
+
+    def test_cover_video_rejects_non_video(self):
+        # Page.save() runs full_clean(), so a bad video cannot even be saved.
+        p = PortfolioProjectPage(title="X", slug="x", cover_video=make_doc("paper.pdf"))
+        with self.assertRaises(ValidationError) as ctx:
+            p.full_clean(exclude=["path", "depth"])
+        self.assertIn("cover_video", ctx.exception.message_dict)
+        p.cover_video = make_doc("ok.webm")
+        p.full_clean(exclude=["path", "depth"])
+
+    def test_blog_notes_and_related_project(self):
+        project = self.project()
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Post", slug="post", date=datetime.date(2025, 2, 1),
+            kind="field-note", related_project=project,
+            notes=[("note", "one"), ("note", "two")],
+        ))
+        data = self.api(post)
+        self.assertEqual(data["kind"], "field-note")
+        self.assertEqual(data["notes"], ["one", "two"])
+        self.assertEqual(data["related_project"]["title"], "COMENI")
+        self.assertEqual(data["related_project"]["slug"], "comeni")
+        self.assertIn("card_thumb", data["related_project"])
+        project.unpublish()
+        self.assertIsNone(self.api(post)["related_project"])
+
+    def test_blog_defaults(self):
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Plain", slug="plain", date=datetime.date(2025, 2, 1)))
+        data = self.api(post)
+        self.assertEqual(data["kind"], "essay")
+        self.assertEqual(data["notes"], [])
+        self.assertIsNone(data["related_project"])
+
+    def test_section_and_code_block_new_values(self):
+        p = self.project(body=[
+            ("section", {
+                "background": "none", "title": "The architecture",
+                "summary": "for readers who want the internals", "collapsed": True,
+                "inner": [("code", {
+                    "title": "", "language": "text", "style": "terminal",
+                    "caption": "Fig. 2 · contracts become edges", "code": "a -> b",
+                })],
+            }),
+        ])
+        body = self.api(p)["body"]
+        section = body[0]["value"]
+        self.assertIs(section["collapsed"], True)
+        self.assertEqual(section["title"], "The architecture")
+        self.assertEqual(section["summary"], "for readers who want the internals")
+        self.assertEqual(
+            section["inner"][0]["value"]["caption"], "Fig. 2 · contracts become edges"
+        )
+
+    def test_content_sync_round_trips_new_fields(self):
+        video = make_doc("loop.mp4")
+        project = self.project(
+            kind="Tool", category="Tools", status="alpha", status_note="n",
+            role="lead", flagship=True, date=datetime.date(2025, 1, 5),
+            end_date=datetime.date(2025, 9, 1), card_caption="cap",
+            badges=[("badge", {"key": "k8s", "value": "batch", "planned": True})],
+            cover_video=video, cover_video_label="0:40",
+        )
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Post", slug="post", date=datetime.date(2025, 2, 1),
+            kind="til", related_project=project,
+            notes=[("note", "one"), ("note", "two")],
+        ))
+        pdata = page_to_dict(project, "portfolio")
+        bdata = page_to_dict(post, "blog")
+        self.assertEqual(bdata["related_project"], {"slug": "comeni"})
+        self.assertEqual(pdata["end_date"], "2025-09-01")
+
+        post.delete()
+        project.delete()
+        warnings = []
+        new_project, _ = upsert_page(pdata, True, warnings.append)
+        new_post, _ = upsert_page(bdata, True, warnings.append)
+        self.assertEqual(warnings, [])
+        new_project = PortfolioProjectPage.objects.get(pk=new_project.pk)
+        for f in ("kind", "category", "status", "status_note", "role", "flagship",
+                  "end_date", "card_caption", "cover_video_label"):
+            self.assertEqual(getattr(new_project, f), getattr(project, f), f)
+        self.assertEqual(new_project.cover_video_id, video.pk)
+        self.assertEqual(
+            [b.value["key"] for b in new_project.badges], ["k8s"]
+        )
+        self.assertIs(new_project.badges[0].value["planned"], True)
+        new_post = BlogPage.objects.get(pk=new_post.pk)
+        self.assertEqual(new_post.kind, "til")
+        self.assertEqual([n.value for n in new_post.notes], ["one", "two"])
+        self.assertEqual(new_post.related_project_id, new_project.pk)
+
+        # missing slug imports as null with exactly one warning
+        new_post.delete()
+        new_project.delete()
+        warnings = []
+        again, _ = upsert_page(bdata, True, warnings.append)
+        self.assertIsNone(BlogPage.objects.get(pk=again.pk).related_project)
+        self.assertEqual(len(warnings), 1)

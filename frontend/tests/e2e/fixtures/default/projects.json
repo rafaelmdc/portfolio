@@ -29,7 +29,32 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Pipelines and tools",
+    "category": "Tools",
+    "status": "alpha",
+    "flagship": true,
+    "end_date": null,
+    "card_caption": "Fig. · the run graph, one edge per contract",
+    "status_note": "local construction works",
+    "role": "product and technical lead",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "nextflow",
+        "planned": false
+      },
+      {
+        "key": "k8s",
+        "value": "batch",
+        "planned": true
+      }
+    ],
+    "cover_video": {
+      "url": "/media/documents/comeni-loop.mp4",
+      "mime": "video/mp4"
+    },
+    "cover_video_label": "0:40 · building RNA-seq counts"
   },
   {
     "id": 5,
@@ -63,7 +88,24 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Pipelines and tools",
+    "category": "Tools",
+    "status": "stable",
+    "flagship": false,
+    "end_date": "2025-12-01",
+    "card_caption": "Fig. · pipeline pair, DAG view",
+    "status_note": "in use",
+    "role": "author",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "nextflow",
+        "planned": false
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 6,
@@ -95,7 +137,18 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Study",
+    "category": "Microbiome",
+    "status": "",
+    "flagship": false,
+    "end_date": "2025-09-01",
+    "card_caption": "Fig. · shared taxa across 33 cohorts",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 7,
@@ -129,7 +182,24 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Library",
+    "category": "Genomes",
+    "status": "beta",
+    "flagship": false,
+    "end_date": null,
+    "card_caption": "Fig. · repeat length by lineage",
+    "status_note": "API settling",
+    "role": "maintainer",
+    "badges": [
+      {
+        "key": "lang",
+        "value": "rust",
+        "planned": false
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 8,
@@ -161,7 +231,18 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Study",
+    "category": "Outreach",
+    "status": "",
+    "flagship": false,
+    "end_date": "2026-02-01",
+    "card_caption": "Fig. · spread over the rail network",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 9,
@@ -195,7 +276,24 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Tool",
+    "category": "Genomes",
+    "status": "alpha",
+    "flagship": false,
+    "end_date": null,
+    "card_caption": "Fig. · clade tree layout",
+    "status_note": "prototype",
+    "role": "author",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "newick",
+        "planned": true
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 10,
@@ -225,7 +323,18 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Study",
+    "category": "Microbiome",
+    "status": "",
+    "flagship": false,
+    "end_date": "2025-12-01",
+    "card_caption": "Fig. · allergy cohort ordination",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
   },
   {
     "id": 11,
@@ -257,6 +366,17 @@
     "outcome": "",
     "external_url": "",
     "github_url": "",
-    "body": []
+    "body": [],
+    "kind": "Essay",
+    "category": "Outreach",
+    "status": "",
+    "flagship": false,
+    "end_date": "2024-12-01",
+    "card_caption": "",
+    "status_note": "",
+    "role": "",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
   }
 ]

@@ -6,7 +6,7 @@ from django.dispatch import receiver
 from wagtail.documents.models import Document
 
 # whitelist of allowed document extensions (lowercase)
-ALLOWED_DOC_EXT = {".pdf", ".docx", ".txt", ".xlsx", ".pptx"}
+ALLOWED_DOC_EXT = {".pdf", ".docx", ".txt", ".xlsx", ".pptx", ".mp4", ".webm"}
 MAX_DOC_UPLOAD_MB = 10
 
 

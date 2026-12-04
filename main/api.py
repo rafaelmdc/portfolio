@@ -89,6 +89,7 @@ def _education(e):
     return {
         "title": e.title, "institution": e.institution, "location": e.location,
         "start_year": e.start_year, "end_year": e.end_year, "blurb": e.blurb,
+        "short_label": e.short_label or e.title,
     }
 
 
@@ -97,6 +98,7 @@ def _experience(x):
         "role": x.role, "company": x.company, "location": x.location,
         "start_year": x.start_year, "end_year": x.end_year, "blurb": x.blurb,
         "bullets": [b.text for b in x.bullets.all()],
+        "short_label": x.short_label or x.company,
     }
 
 
@@ -126,6 +128,16 @@ def _live_projects_count():
     return PortfolioProjectPage.objects.live().public().count()
 
 
+def _live_project(page):
+    """{title, slug} for a published, public project page; otherwise None."""
+    if page is None:
+        return None
+    from cms.models import PortfolioProjectPage
+
+    live = PortfolioProjectPage.objects.live().public().filter(pk=page.pk).first()
+    return {"title": live.title, "slug": live.slug} if live else None
+
+
 def _uses(sc):
     """Serialise the /uses StreamField into clean category/item objects."""
     if not sc or not sc.uses:
@@ -142,6 +154,10 @@ def _uses(sc):
                     "name": str(it.get("name", "")),
                     "detail": str(it.get("detail", "")),
                     "url": str(it.get("url", "")),
+                    "projects": [
+                        p for p in map(_live_project, it.get("projects") or []) if p
+                    ],
+                    "this_site": bool(it.get("this_site", False)),
                 }
                 for it in v.get("items", [])
             ],
@@ -179,7 +195,8 @@ class SiteBundleView(APIView):
                 "home_profile": _img(sc.home_profile) if sc else None,
             },
             "skills": [
-                {"name": s.name, "description": s.description, "icon": s.icon}
+                {"name": s.name, "description": s.description, "icon": s.icon,
+                 "group": s.group}
                 for s in Skill.objects.filter(active=True).order_by("order", "id")
             ],
             "education": [_education(e) for e in Education.objects.all()],
@@ -234,7 +251,21 @@ class SiteBundleView(APIView):
             "uses": {
                 "intro": (sc.uses_intro if sc else "") or "",
                 "categories": _uses(sc),
+                "updated": sc.uses_updated.isoformat() if sc and sc.uses_updated else None,
             },
+            "location": (sc.location if sc else "Porto, PT") or "",
+            "now": (
+                {
+                    "text": sc.now,
+                    "updated": sc.now_updated.isoformat() if sc.now_updated else None,
+                }
+                if sc and sc.now.strip() else None
+            ),
+            "fortunes": [str(b.value) for b in sc.fortunes] if sc else [],
+            "neofetch": [
+                {"key": str(b.value["key"]), "value": str(b.value["value"])}
+                for b in sc.neofetch
+            ] if sc else [],
             "cv": {
                 "enabled": bool(sc.cv_enabled) if sc else False,
                 # Slashless so the frontend proxy doesn't hit an APPEND_SLASH

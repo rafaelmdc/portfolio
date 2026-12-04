@@ -56,13 +56,17 @@ export function getSiteBundle(): Promise<SiteBundle> {
 }
 
 const BLOG_FIELDS =
-  "intro,date,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
+  "intro,date,kind,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
 const BLOG_DETAIL_FIELDS =
-  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body";
-const PROJECT_FIELDS = "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names";
+  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project";
+const PROJECT_FIELDS =
+  "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names," +
+  "kind,category,status,flagship,end_date,card_caption";
 const PROJECT_DETAIL_FIELDS =
   "subtitle,date,result_metric,tech_list,problem,approach,outcome," +
-  "cover_image,cover_lqip,external_url,github_url,tag_names,body";
+  "cover_image,cover_lqip,external_url,github_url,tag_names,body," +
+  "kind,category,status,flagship,end_date,card_caption," +
+  "status_note,role,badges,cover_video,cover_video_label";
 
 type ApiList<T> = { meta: { total_count: number }; items: T[] };
 

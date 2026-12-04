@@ -44,12 +44,20 @@
     {
       "name": "Nextflow",
       "description": "Pipelines",
-      "icon": ""
+      "icon": "",
+      "group": "computational"
     },
     {
       "name": "Python",
       "description": "Analysis",
-      "icon": ""
+      "icon": "",
+      "group": "computational"
+    },
+    {
+      "name": "Metagenomics",
+      "description": "16S and shotgun",
+      "icon": "",
+      "group": "biology"
     }
   ],
   "education": [
@@ -59,7 +67,8 @@
       "location": "Vila Nova de Gaia",
       "start_year": 2019,
       "end_year": 2022,
-      "blurb": ""
+      "blurb": "",
+      "short_label": "Biotech course"
     },
     {
       "title": "BSc Biology",
@@ -67,7 +76,8 @@
       "location": "Porto",
       "start_year": 2022,
       "end_year": 2025,
-      "blurb": ""
+      "blurb": "",
+      "short_label": "BSc Biology"
     },
     {
       "title": "MSc Bioinformatics",
@@ -75,7 +85,8 @@
       "location": "Porto",
       "start_year": 2025,
       "end_year": null,
-      "blurb": ""
+      "blurb": "",
+      "short_label": "MSc Bioinf"
     }
   ],
   "experience": [
@@ -86,7 +97,8 @@
       "start_year": 2021,
       "end_year": 2022,
       "blurb": "Compounds from Aspergillus stellatus",
-      "bullets": []
+      "bullets": [],
+      "short_label": "ICBAS"
     },
     {
       "role": "Research trainee",
@@ -95,7 +107,8 @@
       "start_year": 2024,
       "end_year": 2025,
       "blurb": "Polyglutamine pipelines across Deuterostome genomes",
-      "bullets": []
+      "bullets": [],
+      "short_label": "i3S · polyQ"
     },
     {
       "role": "Researcher",
@@ -104,7 +117,8 @@
       "start_year": 2025,
       "end_year": null,
       "blurb": "Gut microbiome and neurological/psychiatric disorders",
-      "bullets": []
+      "bullets": [],
+      "short_label": "ESS Porto"
     }
   ],
   "publications": {
@@ -164,12 +178,25 @@
           {
             "name": "Neovim",
             "detail": "Everything text",
-            "url": "https://neovim.io"
+            "url": "https://neovim.io",
+            "projects": [
+              {
+                "title": "COMENI",
+                "slug": "comeni"
+              },
+              {
+                "title": "PAARTA & PAASTA",
+                "slug": "paarta-paasta"
+              }
+            ],
+            "this_site": true
           },
           {
             "name": "VS Code",
             "detail": "Notebooks and remote work",
-            "url": ""
+            "url": "",
+            "projects": [],
+            "this_site": false
           }
         ]
       },
@@ -179,19 +206,47 @@
           {
             "name": "Nextflow",
             "detail": "Workflow engine",
-            "url": "https://nextflow.io"
+            "url": "https://nextflow.io",
+            "projects": [],
+            "this_site": false
           },
           {
             "name": "Docker",
             "detail": "Reproducible environments",
-            "url": ""
+            "url": "",
+            "projects": [],
+            "this_site": false
           }
         ]
       }
-    ]
+    ],
+    "updated": "2026-12-02"
   },
   "cv": {
     "enabled": true,
     "url": "/media/cv.pdf"
-  }
+  },
+  "location": "Porto, PT",
+  "now": {
+    "text": "Wiring the run graph in COMENI.",
+    "updated": "2026-12-01"
+  },
+  "fortunes": [
+    "Your gut holds about as many bacterial cells as your body has human ones.",
+    "Some genomes are mostly repeats."
+  ],
+  "neofetch": [
+    {
+      "key": "OS",
+      "value": "Fedora 44"
+    },
+    {
+      "key": "Shell",
+      "value": "zsh"
+    },
+    {
+      "key": "Langs",
+      "value": "Python, Rust, TypeScript"
+    }
+  ]
 }

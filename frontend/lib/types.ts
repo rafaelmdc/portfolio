@@ -50,7 +50,12 @@ export type SiteBundle = {
     about_profile: ImageRendition | null;
     home_profile: ImageRendition | null;
   };
-  skills: { name: string; description: string; icon: string }[];
+  skills: {
+    name: string;
+    description: string;
+    icon: string;
+    group?: string; // computational | biology
+  }[];
   education: Education[];
   experience: Experience[];
   publications: { groups: PublicationGroup[]; flat: Publication[] };
@@ -73,12 +78,26 @@ export type SiteBundle = {
     show_blog: boolean;
   };
   uses: Uses;
+  location?: string;
+  now?: { text: string; updated: string | null } | null;
+  fortunes?: string[];
+  neofetch?: { key: string; value: string }[];
   cv: { enabled: boolean; url: string };
 };
 
-export type UsesItem = { name: string; detail: string; url: string };
+export type UsesItem = {
+  name: string;
+  detail: string;
+  url: string;
+  projects?: { title: string; slug: string }[];
+  this_site?: boolean;
+};
 export type UsesCategory = { heading: string; items: UsesItem[] };
-export type Uses = { intro: string; categories: UsesCategory[] };
+export type Uses = {
+  intro: string;
+  updated?: string | null;
+  categories: UsesCategory[];
+};
 
 /* CMS-controlled homepage sections (ordered). Marker sections only carry an
    optional title override; gallery/carousel carry their own content. */
@@ -118,6 +137,7 @@ export type Education = {
   start_year: number;
   end_year: number | null;
   blurb: string;
+  short_label?: string;
 };
 
 export type Experience = {
@@ -128,6 +148,7 @@ export type Experience = {
   end_year: number | null;
   blurb: string;
   bullets: string[];
+  short_label?: string;
 };
 
 export type Publication = {
@@ -195,6 +216,7 @@ export type BlogListItem = {
   card_thumb: ImageRendition | null;
   card_lqip: ImageRendition | null;
   tag_names: string[];
+  kind?: string; // essay | til | field-note
 };
 
 export type BlogDetail = BlogListItem & {
@@ -203,6 +225,12 @@ export type BlogDetail = BlogListItem & {
   hero_caption: string;
   featured: boolean;
   body: StreamBlock[];
+  notes?: string[];
+  related_project?: {
+    title: string;
+    slug: string;
+    card_thumb: string | null;
+  } | null;
 };
 
 export type ProjectListItem = {
@@ -215,7 +243,15 @@ export type ProjectListItem = {
   card_thumb: ImageRendition | null;
   card_lqip: ImageRendition | null;
   tag_names: string[];
+  kind?: string;
+  category?: string;
+  status?: string;
+  flagship?: boolean;
+  end_date?: string | null;
+  card_caption?: string;
 };
+
+export type ProjectBadge = { key: string; value: string; planned: boolean };
 
 export type ProjectDetail = ProjectListItem & {
   cover_image: ImageRendition | null;
@@ -228,4 +264,9 @@ export type ProjectDetail = ProjectListItem & {
   external_url: string;
   github_url: string;
   body: StreamBlock[];
+  status_note?: string;
+  role?: string;
+  badges?: ProjectBadge[];
+  cover_video?: { url: string; mime: string } | null;
+  cover_video_label?: string;
 };

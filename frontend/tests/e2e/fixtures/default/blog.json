@@ -22,7 +22,17 @@
     "hero_lqip": null,
     "hero_caption": "",
     "featured": false,
-    "body": []
+    "body": [],
+    "kind": "essay",
+    "notes": [
+      "A registry is a service; a pipeline is a recipe.",
+      "Pin digests, not tags."
+    ],
+    "related_project": {
+      "title": "COMENI",
+      "slug": "comeni",
+      "card_thumb": null
+    }
   },
   {
     "id": 2,
@@ -47,7 +57,12 @@
     "hero_lqip": null,
     "hero_caption": "",
     "featured": false,
-    "body": []
+    "body": [],
+    "kind": "field-note",
+    "notes": [
+      "Cohort metadata was missing in 11 of 33 studies."
+    ],
+    "related_project": null
   },
   {
     "id": 3,
@@ -72,6 +87,9 @@
     "hero_lqip": null,
     "hero_caption": "",
     "featured": false,
-    "body": []
+    "body": [],
+    "kind": "til",
+    "notes": [],
+    "related_project": null
   }
 ]

@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import os
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.shortcuts import redirect
 
 from modelcluster.fields import ParentalKey
+from rest_framework import serializers
 from modelcluster.tags import ClusterTaggableManager
 from taggit.models import TaggedItemBase
 
@@ -21,6 +25,9 @@ from wagtail.search import index
 
 from wagtail_headless_preview.models import HeadlessMixin, HeadlessServeMixin
 from wagtail.documents.blocks import DocumentChooserBlock
+
+VIDEO_EXTENSIONS = {".mp4", ".webm"}
+VIDEO_MIME = {".mp4": "video/mp4", ".webm": "video/webm"}
 
 
 def frontend_url(path: str = "/") -> str:
@@ -256,6 +263,9 @@ class CodeBlock(blocks.StructBlock):
         required=False,
     )
     code = blocks.TextBlock(rows=12)
+    caption = blocks.CharBlock(
+        required=False, help_text="Optional figure caption under the block."
+    )
 
     class Meta:
         icon = "code"
@@ -387,6 +397,15 @@ class SectionBlock(blocks.StructBlock):
         choices=[("none", "None"), ("soft", "Soft"), ("contrast", "Contrast")],
         default="none",
     )
+    title = blocks.CharBlock(
+        required=False, help_text="Optional: heading for a collapsible technical section."
+    )
+    summary = blocks.CharBlock(
+        required=False, help_text='Optional one-liner, e.g. "for readers who want the internals".'
+    )
+    collapsed = blocks.BooleanBlock(
+        required=False, default=False, help_text="Start collapsed behind a Show toggle."
+    )
     inner = SectionInnerStream()
 
     class Meta:
@@ -423,6 +442,38 @@ class BodyStream(blocks.StreamBlock):
 # Blog
 # =============================================================================
 
+BLOG_KIND_CHOICES = [
+    ("essay", "Essay"),
+    ("til", "TIL"),
+    ("field-note", "Field note"),
+]
+
+
+class _NotesField(serializers.Field):
+    """Notes StreamField -> list of plain strings."""
+
+    def get_attribute(self, instance):
+        return instance
+
+    def to_representation(self, page):
+        return [str(b.value) for b in page.notes]
+
+
+class _RelatedProjectField(serializers.Field):
+    """Related project -> {title, slug, card_thumb}, or null unless it is live."""
+
+    def get_attribute(self, instance):
+        return instance
+
+    def to_representation(self, page):
+        project = page.related_project
+        if project is None or not project.live:
+            return None
+        image = project.card_image or project.cover_image
+        thumb = image.get_rendition("fill-800x800").url if image else None
+        return {"title": project.title, "slug": project.slug, "card_thumb": thumb}
+
+
 class BlogPageTag(TaggedItemBase):
     content_object = ParentalKey(
         "cms.BlogPage",
@@ -452,6 +503,11 @@ class BlogPage(HeadlessMixin, Page):
         default=False,
         db_index=True,
         help_text="Mark as featured (useful for homepage / blog index highlights).",
+    )
+
+    kind = models.CharField(
+        max_length=20, choices=BLOG_KIND_CHOICES, default="essay",
+        help_text="Kind pill and Writing filter.",
     )
 
     reading_time_minutes = models.PositiveSmallIntegerField(
@@ -492,6 +548,22 @@ class BlogPage(HeadlessMixin, Page):
         blank=True,
     )
 
+    notes = StreamField(
+        [("note", blocks.CharBlock(max_length=300))],
+        use_json_field=True,
+        blank=True,
+        help_text="Sidenotes / footnotes, referenced as [^n] in paragraphs.",
+    )
+
+    related_project = models.ForeignKey(
+        "cms.PortfolioProjectPage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text='Shows "Part of the ... story" with a link to the case study.',
+    )
+
     search_fields = Page.search_fields + [
         index.SearchField("title", partial_match=True),
         index.SearchField("intro", partial_match=True),
@@ -505,12 +577,15 @@ class BlogPage(HeadlessMixin, Page):
             [
                 FieldPanel("date"),
                 FieldPanel("featured"),
+                FieldPanel("kind"),
                 FieldPanel("reading_time_minutes"),
+                FieldPanel("related_project"),
             ],
             heading="Post settings",
         ),
         FieldPanel("intro"),
         FieldPanel("body"),
+        FieldPanel("notes"),
     ]
 
     metadata_panels = [
@@ -544,6 +619,9 @@ class BlogPage(HeadlessMixin, Page):
         APIField("intro"),
         APIField("date"),
         APIField("featured"),
+        APIField("kind"),
+        APIField("notes", serializer=_NotesField()),
+        APIField("related_project", serializer=_RelatedProjectField()),
         APIField("reading_time_minutes"),
         APIField("hero_caption"),
         APIField("hero_image", serializer=ImageRenditionField("width-1200")),
@@ -590,6 +668,42 @@ class PortfolioIndexPage(HeadlessServeMixin, Page):
         return redirect(frontend_url("/portfolio"))
 
 
+class BadgeBlock(blocks.StructBlock):
+    key = blocks.CharBlock(max_length=20)
+    value = blocks.CharBlock(max_length=30)
+    planned = blocks.BooleanBlock(required=False, default=False)
+
+    class Meta:
+        label = "Badge"
+
+
+class _BadgesField(serializers.Field):
+    def get_attribute(self, instance):
+        return instance
+
+    def to_representation(self, page):
+        return [
+            {
+                "key": str(b.value["key"]),
+                "value": str(b.value["value"]),
+                "planned": bool(b.value["planned"]),
+            }
+            for b in page.badges
+        ]
+
+
+class _CoverVideoField(serializers.Field):
+    def get_attribute(self, instance):
+        return instance
+
+    def to_representation(self, page):
+        doc = page.cover_video
+        if doc is None:
+            return None
+        ext = os.path.splitext(doc.filename)[1].lower()
+        return {"url": doc.url, "mime": VIDEO_MIME.get(ext, "")}
+
+
 class PortfolioProjectPage(HeadlessMixin, Page):
     parent_page_types = ["cms.PortfolioIndexPage"]
     subpage_types = []
@@ -601,7 +715,50 @@ class PortfolioProjectPage(HeadlessMixin, Page):
         null=True,
         blank=True,
         db_index=True,
-        help_text="Used to order projects and drive prev/next navigation.",
+        help_text="Used to order projects and drive prev/next navigation. Also the start of the project bar.",
+    )
+    end_date = models.DateField(
+        null=True, blank=True,
+        help_text="End of the project bar on the genome browser. Empty = ongoing.",
+    )
+
+    kind = models.CharField(
+        max_length=40, blank=True, help_text='Card label, e.g. "Pipelines and tools".'
+    )
+    category = models.CharField(
+        max_length=40, blank=True, help_text="Work filter chip, e.g. Genomes, Microbiome, Tools, Outreach."
+    )
+    status = models.CharField(max_length=20, blank=True, help_text="e.g. alpha, stable.")
+    status_note = models.CharField(
+        max_length=120, blank=True, help_text='e.g. "local construction works".'
+    )
+    role = models.CharField(
+        max_length=120, blank=True, help_text='e.g. "product and technical lead".'
+    )
+    flagship = models.BooleanField(
+        default=False,
+        help_text="Flagship plate on Home and Work (the newest flagged project wins).",
+    )
+    card_caption = models.CharField(
+        max_length=120, blank=True, help_text='Figure caption under card images, e.g. "Fig. repeat length by lineage".'
+    )
+    badges = StreamField(
+        [("badge", BadgeBlock())],
+        use_json_field=True,
+        blank=True,
+        help_text='Small key/value badges, e.g. emits nextflow. "Planned" renders dimmed.',
+    )
+
+    cover_video = models.ForeignKey(
+        "wagtaildocs.Document",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="mp4 or webm loop for the case-study hero. The cover image is its poster.",
+    )
+    cover_video_label = models.CharField(
+        max_length=80, blank=True, help_text='e.g. "0:40 · building RNA-seq counts".'
     )
 
     # Case-study spine. All optional — old projects keep rendering body-only.
@@ -648,6 +805,15 @@ class PortfolioProjectPage(HeadlessMixin, Page):
         use_json_field=True,
     )
 
+    def clean(self):
+        super().clean()
+        if self.cover_video_id:
+            ext = os.path.splitext(self.cover_video.filename)[1].lower()
+            if ext not in VIDEO_EXTENSIONS:
+                raise ValidationError(
+                    {"cover_video": "Cover video must be an .mp4 or .webm file."}
+                )
+
     search_fields = Page.search_fields + [
         index.SearchField("title", partial_match=True),
         index.SearchField("subtitle", partial_match=True),
@@ -657,8 +823,29 @@ class PortfolioProjectPage(HeadlessMixin, Page):
     content_panels = Page.content_panels + [
         FieldPanel("subtitle"),
         FieldPanel("date"),
+        MultiFieldPanel(
+            [
+                FieldPanel("kind"),
+                FieldPanel("category"),
+                FieldPanel("status"),
+                FieldPanel("status_note"),
+                FieldPanel("role"),
+                FieldPanel("flagship"),
+                FieldPanel("end_date"),
+                FieldPanel("card_caption"),
+                FieldPanel("badges"),
+            ],
+            heading="Card",
+        ),
         FieldPanel("cover_image"),
         FieldPanel("card_image"),
+        MultiFieldPanel(
+            [
+                FieldPanel("cover_video"),
+                FieldPanel("cover_video_label"),
+            ],
+            heading="Hero video",
+        ),
         MultiFieldPanel(
             [
                 FieldPanel("result_metric"),
@@ -691,6 +878,17 @@ class PortfolioProjectPage(HeadlessMixin, Page):
     api_fields = [
         APIField("subtitle"),
         APIField("date"),
+        APIField("end_date"),
+        APIField("kind"),
+        APIField("category"),
+        APIField("status"),
+        APIField("status_note"),
+        APIField("role"),
+        APIField("flagship"),
+        APIField("card_caption"),
+        APIField("badges", serializer=_BadgesField()),
+        APIField("cover_video", serializer=_CoverVideoField()),
+        APIField("cover_video_label"),
         APIField("result_metric"),
         APIField("tech_list"),
         APIField("problem"),
