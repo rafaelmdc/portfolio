@@ -1,0 +1,72 @@
+import { describe, it, expect } from "vitest";
+import { buildTracks, fractionalYear, layoutTracks, type Track } from "@/lib/genome";
+
+const track = (name: Track["name"], features: Track["features"]): Track => ({
+  name,
+  color: "var(--nC)",
+  features,
+});
+const f = (start: number, end: number | null, label = "x") => ({ label, info: "", start, end });
+
+describe("fractionalYear", () => {
+  it("maps an ISO date to year + day-of-year share", () => {
+    expect(fractionalYear("2025-04-01")).toBeCloseTo(2025.25, 1);
+    expect(fractionalYear("2024-01-01")).toBe(2024);
+  });
+});
+
+describe("layoutTracks", () => {
+  it("present-day entries end at now", () => {
+    const r = layoutTracks([track("education", [f(2019, 2020), f(2025, null)])], 2026.92);
+    const share = ((2026.92 - 2025) / (2026.92 - 2019)) * 100;
+    const w = parseFloat(r.tracks[0].features[1].w);
+    expect(w).toBeCloseTo(share, 2);
+  });
+  it("awards get a visible minimum width", () => {
+    const r = layoutTracks([track("awards", [f(2024, 2024)]), track("education", [f(2019, 2020)])], 2026);
+    expect(r.tracks[0].features[0].w).toBe("0.6%");
+  });
+  it("range spans earliest start to now", () => {
+    const r = layoutTracks([track("education", [f(2019, 2022)]), track("research", [f(2021, null)])], 2026.5);
+    expect(r.from).toBe(2019);
+    expect(r.to).toBe(2026.5);
+  });
+  it("empty track is dropped", () => {
+    const r = layoutTracks([track("education", [f(2019, 2020)]), track("awards", [])], 2026);
+    expect(r.tracks.map((t) => t.name)).toEqual(["education"]);
+  });
+  it("overlapping projects get separate lanes", () => {
+    const r = layoutTracks(
+      [track("projects", [f(2026.3, 2026.9, "c"), f(2025.3, 2026.9, "a"), f(2025.4, 2026.2, "b")])],
+      2027,
+    );
+    const lanes = Object.fromEntries(r.tracks[0].features.map((x) => [x.label, x.lane]));
+    expect(lanes).toEqual({ a: 0, b: 1, c: 1 });
+  });
+  it("education and research stay in one lane when they do not overlap", () => {
+    const r = layoutTracks([track("education", [f(2019, 2022), f(2022.5, 2025)])], 2026);
+    expect(r.tracks[0].features.map((x) => x.lane)).toEqual([0, 0]);
+  });
+});
+
+describe("buildTracks", () => {
+  const bundle = {
+    education: [{ title: "BSc", institution: "FCUP", start_year: 2022, end_year: null, short_label: "BSc" }],
+    experience: [{ role: "Trainee", company: "i3S", start_year: 2024, end_year: 2025, short_label: "i3S" }],
+    awards: [
+      { title: "Poster", issuer: "IJUP", year: 2024 },
+      { title: "Undated", issuer: "X", year: null },
+    ],
+  };
+  const projects = [
+    { title: "A", date: "2025-04-01", end_date: null, meta: { slug: "a" } },
+    { title: "No date", date: null, end_date: null, meta: { slug: "n" } },
+  ];
+  it("project without date is skipped; awards without year are skipped", () => {
+    const t = buildTracks(bundle as never, projects as never);
+    const p = t.find((x) => x.name === "projects")!;
+    expect(p.features).toHaveLength(1);
+    expect(p.features[0].href).toBe("/portfolio/a");
+    expect(t.find((x) => x.name === "awards")!.features).toHaveLength(1);
+  });
+});
