@@ -8,7 +8,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-4 px-7 text-center">
       <p className="font-mono text-[13px] tracking-[0.06em] text-primary">{t.error_500_code}</p>
-      <h1 className="font-display text-[clamp(32px,6vw,56px)] font-medium">
+      <h1 className="font-mono text-[clamp(32px,6vw,56px)] font-medium">
         {t.error_500_title}
       </h1>
       <p className="max-w-md text-[15px] text-muted">

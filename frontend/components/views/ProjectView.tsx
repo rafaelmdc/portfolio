@@ -117,7 +117,7 @@ export default function ProjectView({
       {project.body.length > 0 ? (
         <section className="wrap w-narrow case-body">
           <article className="prose">
-            <StreamField blocks={project.body} />
+            <StreamField blocks={project.body} text={t} />
           </article>
         </section>
       ) : null}

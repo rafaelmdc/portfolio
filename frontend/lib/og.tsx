@@ -20,8 +20,6 @@ export const C = {
   sky: "#d3e7f8",
 };
 
-export const SITE_DOMAIN = "rafael.duarte-correia.pt";
-
 /**
  * Load a Google font as an ArrayBuffer for ImageResponse. Best-effort: parses
  * the CSS for the woff2 URL and fetches it. Returns null on any failure so the
@@ -121,13 +119,13 @@ function HelixDots() {
 }
 
 /** Wordmark footer shared by blog/project cards. */
-export function Wordmark() {
+export function Wordmark({ name, domain }: { name: string; domain: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, color: C.muted, fontSize: 26 }}>
       <div style={{ width: 12, height: 12, borderRadius: 12, background: C.primary }} />
-      <span style={{ color: C.ink, fontWeight: 600 }}>Rafael Correia</span>
+      <span style={{ color: C.ink, fontWeight: 600 }}>{name}</span>
       <span>·</span>
-      <span>{SITE_DOMAIN}</span>
+      <span>{domain}</span>
     </div>
   );
 }
@@ -140,10 +138,14 @@ export function CardFrame({
   eyebrow,
   title,
   subtitle,
+  name,
+  domain,
 }: {
   eyebrow: string;
   title: string;
   subtitle?: string;
+  name: string;
+  domain: string;
 }) {
   return (
     <div
@@ -197,7 +199,7 @@ export function CardFrame({
             </div>
           ) : null}
         </div>
-        <Wordmark />
+        <Wordmark name={name} domain={domain} />
       </div>
       <div
         style={{

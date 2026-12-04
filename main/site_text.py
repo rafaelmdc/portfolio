@@ -381,8 +381,63 @@ ERRORS = [
     ]),
 ]
 
+SITE = [
+    ("Browser tab and link previews", [
+        ("site_name", "Rafael Correia", False),
+        ("site_title", "Rafael Correia — Bioinformatics", False),
+        ("site_title_template", "{title}", False),
+        ("site_description", "Bioinformatics student turning biological questions into reproducible code. Pipelines, genomics, data-driven analysis.", True),
+        ("twitter_title", "", False),
+        ("twitter_description", "", True),
+    ]),
+    ("Link preview images", [
+        ("og_domain", "rafael.duarte-correia.pt", False),
+        ("og_home_role", "Bioinformatics · biology ∩ data", False),
+        ("og_home_tagline", "I turn biological questions into reproducible code.", False),
+        ("og_post_label", "Blog", False),
+        ("og_project_label", "Project", False),
+    ]),
+    ("Post and project content", [
+        ("pdf_badge", "PDF", False),
+        ("pdf_view", "View", False),
+        ("pdf_download_aria", "Download {label}", False),
+        ("pdf_untitled", "Document", False),
+        ("embed_title", "Embedded media", False),
+    ]),
+    ("Search palette", [
+        ("palette_label", "Search", False),
+    ]),
+    ("Editor preview", [
+        ("preview_label", "CMS preview", False),
+        ("preview_hint", "Open this from the “Preview” button in the Wagtail editor.", True),
+        ("preview_missing", "Missing preview parameters.", False),
+        ("preview_expired", "This preview link has expired.", False),
+        ("preview_unsupported", "This page type can’t be previewed.", False),
+    ]),
+]
+
 # Help shown under fields whose format is not obvious.
 HELP = {
+    "site_name": "The site's name: link previews (Open Graph site name), the preview image wordmark and the fallback name in search-engine data. "
+                 "The person's name in search-engine data comes from Site content.",
+    "site_title": "The browser tab title of the home page, and the title of link previews.",
+    "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title. Keep it as {title} when titles already carry the site name.",
+    "site_description": "The description search engines and link previews show when a page has none of its own.",
+    "twitter_title": "The title of the Twitter/X card. Blank uses the browser tab title above.",
+    "twitter_description": "The description of the Twitter/X card. Blank uses the description above.",
+    "og_domain": "The web address printed on link preview images.",
+    "og_home_role": "Shown on the home preview image when Site content has no role title.",
+    "og_home_tagline": "Shown on the home preview image when the hero headline is empty.",
+    "og_post_label": "The small label on a post's preview image when it has no tag.",
+    "og_project_label": "The small label on a project's preview image when it lists no technology.",
+    "pdf_badge": "The small file-type label before a document in a PDF list.",
+    "pdf_view": "The button that opens a document.",
+    "pdf_download_aria": "Screen-reader label of the download button. Placeholder: {label} is the document's name.",
+    "pdf_untitled": "The name shown for a document that has no label.",
+    "embed_title": "The title screen readers announce for an embedded video.",
+    "palette_label": "Screen-reader label of the search box and its dialog.",
+    "preview_label": "Shown on the notice a visitor sees when opening the preview address without the editor.",
+    "preview_hint": "Shown under the notice when the preview link is missing or expired.",
     "boot_lines": "One row per line. End a line with [ ok ] or [ warn ] to give it that "
                   "marker in front; other lines print as they are. The cursor sits after the last line.",
     "date_months": "The 12 month abbreviations, January first, separated by spaces.",
@@ -474,7 +529,7 @@ HELP = {
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 
-TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("About", ABOUT), ("Uses", USES), ("Chrome", CHROME), ("Errors", ERRORS)]
+TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("About", ABOUT), ("Uses", USES), ("Chrome", CHROME), ("Site", SITE), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
 DEFAULTS = {name: default for name, default, _ in TEXT}
@@ -558,6 +613,7 @@ class SiteText(BaseGenericSetting):
         ObjectList(_panels(ABOUT), heading="About", help_text=PANEL_HELP),
         ObjectList(_panels(USES), heading="Uses", help_text=PANEL_HELP),
         ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
+        ObjectList(_panels(SITE), heading="Site", help_text=PANEL_HELP),
         ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])
 

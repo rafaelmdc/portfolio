@@ -102,3 +102,12 @@ test('work index: projects without categories show only under --all', async ({ p
   await expect(page.locator('[data-work-card] .ascii-empty pre')).toContainText('BP');
   await expect(page.locator('img[src=""]')).toHaveCount(0);
 });
+
+test('the page title and description come from the CMS text', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'edge');
+  await expect(page).toHaveTitle('FIXTURE-SITE-TITLE');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'FIXTURE-SITE-DESCRIPTION');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'FIXTURE-SITE-DESCRIPTION');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'FIXTURE-SITE-TITLE');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', 'FIXTURE-SITE-TITLE');
+});

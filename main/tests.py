@@ -123,6 +123,20 @@ class SiteTextTests(TestCase):
         # Falls back to the location on Site content.
         self.assertEqual(text["location_label"], "Porto, PT")
 
+    def test_site_tab_defaults_in_bundle(self):
+        from main.site_text import DEFAULTS, SITE
+
+        text = bundle(self.client)["text"]
+        names = [n for _, rows in SITE for n, _, _ in rows]
+        self.assertIn("site_title", names)
+        self.assertIn("og_domain", names)
+        self.assertIn("preview_hint", names)
+        self.assertIn("pdf_view", names)
+        for name in names:
+            self.assertEqual(text[name], DEFAULTS[name], name)
+        self.assertEqual(text["site_name"], "Rafael Correia")
+        self.assertEqual(text["site_title"], "Rafael Correia — Bioinformatics")
+
     def test_site_text_edits_flow_to_bundle(self):
         from main.models import SiteText
 

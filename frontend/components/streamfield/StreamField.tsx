@@ -4,6 +4,7 @@ import CodeBlock from "./CodeBlock";
 import Technical from "./Technical";
 import Callout from "./Callout";
 import { splitFootnotes } from "@/lib/footnotes";
+import { fill, type SiteText } from "@/lib/text-defaults";
 
 /** Footnotes of a post: how many notes it has (so `[^n]` markers can link) and
     the screen-reader label of a marker. `seen` is shared by every nested list. */
@@ -71,7 +72,7 @@ function ImageBlock({ value }: { value: Record<string, unknown> }) {
   );
 }
 
-function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
+function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode {
   const v = b.value as Record<string, unknown>;
   switch (b.type) {
     case "heading": {
@@ -114,6 +115,7 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
               <iframe
                 src={src}
                 className="absolute inset-0 h-full w-full"
+                title={(v.caption as string) || t.embed_title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
@@ -185,7 +187,7 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
       if (v.collapsed) {
         return (
           <Technical id={`section-${b.id}`} title={title} summary={summary}>
-            <StreamField blocks={inner} notes={notes} />
+            <StreamField blocks={inner} text={t} notes={notes} />
           </Technical>
         );
       }
@@ -199,7 +201,7 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
         <div className={`my-6 rounded-2xl ${bg} ${bg ? "p-6" : ""}`}>
           {title ? <h2 className="t-section mb-2">{title}</h2> : null}
           {summary ? <p className="t-small mb-3">{summary}</p> : null}
-          <StreamField blocks={inner} notes={notes} />
+          <StreamField blocks={inner} text={t} notes={notes} />
         </div>
       );
     }
@@ -221,10 +223,10 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
                   aria-hidden
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mint font-mono text-[10px] font-medium text-chip-ink"
                 >
-                  PDF
+                  {t.pdf_badge}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[13px] text-ink">{d.label || "Document"}</p>
+                  <p className="truncate font-mono text-[13px] text-ink">{d.label || t.pdf_untitled}</p>
                   {d.note ? <p className="truncate text-[11.5px] text-muted">{d.note}</p> : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -234,12 +236,12 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-mono text-[12px] text-[var(--on-primary)] transition hover:-translate-y-0.5"
                   >
-                    ⤢ View
+                    ⤢ {t.pdf_view}
                   </a>
                   <a
                     href={mediaUrl(d.url)}
                     download
-                    aria-label={`Download ${d.label || "document"}`}
+                    aria-label={fill(t.pdf_download_aria, { label: d.label || t.pdf_untitled })}
                     className="inline-flex items-center justify-center rounded-md border border-border px-2.5 py-1.5 font-mono text-[12px] text-muted transition hover:-translate-y-0.5 hover:text-ink"
                   >
                     ↓
@@ -256,13 +258,21 @@ function block(b: StreamBlock, notes?: Footnotes): React.ReactNode {
   }
 }
 
-export default function StreamField({ blocks, notes }: { blocks: StreamBlock[]; notes?: Footnotes }) {
+export default function StreamField({
+  blocks,
+  text,
+  notes,
+}: {
+  blocks: StreamBlock[];
+  text: SiteText;
+  notes?: Footnotes;
+}) {
   if (!blocks?.length) return null;
   return (
     <>
       {blocks.map((b) => (
         <div key={b.id} id={b.id}>
-          {block(b, notes)}
+          {block(b, text, notes)}
         </div>
       ))}
     </>

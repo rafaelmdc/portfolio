@@ -81,7 +81,7 @@ export default function BlogPostView({
                 {post.hero_caption ? <figcaption className="meta">{post.hero_caption}</figcaption> : null}
               </figure>
             ) : null}
-            <StreamField blocks={post.body} notes={footnotes} />
+            <StreamField blocks={post.body} text={t} notes={footnotes} />
           </article>
           {notes.length > 0 ? (
             <Sidenotes className="margin keep-notes fn post-notes" label={t.post_footnotes}>

@@ -6,6 +6,7 @@ import "./globals.css";
 import CommandPalette from "@/components/CommandPalette";
 import { TmuxBar, PhoneBar } from "@/components/chrome/TmuxBar";
 import VimFooter from "@/components/chrome/VimFooter";
+import Rails from "@/components/chrome/Rails";
 import Dock from "@/components/chrome/Dock";
 import BootScreen from "@/components/chrome/BootScreen";
 import IntroGate from "@/components/chrome/IntroGate";
@@ -36,29 +37,32 @@ const jetbrains = JetBrains_Mono({
 // need full URLs). Set SITE_URL in the frontend deployment; defaults to local.
 const SITE_URL = process.env.SITE_URL || "http://localhost:8000";
 
-const DESCRIPTION =
-  "Bioinformatics student turning biological questions into reproducible code. Pipelines, genomics, data-driven analysis.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Rafael Correia — Bioinformatics",
-  description: DESCRIPTION,
-  openGraph: {
-    type: "website",
-    siteName: "Rafael Correia",
-    title: "Rafael Correia — Bioinformatics",
-    description: DESCRIPTION,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Rafael Correia — Bioinformatics",
-    description: DESCRIPTION,
-  },
-  alternates: {
-    types: { "application/rss+xml": "/blog/feed.xml" },
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = textOf(await getSiteBundle().catch(() => null));
+  const template = t.site_title_template.includes("{title}")
+    ? t.site_title_template.replace("{title}", "%s")
+    : "%s";
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t.site_title, template },
+    description: t.site_description,
+    openGraph: {
+      type: "website",
+      siteName: t.site_name,
+      title: t.site_title,
+      description: t.site_description,
+      url: "/",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.twitter_title || t.site_title,
+      description: t.twitter_description || t.site_description,
+    },
+    alternates: {
+      types: { "application/rss+xml": "/blog/feed.xml" },
+    },
+  };
+}
 
 // Set the theme before paint to avoid a flash of the wrong palette.
 const themeScript = `
@@ -98,6 +102,7 @@ export default async function RootLayout({
           </TextProvider>
           <VimFooter bundle={bundle} />
         </div>
+        <Rails />
         <BootScreen text={text} />
         <IntroGate />
         <PhoneBar text={text} />

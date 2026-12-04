@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { getSiteBundle, assetUrl } from "@/lib/api";
-import { OG_SIZE, OG_CONTENT_TYPE, C, SITE_DOMAIN, Wordmark, getOgFonts, clip } from "@/lib/og";
+import { textOf } from "@/lib/text-defaults";
+import { OG_SIZE, OG_CONTENT_TYPE, C, Wordmark, getOgFonts, clip } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const revalidate = 3600;
-export const alt = "Rafael Correia — Bioinformatics";
 
 export default async function Image() {
   const fonts = await getOgFonts();
@@ -16,9 +16,10 @@ export default async function Image() {
     /* fall back to copy-only card */
   }
   const portrait = assetUrl(bundle?.images.home_profile?.url || bundle?.images.about_profile?.url);
-  const name = bundle?.contact.full_name || "Rafael Correia";
-  const role = bundle?.contact.role_title || "Bioinformatics · biology ∩ data";
-  const tagline = clip(bundle?.copy.hero_headline || "I turn biological questions into reproducible code.", 90);
+  const t = textOf(bundle);
+  const name = bundle?.contact.full_name || t.site_name;
+  const role = bundle?.contact.role_title || t.og_home_role;
+  const tagline = clip(bundle?.copy.hero_headline || t.og_home_tagline, 90);
 
   return new ImageResponse(
     (
@@ -71,12 +72,12 @@ export default async function Image() {
               {tagline}
             </div>
           </div>
-          <Wordmark />
+          <Wordmark name={t.site_name} domain={t.og_domain} />
         </div>
         <div style={{ display: "flex", alignItems: "center", paddingRight: 64 }}>
           {portrait ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
+              alt=""
               src={portrait}
               width={360}
               height={360}

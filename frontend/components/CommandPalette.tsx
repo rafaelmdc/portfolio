@@ -103,11 +103,15 @@ export default function CommandPalette({ text }: { text: SiteText }) {
       onClick={close}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={text.palette_label}
         className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow)]"
         onClick={(e) => e.stopPropagation()}
       >
         <input
           autoFocus
+          aria-label={text.palette_label}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
