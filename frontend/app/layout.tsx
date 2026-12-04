@@ -75,6 +75,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // `html[data-js]` so CSS can tell a scripted page from a no-JS one.
 const themeScript = `
 document.documentElement.dataset.js = '';
+// If React has not hydrated after 8s (a failed chunk, say), mark the page
+// stalled so images the art-first fade is holding back show anyway.
+setTimeout(function () {
+  var d = document.documentElement.dataset;
+  if (!('hydrated' in d)) d.stalled = '';
+}, 8000);
 (function () {
   try {
     var t = localStorage.getItem('theme');

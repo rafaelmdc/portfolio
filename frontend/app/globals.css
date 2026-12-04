@@ -372,6 +372,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {
@@ -542,8 +543,9 @@ html[data-intro] .typed .hl {
 .ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
 /* With JS, the real image waits (on the panel, then the art) and fades in once
    it has loaded, so a half-loaded picture never shows and then vanishes when
-   the art arrives. Without JS (no html[data-js]) it simply shows. */
-html[data-js] .ascii-img[data-state="idle"] img, html[data-js] .ascii-img[data-state="ascii"] img { opacity: 0; }
+   the art arrives. If React never hydrates, the layout script sets html[data-stalled]
+   after 8s (it checks html[data-hydrated]) and the images show. */
+html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-js]:not([data-stalled]) .ascii-img[data-state="ascii"] img { opacity: 0; }
 .ascii-empty { display: flex; align-items: center; justify-content: center; }
 .ascii-empty pre { position: static; font-size: 14px; line-height: 1.2; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .ascii-img pre, .ascii-img img { transition: none; } }
