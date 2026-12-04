@@ -21,13 +21,38 @@
 - **Fonts:** JetBrains Mono for everything mono and headings, the sans from `v2.css` (`--display`) for body text where the board uses it. Fraunces and Inter are removed.
 - **Work happens on branch `feat/terminal-site`** off `main`, one PR at the end (or one per phase if the PR grows past review size: Tasks 1–4, 5–9, 10–13).
 
+## Plan audits (2026-12-04)
+
+Run before any code, against the repo, the board tokens and the live site.
+
+**1. Colour contrast (WCAG AA, computed for every token pair).** Dark theme passes everywhere (lowest: `--muted` on surface 5.91). Light theme fails twice, plus one structural problem:
+- `--nA #23874F` is 4.33 on `--bg` and `--nG #B86A0A` is 3.95. Use `--nA:#21824C` (4.62) and `--nG:#A76009` (4.66). Same hues, slightly darker.
+- `.win`, `.prev` and other `--panel` surfaces stay dark in the light theme, but text on them uses the light theme's colours: `--primary` 2.53, `--muted` 2.88, `--nC` 3.07, `--nT` 3.62. Every panel must re-declare the **dark** token values (`.win, .prev { --primary:#A78BFA; --muted:#9293A8; --nA:#5FD39A; --nC:#7AA2FF; --nG:#F2B35B; --nT:#FF7A6E }`) in both themes.
+- Borders (1.2–1.3:1) are fine as decoration, but no state may rely on a border alone: filter chips already carry `[x]`, so the selected state stays text-based.
+
+**2. Live content against the design** (from the public pages; the API itself is unreachable, see 3.4):
+- 8 projects, all with problem / approach / outcome; 5 have a GitHub link. **2 have no images at all** (airway meta-analysis, AllerBiome), so they rely on the no-image fallback.
+- **0 blog posts.** Writing, the post page, Home's `git log` and the field-note pills have nothing to show at launch.
+- **0 Uses items, 0 awards, 0 publications.** The Uses page would be an empty file, and the genome browser's awards track and Home's proof strip would be empty.
+- Hero copy, quote, 3 education entries, 3 experience entries, 12 skills, both photos and `building_since` are there.
+- Consequences, folded into the tasks: every list gets a designed terminal empty state (below), and the Deploy section gains a content checklist. The board's sample posts are not real content.
+
+**3. Technical claims in this plan.**
+1. **The frontend asks for named fields, not `fields=*`.** `lib/api.ts` has `PROJECT_FIELDS`, `PROJECT_DETAIL_FIELDS`, `BLOG_FIELDS` and `BLOG_DETAIL_FIELDS`. A new API field is invisible until it is added there. → Task 2.
+2. **Client-side page changes do not animate today.** `@view-transition { navigation: auto }` only covers full page loads (cross-document). Nothing in `app/` or `components/` calls React's `<ViewTransition>`, so `<Link>` navigation never starts a view transition, despite the comment in `next.config.ts`. → Task 4 is rewritten around React's `ViewTransition` component.
+3. **The e2e tests reference fixtures that do not exist.** Pages render server-side from Django, and `lib/api.ts` caches every fetch for 300s (hard-coded). → Task 1 adds a mock API with switchable fixture sets and makes the cache time configurable.
+4. **The public `/api/` proxy loops on the live site.** `/api/v2/site` gets 301 → `/api/v2/site/`, which gets 308 → `/api/v2/site`. Django appends the slash, and Next strips it before the catch-all route sees it. Pages still render because they fetch over `INTERNAL_API_URL`, but anything calling `/api/` from a browser fails (Wagtail preview helpers, any future client fetch). → Task 1 fixes it.
+5. **Filters must be server-rendered.** `?category=`, `?kind=` and `?project=` are read from the page's `searchParams` so a shared link renders filtered without a flash; chip clicks update with `router.replace(..., { scroll: false })`.
+6. **Fonts:** `v2.css`'s `--display` is Geist, which `next/font/google` provides. No self-hosting needed.
+
 ## Global Constraints
 
-- Nucleotide colours (IGV): dark `--nA:#5FD39A --nC:#7AA2FF --nG:#F2B35B --nT:#FF7A6E`; light `--nA:#23874F --nC:#2F5FB8 --nG:#B86A0A --nT:#C73A2E`. Accent violet dark `--primary:#A78BFA`, light `#5B3FB8`. Copy all other tokens from `v2.css` lines 84–97 verbatim.
+- Nucleotide colours (IGV): dark `--nA:#5FD39A --nC:#7AA2FF --nG:#F2B35B --nT:#FF7A6E`; light `--nA:#21824C --nC:#2F5FB8 --nG:#A76009 --nT:#C73A2E` (the light green and amber are darkened from the board to pass AA, see audit 1). `--panel` surfaces use the dark values in both themes. Accent violet dark `--primary:#A78BFA`, light `#5B3FB8`. Copy all other tokens from `v2.css` lines 84–97 verbatim.
 - Phone layout is its own design: every rule in the `v3` block of `v2.css` (`@container (max-width:640px)`) applies at ≤640px. No page may scroll horizontally at 390px wide.
 - `prefers-reduced-motion: reduce` disables the intro, typing, rain, scroll reveals and view transitions; all content is visible immediately.
 - No new runtime dependencies in `frontend/package.json`. Dev deps allowed: `vitest`, `@playwright/test`.
 - Server-rendered HTML must contain all text (typing is a CSS reveal over text that is already in the DOM), so search engines and no-JS readers get the content.
+- Every list has a terminal empty state, never a blank region: Writing `fatal: your current branch has no commits yet`, Uses `# environment is empty`, Work `ls: no projects match --<category>` (with a `--all` link). Home hides the writing, proof and fortune sections when empty, and the genome browser drops empty tracks.
 - Every new CMS field is optional (`blank=True` or a default) so existing pages keep publishing; migrations ship in the same commit as the model change.
 
 ## Review Focus
@@ -76,11 +101,14 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 ### Task 1: Test harness, tokens, fonts
 
 **Files:**
-- Create: `frontend/vitest.config.ts`, `frontend/playwright.config.ts`, `frontend/tests/e2e/smoke.spec.ts`
-- Modify: `frontend/package.json` (scripts `test`, `test:e2e`; dev deps), `frontend/app/globals.css`, `frontend/app/layout.tsx`
+- Create: `frontend/vitest.config.ts`, `frontend/playwright.config.ts`, `frontend/tests/e2e/smoke.spec.ts`, `frontend/tests/e2e/mock-api.mjs`, `frontend/tests/e2e/fixtures/{default,empty,edge}/` (one JSON file per Django path), `frontend/tests/e2e/fixture.ts`
+- Modify: `frontend/package.json` (scripts `test`, `test:e2e`; dev deps), `frontend/app/globals.css`, `frontend/app/layout.tsx`, `frontend/lib/api.ts` (cache time), `frontend/next.config.ts` and `frontend/lib/proxy.ts` (slash loop)
 
 **Interfaces:**
 - Produces: CSS custom properties from `v2.css` (`--bg --surface --ink --soft --muted --border --primary --primary-ink --on-primary --hl --sel --nA --nC --nG --nT --panel --panel-ink --mono --display`) under `:root[data-theme="dark"]` and `:root[data-theme="light"]`; Tailwind `@theme inline` aliases `color-nA` … and `font-mono`/`font-display`. `.site` root element is an inline-size container (every `@container` rule depends on it).
+- Produces (test infra): `mock-api.mjs` serves `fixtures/<set>/` at the Django paths (`/api/v2/site/`, `/api/v2/pages/?type=…`, matching on path + `type` + `slug`); `POST /__fixture {"set": "empty"}` switches the active set. `useFixture(page, set)` in `fixture.ts` calls it; specs that switch sets run with `test.describe.configure({ mode: 'serial' })`. Sets: `default` (realistic: the 8 live projects, 3 posts, Uses, awards), `empty` (no posts, projects, Uses, awards), `edge` (60-char title, 30-char tag, 40-char tool name, a project with no images/dates/kind/category, CV disabled). Fixtures are typed with `satisfies` against `lib/types.ts`, so a type change breaks them at build time.
+- `lib/api.ts`: `REVALIDATE = Number(process.env.API_REVALIDATE ?? 300)`; the e2e web server sets `API_REVALIDATE=0` and `INTERNAL_API_URL` to the mock.
+- Slash loop: `next.config.ts` sets `skipTrailingSlashRedirect: true`; `proxyTo` forwards `req.nextUrl.pathname` (trailing slash kept) instead of re-joining the catch-all segments.
 
 - [ ] **Step 1:** Add dev deps and scripts: `"test": "vitest run"`, `"test:e2e": "playwright test"`. Playwright config: `webServer` runs `pnpm build && pnpm start` on port 3100 with `INTERNAL_API_URL` from env; projects `desktop` (1440×900) and `phone` (390×844, `isMobile: true, hasTouch: true`).
 - [ ] **Step 2: Write the failing test** `smoke.spec.ts`:
@@ -94,10 +122,11 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
     expect(h1Font).toMatch(/JetBrains/);
   });
   ```
-- [ ] **Step 3:** Run `pnpm test:e2e smoke` — expected FAIL (body is Marginalia `#121218`).
-- [ ] **Step 4:** Replace the tokens in `globals.css` with the `v2.css` sets; load `JetBrains_Mono` (400/500/600/700) and the `--display` sans via `next/font/google`; drop Fraunces and Inter; wrap page content in `<div class="site">` with `container-type: inline-size`.
+  plus `test('api proxy keeps the trailing slash', …)`: `request.get('/api/v2/site/')` returns 200 JSON, not a 308; `request.get('/api/v2/site')` returns at most one redirect, to the slashed URL.
+- [ ] **Step 3:** Run `pnpm test:e2e smoke` — expected FAIL (body is Marginalia `#121218`; proxy 308).
+- [ ] **Step 4:** Write `mock-api.mjs`, the three fixture sets and `fixture.ts`; make the cache time configurable; fix the slash loop. Replace the tokens in `globals.css` with the `v2.css` sets (light green and amber per audit 1, dark values re-declared on `--panel` surfaces); load `JetBrains_Mono` (400/500/600/700) and the `--display` sans via `next/font/google`; drop Fraunces and Inter; wrap page content in `<div class="site">` with `container-type: inline-size`.
 - [ ] **Step 5:** Run `pnpm test:e2e smoke` — PASS. Run `pnpm build` — no type errors.
-- [ ] **Step 6: Commit** `feat(web): terminal tokens, fonts and test harness`
+- [ ] **Step 6: Commit** `feat(web): terminal tokens, fonts, test harness, fix api slash loop`
 
 ### Task 2: CMS fields the design needs
 
@@ -166,7 +195,7 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 - [ ] **Step 2:** `docker compose -f docker-compose.dev.yml exec web python manage.py test cms main` — expected FAIL.
 - [ ] **Step 3:** Add the fields, panels (project: a "Card" panel with kind/category/status/status_note/role/flagship/end_date/card_caption/badges, and a "Hero video" panel; SiteContent: a "Now and personality" panel with location/now/now_updated/fortunes/neofetch), `APIField`s, bundle keys and content_sync specs. `makemigrations cms main`; migrations go in the same commit.
 - [ ] **Step 4:** Run the tests — PASS.
-- [ ] **Step 5:** Update `frontend/lib/types.ts`; `pnpm build` passes.
+- [ ] **Step 5:** Update `frontend/lib/types.ts`, and add the new names to the field lists in `frontend/lib/api.ts`: list views get `kind,category,status,flagship,end_date,card_caption` (projects) and `kind` (posts); detail views also get `status_note,role,badges,cover_video,cover_video_label` (projects) and `notes,related_project` (posts). Update the e2e fixtures to match; `pnpm build` passes.
 - [ ] **Step 6: Commit** `feat(cms): fields for the terminal redesign`
 
 ### Task 3: Intro once per session (boot + typing)
@@ -218,8 +247,9 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 - Test: `frontend/tests/e2e/transition.spec.ts`
 
 **Interfaces:**
-- Consumes: Task 5's chrome elements carry `view-transition-name: tmux` (top bar), `mbar` (phone bottom bar), `vim` (footer status); the active tab marker `view-transition-name: tab-active`. Main content wrapper `<main id="page">` carries `view-transition-name: page`.
-- Produces: `::view-transition-old(page)` → `vt-out` 120ms ease-in (opacity 1→0); `::view-transition-new(page)` → `vt-in` 220ms `cubic-bezier(.2,.7,.2,1)` (opacity 0→1, translateY 8px→0); `::view-transition-old(root), ::view-transition-new(root)` → `animation: none`; `tab-active` group animates position 240ms same curve. Project card image `view-transition-name: cover-<slug>` matched by the case-study hero (Task 9).
+- Mechanism (audit 3.2): CSS alone does not animate client-side navigation. `app/layout.tsx` wraps `{children}` in React's `ViewTransition` (`import { unstable_ViewTransition as ViewTransition } from 'react'`; Next 16 serves the React build that has it when `experimental.viewTransition` is on) as `<ViewTransition default="page">`. Step 1's first test proves it fires; if the import name differs in the installed Next, use the one `node_modules/next/dist/compiled/react` exports and note it here.
+- Consumes: Task 5's chrome sits outside the wrapper, so it is not part of the page snapshot. The active tab marker is wrapped in `<ViewTransition name="tab-active">`.
+- Produces: `::view-transition-old(.page)` → `vt-out` 120ms ease-in (opacity 1→0); `::view-transition-new(.page)` → `vt-in` 220ms `cubic-bezier(.2,.7,.2,1)` (opacity 0→1, translateY 8px→0); `::view-transition-old(root), ::view-transition-new(root)` → `animation: none`; `tab-active` group animates position 240ms same curve. Project card image `<ViewTransition name={`cover-${slug}`}>` matched by the same name on the case-study hero (Task 9).
 
 - [ ] **Step 1: Write the failing tests** (`transition.spec.ts`):
   - `route change runs the page transition` — patch `document.startViewTransition` to count calls, click `1 work`; expect count 1, URL `/portfolio`, and `document.getAnimations()` includes one named `vt-in` while it runs.
@@ -227,7 +257,7 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
   - `reduced motion` — no `vt-in` animation; new page visible within one frame.
   - `no VT support` — delete `document.startViewTransition` via `addInitScript`; navigation still lands on `/portfolio` with content visible.
 - [ ] **Step 2:** Run — FAIL.
-- [ ] **Step 3:** Add the keyframes, names and reduced-motion overrides; keep `@view-transition { navigation: auto }`.
+- [ ] **Step 3:** Add the `ViewTransition` wrapper, the keyframes, names and reduced-motion overrides; keep `@view-transition { navigation: auto }` for full page loads. Fix the misleading comment in `next.config.ts`.
 - [ ] **Step 4:** Run — PASS.
 - [ ] **Step 5: Commit** `feat(web): calm fade between pages, chrome stays put`
 
@@ -315,7 +345,7 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 - [ ] **Step 1: Write the failing tests:**
   - `hero text is in server HTML` — `request.get('/')` body contains `copy.hero_headline`.
   - `flagship falls back to newest project` — with no project flagged (fixture), the flagship block shows the newest title.
-  - `no flagship and no projects` — fixture with zero projects: page renders, work section hidden, no error overlay.
+  - `no flagship and no projects` — `empty` fixture set: page renders, work, writing, proof and fortune sections hidden, genome browser shows only non-empty tracks, no error overlay.
   - `phone first screen holds name and both commands` — phone project: `h1` and both hero buttons have `boundingBox().y + height < 844`.
   - `featured swipes on phone` — the featured row has `scrollWidth > clientWidth` and `scroll-snap-type` containing `x`.
 - [ ] **Step 2–4:** FAIL → build the sections → PASS.
@@ -335,11 +365,12 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 
 - [ ] **Step 1: Write the failing tests:**
   - `filter narrows and is linkable` — click `--genomes`; URL has `?category=genomes`; every visible card has that category; reload keeps the filter.
+  - `filter with no matches shows the ls message`
   - `unknown category in URL shows all` — `/portfolio?category=nope` → all cards, `--all` checked.
   - `technical section starts closed and opens` — a collapsed section's content is hidden, `[ Show ]` reveals it, `aria-expanded` flips.
   - `case hero falls back without video` — project without `cover_video` shows the cover image, no `<video>`.
   - `project without cover` — fixture project with no `cover_image`: card shows ASCII initials block, no `<img>` with empty `src`.
-  - `card morphs into hero` — card image and case hero share `view-transition-name: cover-<slug>`.
+  - `card morphs into hero` — card image and case hero share the `cover-<slug>` view-transition name.
   - `related excludes self and caps at 3`.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
 - [ ] **Step 5: Commit** `feat(web): work index and case study`
@@ -363,7 +394,7 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
   expect(splitFootnotes('a[^3]', 2).html).toBe('a[^3]');
   expect(splitFootnotes('a[^1] again[^1]', 1).html.match(/id="ref-1"/g)?.length).toBe(1); // second use links, no duplicate id
   ```
-- [ ] **Step 2: Write the failing e2e tests:** `post without notes has no footnotes section`; `phone shows footnotes section, desktop shows sidenotes`; `kind filter on /blog` (`?kind=til` linkable); `RSS feed still valid` (`/blog/feed.xml` parses, item count unchanged).
+- [ ] **Step 2: Write the failing e2e tests:** `empty blog shows the no-commits state` (`empty` set: `/blog` shows `fatal: your current branch has no commits yet`, the feed is valid with 0 items); `post without notes has no footnotes section`; `phone shows footnotes section, desktop shows sidenotes`; `kind filter on /blog` (`?kind=til` linkable); `RSS feed still valid` (`/blog/feed.xml` parses, item count unchanged).
 - [ ] **Step 3–5:** FAIL → implement → PASS.
 - [ ] **Step 6: Commit** `feat(web): writing index and post with sidenotes`
 
@@ -391,7 +422,7 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 - Consumes: Task 2 `UsesItem.projects`, `this_site`.
 - Layout (`Uses2.dc.html`): one `environment.yml` window, "last updated · <uses.updated>" line (hidden when null); categories as `# -- <heading>` comments; each item `- name`, `# detail`, `→ project · project · This site`; project filter chips (`[x] All`, `[ ] <project>`) dim items not used by the chosen project (opacity .35, not removed, so the file keeps its shape); `?project=<slug>` linkable. Phone: one block per package (v3.1 Uses rules).
 
-- [ ] **Step 1: Write the failing tests:** `filter dims unrelated items`; `item with no projects stays visible under All`; `empty category is not rendered`; `package count in the window title matches items`.
+- [ ] **Step 1: Write the failing tests:** `filter dims unrelated items`; `item with no projects stays visible under All`; `empty category is not rendered`; `no items shows the empty environment` (`empty` set); `package count in the window title matches items`.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
 - [ ] **Step 5: Commit** `feat(web): uses page as environment.yml`
 
@@ -417,4 +448,10 @@ Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against
 
 ### Deploy
 
-Same pipeline as today (`docker-publish.yml` builds `portfolio-frontend` and the backend from one commit). Run migrations from Task 2 before the new frontend goes live: the backend image must deploy first or together, because the frontend reads the new fields (it treats them as optional, per Task 2, so an order mismatch degrades rather than breaks). After deploy: fill in `kind`/`status`/`flagship` on projects, `kind` on posts, and project links on Uses items in the CMS.
+Same pipeline as today (`docker-publish.yml` builds `portfolio-frontend` and the backend from one commit). Run migrations from Task 2 before the new frontend goes live: the backend image must deploy first or together, because the frontend reads the new fields (it treats them as optional, per Task 2, so an order mismatch degrades rather than breaks). **Content to enter, from audit 2** (the site works without it, but these are what make the design read as intended):
+- Projects: `kind`, `category`, start `date` and `end_date` (genome browser), `role`, `status`; one `flagship`; card or cover images for the airway meta-analysis and AllerBiome.
+- Career: `short_label` on the 3 education and 3 experience entries; `group` on the 12 skills.
+- Awards: IJUP Best Poster and the Maria de Sousa scholarship (the board shows both; the site has 0 awards).
+- Uses: the categories and items, with project links (currently empty).
+- Site settings: `now`, a few `fortunes`, `neofetch` rows.
+- Writing: at least the first post before the Writing link feels deliberate; until then the empty state carries it.
