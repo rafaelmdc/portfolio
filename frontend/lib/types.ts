@@ -212,6 +212,9 @@ export type PageMeta = {
   slug: string;
   html_url: string;
   first_published_at: string;
+  /** Wagtail's built-in SEO fields; only on project pages here. */
+  seo_title?: string;
+  search_description?: string;
 };
 
 export type BlogListItem = {

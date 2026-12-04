@@ -77,3 +77,28 @@ test('the cv command is hidden when the CV is off', async ({ page, baseURL }) =>
   await expect(page.locator('[data-home="hero"] .btn')).toBeVisible();
   await expect(page.locator('[data-home="hero"] .btn-ghost')).toHaveCount(0);
 });
+
+// The Work index shares this file: the mock's fixture set is global, so every
+// spec that switches it must run in the same serial worker.
+test('work index: no projects shows the ls message', async ({ page, baseURL }) => {
+  await pickFixture(page, 'empty', DATA_MOCK_PORT);
+  await page.context().addCookies([{ name: 'rc_intro', value: '1', url: baseURL! }]);
+  await page.goto('/portfolio');
+  await expect(page.getByText('ls: no projects match --all')).toBeVisible();
+  await expect(page.locator('[data-work-card]')).toHaveCount(0);
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('work index: projects without categories show only under --all', async ({ page, baseURL }) => {
+  await pickFixture(page, 'edge', DATA_MOCK_PORT);
+  await page.context().addCookies([{ name: 'rc_intro', value: '1', url: baseURL! }]);
+  await page.goto('/portfolio');
+  await expect(page.getByRole('button', { name: '--all', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // no category anywhere: only the --all chip
+  await expect(page.locator('.work-chips button')).toHaveCount(1);
+  await expect(page.locator('.work-plate')).toHaveCount(1);
+  await expect(page.locator('[data-work-card]')).toHaveCount(1);
+  // the bare project (no cover) renders initials, never an empty src
+  await expect(page.locator('[data-work-card] .ascii-empty pre')).toContainText('BP');
+  await expect(page.locator('img[src=""]')).toHaveCount(0);
+});

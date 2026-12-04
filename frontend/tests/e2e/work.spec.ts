@@ -1,0 +1,205 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { useFixture } from './fixture';
+
+const site = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'default', 'site.json'), 'utf8'));
+const projects = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'default', 'projects.json'), 'utf8'));
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await useFixture(page, 'default');
+  await page.context().addCookies([{ name: 'rc_intro', value: '1', url: baseURL! }]);
+});
+
+const cards = (page: Page) => page.locator('[data-work-card]');
+const chip = (page: Page, label: string) => page.getByRole('button', { name: `--${label}`, exact: true });
+
+test('index lists every project with the CMS count and title', async ({ page }) => {
+  await page.goto('/portfolio');
+  await expect(page.locator('.prompt').first()).toContainText(site.text.work_cmd);
+  await expect(page.locator('.prompt').first()).toContainText(`${projects.length} projects`);
+  await expect(page.locator('h1')).toContainText(site.text.work_title);
+  // the flagship has its own plate, the rest are the grid
+  await expect(page.locator('.work-plate h2')).toHaveText('COMENI');
+  await expect(cards(page)).toHaveCount(projects.length - 1);
+  await expect(page).toHaveTitle(site.text.work_meta_title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', site.text.work_meta_description);
+});
+
+test('chips are the categories, most projects first', async ({ page }) => {
+  await page.goto('/portfolio');
+  const labels = await page.locator('.work-chips button').allTextContents();
+  expect(labels[0]).toBe('--all');
+  expect(labels.slice(1).sort()).toEqual(['--genomes', '--microbiome', '--outreach', '--tools']);
+  await expect(chip(page, 'all')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('filter narrows and is linkable', async ({ page }) => {
+  await page.goto('/portfolio');
+  await chip(page, 'genomes').click();
+  await expect(page).toHaveURL(/\?category=genomes$/);
+  await expect(chip(page, 'genomes')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards(page)).toHaveCount(2);
+  for (const c of await cards(page).all()) await expect(c).toHaveAttribute('data-category', 'genomes');
+  await expect(page.locator('.work-plate')).toHaveCount(0);
+  await expect(page.locator('.prompt').first()).toContainText('2 projects');
+  await page.reload();
+  await expect(chip(page, 'genomes')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards(page)).toHaveCount(2);
+  // the flagship's own category keeps its plate
+  await chip(page, 'tools').click();
+  await expect(page.locator('.work-plate h2')).toHaveText('COMENI');
+  await expect(cards(page)).toHaveCount(1);
+  await chip(page, 'all').click();
+  await expect(page).not.toHaveURL(/category/);
+  await expect(cards(page)).toHaveCount(projects.length - 1);
+});
+
+test('the server renders the filtered view from the URL', async ({ request }) => {
+  const html = await (await request.get('/portfolio?category=microbiome')).text();
+  expect(html).toContain('A shared airway-microbiome signal');
+  // two microbiome projects, no flagship plate
+  expect(html.match(/data-work-card/g)).toHaveLength(2);
+  expect(html).not.toContain('work-plate"');
+});
+
+test('unknown category in URL shows all', async ({ page }) => {
+  await page.goto('/portfolio?category=nope');
+  await expect(chip(page, 'all')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards(page)).toHaveCount(projects.length - 1);
+  await expect(page.locator('.work-plate')).toHaveCount(1);
+});
+
+test('project without cover shows ASCII initials and no empty img', async ({ page }) => {
+  await page.goto('/portfolio');
+  const card = page.locator('[data-work-card]', { hasText: 'PAARTA & PAASTA' });
+  await expect(card.locator('.ascii-empty pre')).toContainText('PP');
+  await expect(card.locator('img')).toHaveCount(0);
+  await expect(page.locator('img[src=""]')).toHaveCount(0);
+});
+
+test('view toggle swaps figures for the bibliography', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the toggle is desktop-only (board d-only)');
+  await page.goto('/portfolio');
+  await page.getByRole('button', { name: site.text.work_view_list, exact: true }).click();
+  await expect(page.locator('[data-work-card]')).toHaveCount(0);
+  await expect(page.locator('.biblio')).toHaveCount(projects.length - 1);
+  await expect(page.locator('.biblio').first()).toContainText(`[${site.text.work_case_short}]`);
+});
+
+test('technical section starts closed and opens', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const toggle = page.getByRole('button', { name: /The architecture/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toContainText(site.text.case_show);
+  await expect(page.locator('#b-arch-p')).toBeHidden();
+  // closed content is still in the server HTML
+  expect(await page.locator('#b-arch-p').count()).toBe(1);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toContainText(site.text.case_hide);
+  await expect(page.locator('#b-arch-p')).toBeVisible();
+  await toggle.click();
+  await expect(page.locator('#b-arch-p')).toBeHidden();
+});
+
+test('a #hash into a collapsed section opens it', async ({ page }) => {
+  await page.goto('/portfolio/comeni#b-arch-code');
+  await expect(page.getByRole('button', { name: /The architecture/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#b-arch-code')).toBeInViewport();
+  // and an in-page hash change opens it too
+  await page.goto('/portfolio/comeni');
+  await page.evaluate(() => (location.hash = '#b-arch-p'));
+  await expect(page.getByRole('button', { name: /The architecture/ })).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('code block shows its caption as a figure line (not on phones)', async ({ page }, info) => {
+  await page.goto('/portfolio/comeni');
+  await page.getByRole('button', { name: /The architecture/ }).click();
+  const cap = page.locator('.prose figcaption');
+  await expect(cap).toHaveText('Fig. 2 · contracts become edges');
+  if (info.project.name === 'phone') await expect(cap).toBeHidden();
+  else await expect(cap).toBeVisible();
+});
+
+test('case study header: badges, status, role and stack', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  await expect(page.locator('h1')).toHaveText('COMENI');
+  await expect(page.locator('.case-badges .badge').first()).toContainText('alpha');
+  await expect(page.locator('.case-badges .badge.planned')).toContainText('k8s');
+  await expect(page.locator('.case-badges .badge.planned')).toContainText('batch');
+  await expect(page.locator('.case-meta')).toContainText('product and technical lead');
+  await expect(page.locator('.case-meta')).toContainText('alpha · local construction works');
+  await expect(page.getByRole('link', { name: 'cd ..' })).toHaveAttribute('href', '/portfolio');
+  await expect(page.getByRole('link', { name: 'git clone comeni' })).toHaveAttribute('href', 'https://github.com/example/comeni');
+});
+
+test('case hero plays the loop, muted, with the image as poster and the label', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const v = page.locator('.case-hero video');
+  await expect(v).toHaveCount(1);
+  await expect(v).toHaveAttribute('poster', /comeni\.jpg$/);
+  expect(await v.evaluate((e: HTMLVideoElement) => e.muted && e.loop)).toBe(true);
+  await expect(page.locator('.case-hero')).toContainText('0:40 · building RNA-seq counts');
+});
+
+test('case hero falls back without video', async ({ page }) => {
+  await page.goto('/portfolio/cladewright');
+  await expect(page.locator('.case-hero video')).toHaveCount(0);
+  await expect(page.locator('.case-hero img')).toHaveAttribute('src', /cladewright\.png$/);
+});
+
+test('case hero without any cover shows initials', async ({ page }) => {
+  await page.goto('/portfolio/paarta-paasta');
+  await expect(page.locator('.case-hero .ascii-empty pre')).toContainText('PP');
+  await expect(page.locator('img[src=""]')).toHaveCount(0);
+});
+
+test('project metadata comes from the page, with fallbacks', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  await expect(page).toHaveTitle('COMENI: auditable Nextflow workspace');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'A workspace for building, reviewing and running Nextflow pipelines.',
+  );
+  await page.goto('/portfolio/braidworks');
+  await expect(page).toHaveTitle(`Braidworks ${site.text.project_meta_suffix}`);
+});
+
+test('related excludes self and caps at 3', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const rel = page.locator('.related .card');
+  await expect(rel).toHaveCount(3);
+  const hrefs = await rel.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(hrefs).not.toContain('/portfolio/comeni');
+  // most shared tags first (PAARTA shares two), then newest
+  expect(hrefs).toEqual(['/portfolio/paarta-paasta', '/portfolio/cladewright', '/portfolio/disease-spread-on-europe-s-transport-network']);
+});
+
+test('card morphs into hero', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/portfolio');
+  await page.evaluate(() => {
+    const w = window as unknown as { __vt: { groups: string[] } };
+    w.__vt = { groups: [] };
+    const orig = document.startViewTransition.bind(document);
+    document.startViewTransition = ((arg?: unknown) => {
+      const t = orig(arg as never);
+      t.ready
+        .then(() => {
+          for (const a of document.getAnimations()) {
+            const p = (a.effect as KeyframeEffect | null)?.pseudoElement;
+            if (p) w.__vt.groups.push(p);
+          }
+        })
+        .catch(() => {});
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+  await page.locator('.work-plate h2 a').click();
+  await expect(page).toHaveURL(/\/portfolio\/comeni$/);
+  await expect(page.locator('.case-hero')).toBeVisible();
+  const groups = await page.evaluate(() => (window as unknown as { __vt: { groups: string[] } }).__vt.groups);
+  expect(groups).toContain('::view-transition-old(cover-comeni)');
+  expect(groups).toContain('::view-transition-new(cover-comeni)');
+});

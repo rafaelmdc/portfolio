@@ -1,6 +1,7 @@
 import type { StreamBlock, ImageRendition } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
 import CodeBlock from "./CodeBlock";
+import Technical from "./Technical";
 
 /* ---------- helpers ---------- */
 function embedSrc(url: string): string | null {
@@ -171,6 +172,15 @@ function block(b: StreamBlock): React.ReactNode {
     }
     case "section": {
       const inner = (v.inner as StreamBlock[]) || [];
+      const title = (v.title as string) || "";
+      const summary = (v.summary as string) || "";
+      if (v.collapsed) {
+        return (
+          <Technical id={`section-${b.id}`} title={title} summary={summary}>
+            <StreamField blocks={inner} />
+          </Technical>
+        );
+      }
       const bg =
         v.background === "soft"
           ? "bg-surface"
@@ -179,6 +189,8 @@ function block(b: StreamBlock): React.ReactNode {
             : "";
       return (
         <div className={`my-6 rounded-2xl ${bg} ${bg ? "p-6" : ""}`}>
+          {title ? <h2 className="t-section mb-2">{title}</h2> : null}
+          {summary ? <p className="t-small mb-3">{summary}</p> : null}
           <StreamField blocks={inner} />
         </div>
       );
@@ -241,7 +253,9 @@ export default function StreamField({ blocks }: { blocks: StreamBlock[] }) {
   return (
     <>
       {blocks.map((b) => (
-        <div key={b.id}>{block(b)}</div>
+        <div key={b.id} id={b.id}>
+          {block(b)}
+        </div>
       ))}
     </>
   );

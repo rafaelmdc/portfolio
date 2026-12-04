@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { ProjectDetail, ProjectListItem } from "@/lib/types";
 import AsciiImage from "@/components/term/AsciiImage";
 import Badge from "@/components/term/Badge";
@@ -27,15 +28,17 @@ export default function Flagship({ project, detail, t }: { project: ProjectListI
       <div className="wrap w-wide">
         <p className="eyebrow">{t.home_flagship_eyebrow}</p>
         <div className="plate">
-          <div className="plate-fig">
-            <AsciiImage
-              src={cover?.url}
-              lqip={lqip?.url}
-              alt={cover?.alt || project.title}
-              width={cover?.width || 1600}
-              height={cover?.height || 1000}
-            />
-          </div>
+          <ViewTransition name={`cover-${project.meta.slug}`}>
+            <div className="plate-fig">
+              <AsciiImage
+                src={cover?.url}
+                lqip={lqip?.url}
+                alt={cover?.alt || project.title}
+                width={cover?.width || 1600}
+                height={cover?.height || 1000}
+              />
+            </div>
+          </ViewTransition>
           <div className="plate-body">
             <p className="fasta d-only">
               &gt;<b>{fastaId(project)}</b>

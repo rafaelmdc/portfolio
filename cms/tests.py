@@ -136,6 +136,16 @@ class TerminalFieldsTests(WagtailPageTestCase):
         self.assertEqual(data["notes"], [])
         self.assertIsNone(data["related_project"])
 
+    def test_project_api_serves_seo_fields_in_meta(self):
+        p = self.project(seo_title="COMENI, an auditable workspace",
+                         search_description="Build pipelines with a record of why.")
+        listed = self.client.get(
+            "/api/v2/pages/?type=cms.PortfolioProjectPage&slug=comeni&fields=seo_title,search_description"
+        ).json()["items"][0]
+        self.assertEqual(listed["meta"]["seo_title"], "COMENI, an auditable workspace")
+        self.assertEqual(listed["meta"]["search_description"], "Build pipelines with a record of why.")
+        self.assertEqual(self.api(p)["meta"]["seo_title"], "COMENI, an auditable workspace")
+
     def test_section_and_code_block_new_values(self):
         p = self.project(body=[
             ("section", {

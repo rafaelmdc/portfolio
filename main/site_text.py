@@ -119,6 +119,53 @@ HOME = [
     ]),
 ]
 
+WORK = [
+    ("Work index", [
+        ("work_cmd", "ls ~/work", False),
+        ("work_count", "{n} projects", False),
+        ("work_count_one", "{n} project", False),
+        ("work_title", "Things I built to answer a question properly", False),
+        ("work_highlight", "answer a question properly", False),
+        ("work_lede", "Tools, atlases, analyses and a few things for fun. Each page starts with the problem, "
+                      "says what I owned, and keeps the technical detail one click away.", True),
+        ("work_note_1", "{n} projects across pipelines, microbiome evidence, comparative genomics and outreach.", True),
+        ("work_note_2", "Everything with a [source] chip is open on GitHub.", True),
+        ("work_filter_aria", "Filter by kind", False),
+        ("work_filter_all", "all", False),
+        ("work_view_aria", "View", False),
+        ("work_view_grid", "Figures", False),
+        ("work_view_list", "Bibliography", False),
+        ("work_case", "case study", False),
+        ("work_case_short", "case", False),
+        ("work_source", "source", False),
+        ("work_empty", "ls: no projects match --{category}", False),
+        ("work_meta_title", "Work — Rafael Correia", False),
+        ("work_meta_description", "Tools, atlases, analyses and a few things for fun: bioinformatics projects, "
+                                  "each with the problem, my part and the result.", True),
+    ]),
+    ("Case study", [
+        ("case_cmd", "cat ~/work/{slug}/README.md", False),
+        ("case_badge_status", "status", False),
+        ("case_label_role", "Role", False),
+        ("case_label_status", "Status", False),
+        ("case_label_stack", "Stack", False),
+        ("case_result", "result", False),
+        ("case_problem", "The problem", False),
+        ("case_built", "What I built", False),
+        ("case_outcome", "The result", False),
+        ("case_show", "Show", False),
+        ("case_hide", "Hide", False),
+        ("case_clone", "git clone {slug}", False),
+        ("case_live", "live", False),
+        ("case_back", "cd ..", False),
+        ("case_related", "Related", False),
+        ("project_meta_suffix", "— Rafael Correia", False),
+        ("code_copy", "copy", False),
+        ("code_copied", "copied", False),
+        ("code_copy_aria", "Copy code", False),
+    ]),
+]
+
 CHROME = [
     ("Navigation", [
         ("site_handle", "rafael", False),
@@ -214,10 +261,22 @@ HELP = {
     "compass_n": "Compass letters in the coordinates, e.g. use O for west in Portuguese.",
     "site_handle": "Lowercase first name used in the navigation bar and as a fallback.",
     "hero_greeting": "Shown before the name in the hero line.",
+    "work_count": "Placeholder: {n} is the number of projects shown.",
+    "work_count_one": "Used when exactly one project is shown. Placeholder: {n}.",
+    "work_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
+    "work_note_1": "Margin note on desktop. Placeholder: {n} is the number of projects. Blank hides it.",
+    "work_filter_all": "The word after the dashes on the filter chip that shows every project (--all).",
+    "work_empty": "Shown when a filter matches nothing. Placeholder: {category} is the filter name.",
+    "work_meta_title": "The browser tab title of the Work page.",
+    "work_meta_description": "The description search engines and link previews show for the Work page.",
+    "case_cmd": "Placeholder: {slug} is the project's URL name.",
+    "case_clone": "The source button. Placeholder: {slug} is the project's URL name.",
+    "project_meta_suffix": "Added after a project's title in the browser tab. Blank for none. "
+                           "A project's own SEO title and description (Promote tab) win over its title and subtitle.",
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 
-TABS = [("Home", HOME), ("Chrome", CHROME), ("Errors", ERRORS)]
+TABS = [("Home", HOME), ("Work", WORK), ("Chrome", CHROME), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
 DEFAULTS = {name: default for name, default, _ in TEXT}
@@ -296,6 +355,7 @@ class SiteText(BaseGenericSetting):
             + [FieldPanel("history")]
             + _panels(HOME[5:]),
             heading="Home", help_text=PANEL_HELP),
+        ObjectList(_panels(WORK), heading="Work", help_text=PANEL_HELP),
         ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
         ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])

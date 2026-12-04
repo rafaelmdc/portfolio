@@ -1,5 +1,6 @@
 import { getPreview, getSiteBundle, getProjects, getBlogPosts, getProject } from "@/lib/api";
 import { pickWork } from "@/lib/home";
+import { textOf } from "@/lib/text-defaults";
 import type { BlogDetail, ProjectDetail } from "@/lib/types";
 import HomeView from "@/components/views/HomeView";
 import BlogPostView from "@/components/views/BlogPostView";
@@ -48,7 +49,12 @@ export default async function PreviewPage({
     case "cms.blogpage":
       return <BlogPostView post={draft as unknown as BlogDetail} />;
     case "cms.portfolioprojectpage":
-      return <ProjectView project={draft as unknown as ProjectDetail} />;
+      return (
+        <ProjectView
+          project={draft as unknown as ProjectDetail}
+          t={textOf(await getSiteBundle().catch(() => null))}
+        />
+      );
     default:
       return <Notice message="This page type can’t be previewed." />;
   }
