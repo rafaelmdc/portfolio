@@ -1,11 +1,21 @@
 import { ImageResponse } from "next/og";
 import { getBlogPost, getSiteBundle } from "@/lib/api";
-import { textOf } from "@/lib/text-defaults";
+import { fill, textOf } from "@/lib/text-defaults";
 import { OG_SIZE, OG_CONTENT_TYPE, CardFrame, getOgFonts, clip } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const revalidate = 3600;
+
+// Served at /blog/<slug>/opengraph-image/card. `generateImageMetadata` carries
+// the CMS-written alt (a static `alt` export cannot).
+export async function generateImageMetadata({ params }: { params: { slug: string } | Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [post, bundle] = await Promise.all([getBlogPost(slug).catch(() => null), getSiteBundle().catch(() => null)]);
+  const t = textOf(bundle);
+  const alt = fill(t.og_alt_post, { title: post?.title || t.site_name, name: t.site_name });
+  return [{ id: "card", alt, size, contentType }];
+}
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

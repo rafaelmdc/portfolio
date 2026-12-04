@@ -23,7 +23,7 @@ export function personLd(bundle: SiteBundle): Ld {
     url: SITE_URL,
     jobTitle: c.role_title || undefined,
     description: bundle.copy.about_lead || bundle.copy.hero_headline || undefined,
-    image: abs("/opengraph-image"),
+    image: abs("/opengraph-image/card"),
   };
   if (sameAs.length) ld.sameAs = sameAs;
   if (bundle.about_extra.primary_domain) ld.knowsAbout = bundle.about_extra.primary_domain;
@@ -39,7 +39,7 @@ export function articleLd(post: BlogDetail, bundle: SiteBundle): Ld {
     headline: post.title,
     description: post.intro || undefined,
     datePublished: post.date || post.meta.first_published_at || undefined,
-    image: abs(`/blog/${post.meta.slug}/opengraph-image`),
+    image: abs(`/blog/${post.meta.slug}/opengraph-image/card`),
     keywords: post.tag_names.length ? post.tag_names.join(", ") : undefined,
     author: { "@type": "Person", name: bundle.contact.full_name || textOf(bundle).site_name, url: SITE_URL },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -57,7 +57,7 @@ export function creativeWorkLd(project: ProjectDetail, bundle: SiteBundle): Ld {
     name: project.title,
     description: project.result_metric || project.subtitle || undefined,
     datePublished: project.date || project.meta.first_published_at || undefined,
-    image: abs(`/portfolio/${project.meta.slug}/opengraph-image`),
+    image: abs(`/portfolio/${project.meta.slug}/opengraph-image/card`),
     keywords: keywords.length ? keywords.join(", ") : undefined,
     author: { "@type": "Person", name: bundle.contact.full_name || textOf(bundle).site_name, url: SITE_URL },
     url,

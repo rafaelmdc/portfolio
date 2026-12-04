@@ -517,13 +517,13 @@ html[data-intro] .typed .hl {
 /* DNA strands drifting along the window edges (board v2.17-v2.18). The fade range
    is clamped (max()) so a page too short to scroll keeps its strands. Fixed, so
    the container sits outside .site; steps aside for the footer; still under
-   reduced motion (the global rule above stops every animation); gone on phones. */
+   reduced motion (the global rule above stops every animation); gone at 1100px and below, where they would overlap the content (as on the board). */
 .rails .rail { position: fixed; top: 0; z-index: 1; pointer-events: none; writing-mode: vertical-rl; text-orientation: upright; font: 500 12px/1 var(--mono); letter-spacing: 0.42em; color: var(--primary); opacity: 0.16; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
 .rails .rail-l { left: 10px; animation: strand-down 90s linear infinite; }
 .rails .rail-r { right: 10px; animation: strand-up 90s linear infinite; }
 @keyframes strand-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 @keyframes strand-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-@media (max-width: 640px) { .rails { display: none; } }
+@media (max-width: 1100px) { .rails { display: none; } }
 @supports (animation-timeline: scroll()) {
   .rails .rail-l { animation: strand-down 90s linear infinite, railaway linear forwards; animation-timeline: auto, scroll(root); animation-range: normal, max(0px, calc(100% - 520px)) max(140px, calc(100% - 380px)); }
   .rails .rail-r { animation: strand-up 90s linear infinite, railaway linear forwards; animation-timeline: auto, scroll(root); animation-range: normal, max(0px, calc(100% - 520px)) max(140px, calc(100% - 380px)); }

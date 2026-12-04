@@ -106,6 +106,12 @@ test('nucleotide rails: decorative, desktop only', async ({ page }, info) => {
   const rails = page.locator('.rails');
   await expect(rails).toHaveAttribute('aria-hidden', 'true');
   await expect(rails.locator('.rail')).toHaveCount(2);
+  if (info.project.name === 'desktop') {
+    // Narrower than the board's 1100px breakpoint they would overlap the content.
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expect(rails.locator('.rail').first()).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   if (info.project.name === 'phone') {
     await expect(rails.locator('.rail').first()).toBeHidden();
     return;
@@ -118,4 +124,21 @@ test('nucleotide rails: decorative, desktop only', async ({ page }, info) => {
   expect(await page.locator('.site .rails').count()).toBe(0);
   await page.goto('/');
   await expect(page.locator('.rails .rail-l')).toBeVisible();
+});
+
+test('link previews carry og:image and og:image:alt', async ({ request }) => {
+  const pages: [string, RegExp][] = [
+    ['/', /\/opengraph-image\/card/],
+    [`/blog/${SLUG}`, new RegExp(`/blog/${SLUG}/opengraph-image/card`)],
+    ['/portfolio/comeni', /\/portfolio\/comeni\/opengraph-image\/card/],
+  ];
+  for (const [path, image] of pages) {
+    const html = await (await request.get(path)).text();
+    const img = /<meta property="og:image" content="([^"]+)"/.exec(html);
+    expect(img?.[1], path).toMatch(image);
+    const alt = /<meta property="og:image:alt" content="([^"]+)"/.exec(html);
+    expect(alt?.[1], path).toBeTruthy();
+  }
+  const post = await (await request.get(`/blog/${SLUG}`)).text();
+  expect(post).toMatch(/og:image:alt" content="Preview card of the post “Counting polyQ/);
 });
