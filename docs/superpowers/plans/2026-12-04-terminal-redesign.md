@@ -4,7 +4,7 @@
 
 **Goal:** Replace the Marginalia public site in `frontend/` with the full-terminal design from the board, on desktop and phone, with the boot intro shown once per browser session and a calm fade between pages.
 
-**Architecture:** Wagtail keeps serving content through `/api/v2/` (pages) and `/api/v2/site/` (the site bundle). A few CMS fields are added for what the new design shows (project kind, status, flagship flag; post kind and footnotes; which projects use a tool). Next 16 owns all motion: a pre-paint script decides whether this load gets the intro, CSS reads the result from `<html>` attributes, and route changes use the View Transitions API that `next.config.ts` already enables.
+**Architecture:** Wagtail keeps serving content through `/api/v2/` (pages) and `/api/v2/site/` (the site bundle). Task 2 adds the CMS fields the new design shows; its table is the audit of every board element against the models. Next 16 owns all motion: a pre-paint script decides whether this load gets the intro, CSS reads the result from `<html>` attributes, and route changes use the View Transitions API that `next.config.ts` already enables.
 
 **Tech Stack:** Next 16.2 (App Router), React 19.2, Tailwind v4, TypeScript; Wagtail 7.4 / Django 5.2; new dev deps Vitest and Playwright.
 
@@ -34,7 +34,7 @@
 
 1. **Boot flash on repeat visits.** A visitor who already saw the intro reloads: no boot frame may paint, even for one frame. → Task 3, `intro.spec.ts › no boot frame after reload` (screenshot at first paint).
 2. **Back/forward and deep links.** Landing directly on `/blog/some-post` as the first page of a session shows the intro once over that page; pressing Back after client navigation never replays it. → Task 3, `intro.spec.ts › deep link first visit` and `› back button`.
-3. **Missing CMS data.** A project with no cover image, no `kind`, no tags; a post with no footnotes; an empty Uses category; a career entry with `end_year: null` ("present"). Each renders without a gap or crash. → Tasks 2, 6, 8, 10 (named tests below).
+3. **Missing CMS data.** A project with no cover image, no video, no `kind`, `category` or dates; a post with no footnotes; an empty Uses category; a career entry with `end_year: null` ("present"). Each renders without a gap or crash. → Tasks 2, 6, 8, 10 (named tests below).
 4. **Long titles and labels on phones.** A 60-character project title, a long tag, a long tool name must wrap, not overflow. → Task 13, `overflow.spec.ts` runs every route at 390px with the longest seeded fixtures.
 5. **Transitions under reduced motion and in browsers without View Transitions** (Firefox ESR): navigation still works instantly with no blank frame. → Task 4, `transition.spec.ts › reduced motion` and `› no VT support`.
 
@@ -101,28 +101,73 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 
 ### Task 2: CMS fields the design needs
 
+Audited 2026-12-04: every data-driven element on the `*2.dc.html` boards against `cms/models.py`, `main/models.py`, `main/api.py` and `cms/content_sync.py`. What already exists is listed so nobody adds it twice.
+
+**Already covered (no change):** hero copy and highlight, contact links and toggles, CV toggle and URL, `about_*` copy and quote (also the footer quote), `about_focus`, `building_since`, `current_status`, `primary_domain`, `projects_count`, both profile photos, education/experience years, places, blurbs and bullets, awards (`year`), skills, `uses_intro`, project `subtitle` (README preview), `tech_stack` → `tech_list`, `problem`/`approach`/`outcome` (case study problem / built / result), `result_metric`, `github_url` (`git clone` button), `cover_image`/`card_image` with `*_lqip` (ASCII loader), project and post tags (post topics), post `featured`, `reading_time_minutes`, `card_image` (post thumbnails), body blocks for pull quote (`quote`), `! note` (`callout` style `note`), terminal code (`code` style `terminal`).
+
+**Added:**
+
+| Model | Field | Type | Board use |
+|---|---|---|---|
+| `PortfolioProjectPage` | `kind` | CharField 40, blank | `>COMENI \| Tool`, card label |
+| | `category` | CharField 40, blank | Work filter chips (`--genomes`, `--microbiome`, `--tools`, `--outreach`); tags are too many to filter by |
+| | `status` | CharField 20, blank | `status alpha` badge, `status=alpha` |
+| | `status_note` | CharField 120, blank | "Status · alpha, local construction works" |
+| | `role` | CharField 120, blank | "Role · product and technical lead" |
+| | `flagship` | Boolean, default False | flagship plate on Home and Work (newest flagged wins) |
+| | `end_date` | DateField, null | project bar end on the genome browser; null = ongoing. `date` stays the start |
+| | `card_caption` | CharField 120, blank | "Fig. · repeat length by lineage" under card images |
+| | `badges` | StreamField of `badge` StructBlock(`key` Char 20, `value` Char 30, `planned` Boolean) | `emits nextflow`, `k8s/batch planned` (planned renders dimmed) |
+| | `cover_video` | FK `wagtaildocs.Document`, null, `SET_NULL`, mp4/webm only (validator) | case hero loop; `cover_image` is its poster |
+| | `cover_video_label` | CharField 80, blank | "0:40 · building RNA-seq counts" |
+| `BlogPage` | `kind` | CharField choices `essay` / `til` / `field-note`, default `essay` | kind pill and Writing filter |
+| | `notes` | StreamField of `note` CharBlock(300), blank | sidenotes / phone footnotes, referenced as `[^n]` in paragraphs |
+| | `related_project` | FK `cms.PortfolioProjectPage`, null, `SET_NULL` | "Part of the COMENI story [open case-study]" |
+| `SectionBlock` (body) | `title` Char, `summary` Char, `collapsed` Boolean (default False), all optional | | technical section toggle: "The architecture · for readers who want the internals [Show]" |
+| `CodeBlock` | `caption` | CharBlock, optional | "Fig. 2 · contracts become edges" under the ASCII pipeline |
+| `Education`, `Experience` | `short_label` | CharField 40, blank (fallback `title` / `company`) | genome-browser labels: "BSc Biology", "i3S · polyQ" |
+| `Skill` | `group` | CharField choices `computational` / `biology`, default `computational` | About skill groups |
+| `SiteContent` | `location` | CharField 60, default "Porto, PT" | avatar caption, location hover card |
+| | `now` | TextField (max 280), blank | Home "Now" line, Writing "Now" card |
+| | `now_updated` | DateField, null | "Now · Dec 2026" |
+| | `fortunes` | StreamField of `fact` TextBlock, blank | `$ fortune -s biology` box; empty = box hidden |
+| | `neofetch` | StreamField of `row` StructBlock(`key` Char 20, `value` Char 60), blank | neofetch rows (OS, Shell, Langs…); `Uptime` and `Projects` rows are computed from `building_since` and `projects_count` |
+| | `uses_updated` | DateField, null | "last updated · Dec 2026" |
+| `UsesItemBlock` | `projects` | ListBlock(PageChooserBlock(`cms.PortfolioProjectPage`)), optional | `→ COMENI · PAARTA & PAASTA` and the project filter |
+| | `this_site` | BooleanBlock, optional | `· This site` |
+
+**Dropped from the design (no data behind it):** the language-proportion bars on Home's featured cards. They would need a GitHub languages call per project inside the page API; the README stack line already says the same thing, and phones already hide the bars. Paragraph `alignment` is ignored by the new renderer (everything is left-aligned); the field stays.
+
+**Kept but no longer rendered:** `HomePage.sections` (gallery, carousel, marker sections) and the `sections` key in the site bundle. Removing them deletes data, so it is a separate PR after launch. Publications and grants have no board section: About renders a `~/ papers` section in the timeline style only when `has_research` is true, so existing data keeps a home.
+
 **Files:**
-- Modify: `cms/models.py` (`PortfolioProjectPage`, `BlogPage`), `main/models.py` (`UsesItemBlock`), `main/api.py` (`_uses`), `frontend/lib/types.ts`
+- Modify: `cms/models.py` (`PortfolioProjectPage`, `BlogPage`, `SectionBlock`, `CodeBlock`), `main/models.py` (`Education`, `Experience`, `Skill`, `SiteContent`, `UsesItemBlock`), `main/api.py` (`_education`, `_experience`, skills, `_uses`, new keys), `cms/content_sync.py`, `frontend/lib/types.ts`
 - Create: migrations in `cms/migrations/`, `main/migrations/`
-- Test: `cms/tests.py`, `main/tests.py`
+- Test: `cms/tests.py`, `main/tests.py` (both empty today)
 
 **Interfaces:**
-- Produces (page API JSON):
-  - `PortfolioProjectPage`: `kind: string` (CharField, max 40, blank — e.g. "Tool", "Pipeline + atlas"), `status: string` (CharField, max 20, blank — e.g. "alpha"), `flagship: boolean` (default False; at most one is shown, newest wins).
-  - `BlogPage`: `kind: "essay" | "til" | "field-note"` (CharField choices, default `"essay"`), `notes: string[]` (StreamField of `CharBlock`s named `note`, blank; API returns plain strings in order).
-  - Site bundle `uses.categories[].items[]`: adds `projects: {title: string, slug: string}[]` (from `ListBlock(PageChooserBlock(page_type="cms.PortfolioProjectPage"), required=False)`) and `this_site: boolean` (`BooleanBlock(required=False)`).
-- `frontend/lib/types.ts` gains the same fields as optional (`kind?: string` etc.), and every consumer defaults them (`kind ?? ""`, `notes ?? []`, `projects ?? []`), so the frontend works against a backend that has not migrated yet: `Project.kind`, `Project.status`, `Project.flagship`, `BlogPost.kind`, `BlogPost.notes`, `UsesItem.projects`, `UsesItem.this_site`.
+- Produces (page API, `/api/v2/pages/?type=cms.PortfolioProjectPage&fields=*`): `kind`, `category`, `status`, `status_note`, `role`, `flagship`, `end_date` (ISO or null), `card_caption`, `badges: {key, value, planned}[]`, `cover_video: {url, mime} | null`, `cover_video_label`.
+- Blog: `kind`, `notes: string[]`, `related_project: {title, slug, card_thumb} | null` (null when not live).
+- Body blocks: `section.value` gains `title`, `summary`, `collapsed`; `code.value` gains `caption`.
+- Site bundle: `education[].short_label`, `experience[].short_label` (fallbacks applied server-side), `skills[].group`, `location`, `now: {text, updated} | null` (null when text empty), `fortunes: string[]`, `neofetch: {key, value}[]`, `uses.updated` (ISO or null), `uses.categories[].items[].projects: {title, slug}[]` (live pages only), `.this_site: boolean`.
+- `frontend/lib/types.ts` gains all of these as optional, and every consumer defaults them (`?? ""`, `?? []`, `?? null`), so the frontend works against a backend that has not migrated yet.
+- `cms/content_sync.py`: new scalar fields join `PORTFOLIO_FIELDS` / `BLOG_FIELDS`; `end_date` joins `date_fields`; new spec keys `document_fields: ["cover_video"]` (via `resolver.document`) and `page_fields: ["related_project"]` (exported as `{"slug": ...}`, resolved by slug on import; a missing slug imports as null with one warning). `badges` and `notes` round-trip as StreamFields like `body`.
 
-- [ ] **Step 1: Write the failing tests** (`cms/tests.py`, Wagtail `WagtailPageTestCase`):
-  - `test_project_api_exposes_kind_status_flagship` — create a project with `kind="Tool", status="alpha", flagship=True`; GET `/api/v2/pages/<id>/`; assert the three values.
-  - `test_project_without_new_fields_still_serializes` — project with none set; assert `kind == ""`, `status == ""`, `flagship is False`.
-  - `test_blog_notes_are_plain_strings_in_order` — notes `["one", "two"]`; assert API `notes == ["one", "two"]`; and a post with none returns `[]`.
-  - `main/tests.py › test_uses_item_lists_projects` — a Uses item choosing one project returns `projects == [{"title": ..., "slug": ...}]`; an item choosing a since-deleted/unpublished project omits it; an empty category returns `items == []`.
-- [ ] **Step 2:** Run `make` equivalent `docker compose -f docker-compose.dev.yml exec web python manage.py test cms main` — expected FAIL (fields missing).
-- [ ] **Step 3:** Add the fields, `FieldPanel`s (group the three project fields in a "Card" panel), `APIField`s, and the `_uses` serialization (published, live pages only). `makemigrations cms main`.
+- [ ] **Step 1: Write the failing tests** (`cms/tests.py` with `WagtailPageTestCase`; `main/tests.py` with `TestCase`):
+  - `test_project_api_exposes_card_fields` — project with every new field set; GET `/api/v2/pages/<id>/`; assert each value, `badges == [{"key": "emits", "value": "nextflow", "planned": False}]`.
+  - `test_project_without_new_fields_still_serializes` — none set: `kind == ""`, `flagship is False`, `badges == []`, `end_date is None`, `cover_video is None`.
+  - `test_cover_video_rejects_non_video` — a `.pdf` document as `cover_video` fails `full_clean()`.
+  - `test_blog_notes_and_related_project` — notes `["one", "two"]` come back in order; `related_project` gives title and slug; after unpublishing the project it is `None`.
+  - `test_section_and_code_block_new_values` — body with a collapsed section and a captioned code block; API values contain `collapsed: True` and the caption.
+  - `test_content_sync_round_trips_new_fields` — `page_to_dict`, then import into a fresh tree: every new field equal; `related_project` re-linked by slug; a missing slug imports as null with one warning.
+  - `main/tests.py › test_bundle_short_labels_and_groups` — blank `short_label` falls back to `title` / `company`; `skills[].group` present.
+  - `main/tests.py › test_bundle_now_fortunes_neofetch` — empty `now` → `null`; `fortunes == []` when unset; neofetch rows in order.
+  - `main/tests.py › test_uses_item_lists_projects` — chosen project → `[{"title", "slug"}]`; unpublished project omitted; empty category → `items == []`; `uses.updated` is an ISO date.
+- [ ] **Step 2:** `docker compose -f docker-compose.dev.yml exec web python manage.py test cms main` — expected FAIL.
+- [ ] **Step 3:** Add the fields, panels (project: a "Card" panel with kind/category/status/status_note/role/flagship/end_date/card_caption/badges, and a "Hero video" panel; SiteContent: a "Now and personality" panel with location/now/now_updated/fortunes/neofetch), `APIField`s, bundle keys and content_sync specs. `makemigrations cms main`; migrations go in the same commit.
 - [ ] **Step 4:** Run the tests — PASS.
 - [ ] **Step 5:** Update `frontend/lib/types.ts`; `pnpm build` passes.
-- [ ] **Step 6: Commit** `feat(cms): project kind/status/flagship, post kind and notes, uses projects`
+- [ ] **Step 6: Commit** `feat(cms): fields for the terminal redesign`
 
 ### Task 3: Intro once per session (boot + typing)
 
@@ -240,9 +285,9 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 **Interfaces:**
 - Consumes: `SiteBundle.education`, `.experience`, `.awards`, project pages (`date`, `title`, `slug`).
 - Produces:
-  - `type Feature = { label: string; start: number; end: number | null; href?: string }`
+  - `type Feature = { label: string; info: string; start: number; end: number | null; href?: string }` — label from `short_label` (Task 2), info = role/title · company/institution; projects use `date` → `end_date` as fractional years (`2025-04-01` → `2025.25`), award `year` as a point
   - `type Track = { name: 'education' | 'research' | 'awards' | 'projects'; color: string; features: Feature[] }`
-  - `layoutTracks(tracks: Track[], now: number): { from: number; to: number; tracks: (Track & { features: (Feature & { x: string; w: string })[] })[] }` — `from` = min start, `to` = `now`; `x`/`w` are CSS percentages; `end: null` means `now`; a zero-length feature (an award) gets `w = "0.6%"` minimum; features within a track sorted by start.
+  - `layoutTracks(tracks: Track[], now: number): { from: number; to: number; tracks: (Track & { features: (Feature & { x: string; w: string })[] })[] }` — `from` = min start, `to` = `now`; `x`/`w` are CSS percentages; `end: null` means `now`; a zero-length feature (an award) gets `w = "0.6%"` minimum; features within a track sorted by start; every feature gets `lane: number` by greedy packing (first lane whose last feature ends before this start), so overlapping projects stack and education/research stay in one lane when they do not overlap; a project with no `date` is left out.
   - Colours: education `--nC`, research `--nA`, awards `--nG`, projects `--primary`.
   - Desktop: lanes as in `Main2.dc.html` `.gb`. Phone (≤640px): vertical `.gbm-track` list without the projects track; each row is `span` years, label, thin bar (v3.2 rules).
 
@@ -251,6 +296,8 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
   - `awards get a visible minimum width` — `{start: 2024, end: 2024}` → `w === "0.6%"`.
   - `range spans earliest start to now` — tracks starting 2019 → `from === 2019`.
   - `empty track is dropped`.
+  - `overlapping projects get separate lanes` — `2025.3–2026.9` and `2025.4–2026.2` → lanes 0 and 1; a third starting `2026.3` reuses lane 1.
+  - `project without date is skipped`.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
 - [ ] **Step 5: Commit** `feat(web): genome-browser career timeline`
 
@@ -263,7 +310,7 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 
 **Interfaces:**
 - Consumes: Tasks 3 (`Typed`), 6 (primitives), 7 (`GenomeBrowser`), Task 2 fields (`flagship`, `kind`, `status`).
-- Section order and content: `Main2.dc.html`. Hero copy from `SiteBundle.copy.hero_*`; avatar from `images.home_profile`. Flagship = newest live project with `flagship: true`, else newest project. Featured = next two by date. Writing = latest three posts as `git log` lines (`shortHash(id)`). Phone: v3/v3.2 rules — 76px avatar caption `MSc Bioinformatics / Porto · Homo sapiens`, prompt `whoami → rafael`, featured cards swipe (`scroll-snap`) with image/title/tags only, contact is title + four buttons.
+- Section order and content: `Main2.dc.html`. Hero copy from `SiteBundle.copy.hero_*`; avatar from `images.home_profile`. Flagship = newest live project with `flagship: true`, else newest project. Featured = next two by date. Writing = latest three posts as `git log` lines (`shortHash(id)`, `kind` pill). Avatar caption `location`; Now line from `now` (hidden when null); fortune box cycles `fortunes` (random start, "↻ run again" advances; hidden when empty); proof strip from `awards`. Featured cards show `card_caption` under the image; no language bars (dropped in Task 2). Phone: v3/v3.2 rules — 76px avatar caption `MSc Bioinformatics / Porto · Homo sapiens`, prompt `whoami → rafael`, featured cards swipe (`scroll-snap`) with image/title/tags only, contact is title + four buttons.
 
 - [ ] **Step 1: Write the failing tests:**
   - `hero text is in server HTML` — `request.get('/')` body contains `copy.hero_headline`.
@@ -283,12 +330,14 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 
 **Interfaces:**
 - Consumes: Task 2 fields; Task 4's `cover-<slug>` view-transition name; Task 6 `AsciiImage`, `Badge`.
-- Work (`Work2.dc.html`): `$ ls ~/work → N projects`, filter chips from tag names (`[x] --all`, `[ ] --<tag>`; client state, `?tag=` in the URL so a filtered view can be linked), flagship plate, `g3` grid; phone: compact rows (108px thumb, title, tags), filters in one scrolling row.
-- Case study (`Case2.dc.html`): README header with `status`/`role`/`kind` badges, problem / built / result from `problem`/`approach`/`outcome`, body StreamField, "technical section" toggle collapsed by default, Related = 3 projects sharing most tags (ties by date), swipe on phone. Phone drops Role/Status/Stack lines and figure captions.
+- Work (`Work2.dc.html`): `$ ls ~/work → N projects`, filter chips from distinct `category` values ordered by count (`[x] --all`, `[ ] --<category>`; client state, `?category=` in the URL so a filtered view can be linked; projects with no category show only under `--all`), flagship plate, `g3` grid; phone: compact rows (108px thumb, title, tags), filters in one scrolling row.
+- Case study (`Case2.dc.html`): README header: `status` badge then `badges` (planned ones dimmed), Role / Status (`status` · `status_note`) / Stack lines, hero = `cover_video` looping muted with `cover_image` poster and `cover_video_label` chip (falls back to the image, then to `AsciiImage` initials), `result_metric` as a `result` line when set, problem / built / result from `problem`/`approach`/`outcome`, body StreamField, every `section` block with `collapsed: true` renders as the technical toggle (title, summary, `[ Show ]`, content mounted but hidden until opened; `#hash` links into it open it), code blocks show `caption` as a figure line, Related = 3 projects sharing most tags (ties by date), swipe on phone. Phone drops Role/Status/Stack lines and figure captions.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `filter narrows and is linkable` — click `--genomes`; URL has `?tag=genomes`; every visible card has that tag; reload keeps the filter.
-  - `unknown tag in URL shows all` — `/portfolio?tag=nope` → all cards, `--all` checked.
+  - `filter narrows and is linkable` — click `--genomes`; URL has `?category=genomes`; every visible card has that category; reload keeps the filter.
+  - `unknown category in URL shows all` — `/portfolio?category=nope` → all cards, `--all` checked.
+  - `technical section starts closed and opens` — a collapsed section's content is hidden, `[ Show ]` reveals it, `aria-expanded` flips.
+  - `case hero falls back without video` — project without `cover_video` shows the cover image, no `<video>`.
   - `project without cover` — fixture project with no `cover_image`: card shows ASCII initials block, no `<img>` with empty `src`.
   - `card morphs into hero` — card image and case hero share `view-transition-name: cover-<slug>`.
   - `related excludes self and caps at 3`.
@@ -305,8 +354,8 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 **Interfaces:**
 - Consumes: Task 2 `kind`, `notes`; Task 6 `shortHash`, `Minimap`, `PageBar`.
 - Produces: `splitFootnotes(html: string, noteCount: number): { html: string; used: number[] }` — replaces each `[^n]` (1 ≤ n ≤ `noteCount`) with `<sup><a href="#fn-n" id="ref-n" class="fnref">n</a></sup>`; markers outside the range are left as literal text; `used` lists numbers in first-use order.
-- Writing (`Writing2.dc.html`): kind filter (`All / Essays / TILs / Field notes`), year headers `tag v<year>`, rows with thumb, title, intro, `kind` pill coloured (essay `--nC`, til `--nA`, field-note `--nG`), `shortHash`, date, reading time. Phone keeps the Now aside, hides the featured quote panel.
-- Post (`Post2.dc.html`): typed title (intro rules apply), sidenotes from `notes` in the margin on desktop (hovering a ref highlights its note), `## footnotes` section on phone, `! note` callouts from `CalloutBlock`, minimap and READ status line on desktop.
+- Writing (`Writing2.dc.html`): kind filter (`All / Essays / TILs / Field notes`), year headers `tag v<year>`, rows with thumb, title, intro, `kind` pill coloured (essay `--nC`, til `--nA`, field-note `--nG`), `shortHash`, date, reading time. The Now aside reads `now` / `now_updated` (hidden when null); topics from tag names. Phone keeps the Now aside, hides the featured quote panel.
+- Post (`Post2.dc.html`): typed title (intro rules apply), sidenotes from `notes` in the margin on desktop (hovering a ref highlights its note), `## footnotes` section on phone, `! note` callouts from `CalloutBlock`, "Part of the <project> story [open case-study]" card from `related_project` (hidden when null), minimap and READ status line on desktop.
 
 - [ ] **Step 1: Write the failing unit tests:**
   ```ts
@@ -326,9 +375,9 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 
 **Interfaces:**
 - Consumes: `SiteBundle` (`copy.about_*`, `images.about_profile`, `experience`, `education`, `skills`, `awards`, `about_extra`), Task 6 `Win`, `Badge`.
-- Layout (`About2.dc.html`): hero columns, neofetch card (values from `about_extra` and `skills`), `git log --graph` timeline of experience then education, square skill chips grouped computational / biology, awards, Uses teaser, CV button (existing `/resume/pdf` route; hidden when `cv_enabled` is false). Phone: photo max 200px, left-aligned.
+- Layout (`About2.dc.html`): hero columns, neofetch card (`neofetch` rows, then computed `Uptime: coding since <building_since>` and `Projects: <projects_count> shipped`), `git log --graph` timeline of experience then education, square skill chips grouped by `skills[].group` (computational, biology; empty group hidden), awards, a `~/ papers` section only when `has_research`, Uses teaser, CV button (existing `/resume/pdf` route; hidden when `cv_enabled` is false). Phone: photo max 200px, left-aligned.
 
-- [ ] **Step 1: Write the failing tests:** `timeline lists experience newest first with "Present" for open-ended`; `cv button hidden when CV disabled` (fixture); `metadata title is "About — Rafael Correia"`.
+- [ ] **Step 1: Write the failing tests:** `timeline lists experience newest first with "Present" for open-ended`; `papers section only with publications`; `neofetch appends computed rows`; `cv button hidden when CV disabled` (fixture); `metadata title is "About — Rafael Correia"`.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
 - [ ] **Step 5: Commit** `feat(web): about page`
 
@@ -340,7 +389,7 @@ Removed at the end (Task 13): `components/sections/*`, `components/HeroBackgroun
 
 **Interfaces:**
 - Consumes: Task 2 `UsesItem.projects`, `this_site`.
-- Layout (`Uses2.dc.html`): one `environment.yml` window; categories as `# -- <heading>` comments; each item `- name`, `# detail`, `→ project · project · This site`; project filter chips (`[x] All`, `[ ] <project>`) dim items not used by the chosen project (opacity .35, not removed, so the file keeps its shape); `?project=<slug>` linkable. Phone: one block per package (v3.1 Uses rules).
+- Layout (`Uses2.dc.html`): one `environment.yml` window, "last updated · <uses.updated>" line (hidden when null); categories as `# -- <heading>` comments; each item `- name`, `# detail`, `→ project · project · This site`; project filter chips (`[x] All`, `[ ] <project>`) dim items not used by the chosen project (opacity .35, not removed, so the file keeps its shape); `?project=<slug>` linkable. Phone: one block per package (v3.1 Uses rules).
 
 - [ ] **Step 1: Write the failing tests:** `filter dims unrelated items`; `item with no projects stays visible under All`; `empty category is not rendered`; `package count in the window title matches items`.
 - [ ] **Step 2–4:** FAIL → implement → PASS.
