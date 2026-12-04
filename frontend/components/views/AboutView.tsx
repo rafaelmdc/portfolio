@@ -16,13 +16,13 @@ type Entry = { title: string; years: string; place: string; text: string };
 function Column({ id, title, items }: { id: string; title: string; items: Entry[] }) {
   return (
     <div data-about-col={id}>
-      <p className="meta tl-head">{`// ${title}`}</p>
+      <h3 className="meta tl-head">{`// ${title}`}</h3>
       <ol className="tl">
         {items.map((e, i) => (
           <li key={`${e.title}-${e.years}-${i}`} className="tl-item">
             <span className="tl-dot" aria-hidden="true" />
-            <h3 className="t-sub">{e.title}</h3>
-            <span className="tl-years">{e.years}</span>
+            <h4 className="t-sub">{e.title}</h4>
+            <span className="chip tl-years">{e.years}</span>
             {e.place ? <p className="meta tl-place">{e.place}</p> : null}
             {e.text ? <p className="tl-text">{e.text}</p> : null}
           </li>
@@ -141,10 +141,10 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
       {columns.length ? (
         <section className="sec" data-about="history">
           <div className="wrap">
-            <p className="eyebrow">
+            <h2 className="eyebrow">
               {t.about_history_eyebrow}
               {t.about_history_cmd ? <span style={{ color: "var(--muted)" }}>{` · ${t.about_history_cmd}`}</span> : null}
-            </p>
+            </h2>
             <div className="doc">
               <div className="g2 tl-cols">
                 {columns.map((c) => (
@@ -166,7 +166,7 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
       {groups.length ? (
         <section className="sec" data-about="skills">
           <div className="wrap">
-            <p className="eyebrow">{t.about_skills_eyebrow}</p>
+            <h2 className="eyebrow">{t.about_skills_eyebrow}</h2>
             <div className="g2 skill-groups">
               {groups.map((g) => (
                 <div key={g.id} className="skill-group" data-skill-group={g.id}>
@@ -191,10 +191,10 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
       {papers.length ? (
         <section className="sec" data-about="papers">
           <div className="wrap">
-            <p className="eyebrow">{t.about_papers_eyebrow}</p>
-            {papers.map((g) => (
-              <div key={g.label} className="biblios">
-                {papers.length > 1 && g.label ? <p className="meta">{`// ${g.label}`}</p> : null}
+            <h2 className="eyebrow">{t.about_papers_eyebrow}</h2>
+            {papers.map((g, gi) => (
+              <div key={`${g.label}-${gi}`} className="biblios">
+                {papers.length > 1 && g.label ? <h3 className="meta">{`// ${g.label}`}</h3> : null}
                 {g.items.map((p, i) => {
                   const href = p.link || p.url;
                   const inner = (
@@ -222,18 +222,19 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
         <div className="wrap g2 about-end">
           {awards.length ? (
             <div className="card about-awards" data-about="awards">
-              {t.about_awards_cmd ? <p className="prompt">{t.about_awards_cmd}</p> : null}
+              {t.about_awards_cmd ? <h2 className="prompt">{t.about_awards_cmd}</h2> : null}
               {awards.map((a, i) => (
                 <div key={`${a.title}-${i}`} className="award">
                   <span className="award-t">{a.title}</span>
-                  {a.description || a.issuer ? <span className="t-small">{a.description || a.issuer}</span> : null}
+                  {a.issuer ? <span className="t-small">{a.issuer}</span> : null}
+                  {a.description ? <span className="t-small">{a.description}</span> : null}
                 </div>
               ))}
             </div>
           ) : null}
           <Link href="/uses" className="card lift about-uses" data-about="uses">
             {t.about_uses_cmd ? <p className="prompt">{t.about_uses_cmd}</p> : null}
-            {t.about_uses_title ? <h3 className="t-sub">{t.about_uses_title}</h3> : null}
+            {t.about_uses_title ? <h2 className="t-sub">{t.about_uses_title}</h2> : null}
             {usesBody ? <p className="t-small about-uses-body">{usesBody}</p> : null}
             {t.about_uses_link ? <span className="about-uses-link">{`${t.about_uses_link} →`}</span> : null}
           </Link>

@@ -144,7 +144,7 @@
   },
   "cv": {
     "enabled": true,
-    "url": "/media/cv.pdf"
+    "url": "/resume/pdf"
   },
   "text": {
     "hero_whoami": "whoami",

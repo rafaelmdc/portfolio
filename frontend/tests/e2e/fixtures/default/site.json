@@ -234,7 +234,7 @@
   },
   "cv": {
     "enabled": true,
-    "url": "/media/cv.pdf"
+    "url": "/resume/pdf"
   },
   "location": "Porto, PT",
   "now": {

@@ -22,6 +22,7 @@ test.afterAll(async ({ request }) => {
 
 test('cv button hidden when CV disabled; papers listed when there are publications', async ({ page, baseURL }) => {
   const errors = await open(page, baseURL, 'edge');
+  expect(JSON.parse(readFileSync(join(__dirname, 'fixtures', 'edge', 'site.json'), 'utf8')).cv.enabled).toBe(false);
   await expect(page.getByRole('link', { name: t.about_cv })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'mail rafael' })).toBeVisible();
   const papers = page.locator('[data-about="papers"]');

@@ -14,11 +14,11 @@ test.beforeEach(async ({ page, baseURL }) => {
 test('timeline lists experience newest first with "Present" for open-ended', async ({ page }) => {
   await page.goto('/about');
   const col = page.locator('[data-about-col="experience"]');
-  await expect(col.locator('h3')).toHaveText(['Researcher', 'Research trainee', 'Research trainee']);
+  await expect(col.locator('h4')).toHaveText(['Researcher', 'Research trainee', 'Research trainee']);
   await expect(col.locator('.tl-years')).toHaveText(['2025 — Present', '2024 — 2025', '2021 — 2022']);
   await expect(col.locator('.tl-place').first()).toHaveText('ESS Porto · Porto');
   const edu = page.locator('[data-about-col="education"]');
-  await expect(edu.locator('h3')).toHaveText(['MSc Bioinformatics', 'BSc Biology', 'Technological Course in Biotechnology']);
+  await expect(edu.locator('h4')).toHaveText(['MSc Bioinformatics', 'BSc Biology', 'Technological Course in Biotechnology']);
   await expect(page.locator('.eyebrow').first()).toContainText(t.about_history_eyebrow);
   await expect(page.locator('.eyebrow').first()).toContainText(t.about_history_cmd);
   await expect(col.locator('.meta').first()).toContainText(t.about_col_experience);
@@ -45,7 +45,7 @@ test('neofetch appends computed rows', async ({ page }) => {
 
 test('cv button links the CV; mail button mails', async ({ page }) => {
   await page.goto('/about');
-  await expect(page.getByRole('link', { name: t.about_cv })).toHaveAttribute('href', '/media/cv.pdf');
+  await expect(page.getByRole('link', { name: t.about_cv })).toHaveAttribute('href', '/resume/pdf');
   await expect(page.getByRole('link', { name: 'mail rafael' })).toHaveAttribute('href', 'mailto:rafael@example.com');
 });
 
