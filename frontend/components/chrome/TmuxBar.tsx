@@ -96,7 +96,12 @@ export function TmuxBar({ text }: { text: SiteText }) {
           <span>
             <span className="nav-branch">⎇</span> {text.nav_branch}
           </span>
-          <button type="button" className="nav-btn" onClick={openPalette}>
+          <button
+            type="button"
+            className="nav-btn"
+            onClick={openPalette}
+            aria-label={text.palette_open_aria}
+          >
             ⌘K
           </button>
           <ThemeToggle label={text.theme_label} />

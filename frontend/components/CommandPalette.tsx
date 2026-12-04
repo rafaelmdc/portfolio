@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { navItems } from "@/components/chrome/TmuxBar";
 import type { SiteText } from "@/lib/text-defaults";
 
@@ -20,6 +21,8 @@ export default function CommandPalette({ text }: { text: SiteText }) {
       })),
     [text],
   );
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -78,23 +81,12 @@ export default function CommandPalette({ text }: { text: SiteText }) {
 
   function go(href: string) {
     close();
-    // In-page anchors while already on the home page: scroll directly so it
-    // works even when the hash matches the current URL.
-    const hash = href.startsWith("/#") ? href.slice(1) : null;
-    if (hash && window.location.pathname === "/") {
-      const el = document.getElementById(hash.slice(1));
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-        history.replaceState(null, "", hash);
-        return;
-      }
-    }
-    if (href === "/" && window.location.pathname === "/") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      history.replaceState(null, "", "/");
+    if (href === pathname) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       return;
     }
-    window.location.href = href;
+    router.push(href);
   }
 
   return (
@@ -126,9 +118,9 @@ export default function CommandPalette({ text }: { text: SiteText }) {
               setActive((a) => Math.max(a - 1, 0));
             } else if (e.key === "Enter" && results[active]) {
               go(results[active].href);
-            } else if (q === "" && /^[1-9]$/.test(e.key)) {
-              // Type a section number (§1, §2, …) to jump straight there.
-              const dest = dests.find((d) => d.hint === `§${e.key}`);
+            } else if (q === "" && /^[0-9]$/.test(e.key)) {
+              // Type a section number (0 home, 1 …) to jump straight there.
+              const dest = dests.find((d) => d.hint === e.key);
               if (dest) {
                 e.preventDefault();
                 go(dest.href);

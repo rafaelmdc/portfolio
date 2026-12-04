@@ -141,3 +141,25 @@ test('link previews carry og:image and og:image:alt', async ({ request }) => {
   const post = await (await request.get(`/blog/${SLUG}`)).text();
   expect(post).toMatch(/og:image:alt" content="Preview card of the post “Counting polyQ/);
 });
+
+test('palette: a section number jumps there', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page).toHaveURL(/\/blog$/);
+});
+
+test('every page names one canonical URL without a trailing slash', async ({ page }) => {
+  await page.goto('/blog/');
+  const canon = page.locator('link[rel="canonical"]');
+  await expect(canon).toHaveCount(1);
+  expect(await canon.getAttribute('href')).toMatch(/\/blog$/);
+});
+
+test('the quick-navigation button has an accessible name', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Open quick navigation' })).toBeVisible();
+});
