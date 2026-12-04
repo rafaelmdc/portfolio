@@ -37,7 +37,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.label}}</button>
       </sc-for>
     </div>
-    <div style="display: flex; gap: 6px; align-items: center">
+    <div class="d-only" style="display: flex; gap: 6px; align-items: center">
       <span class="meta" style="margin-right: 6px">{{count}}</span>
       <button type="button" class="{{gridCls}}" onClick="{{toGrid}}" aria-pressed="{{isGrid}}">Figures</button>
       <button type="button" class="{{listCls}}" onClick="{{toList}}" aria-pressed="{{isList}}">Bibliography</button>
@@ -65,7 +65,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 
 <section class="wrap w-wide" style="padding-bottom: 96px">
   <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
-    <div class="g3">
+    <div class="g3 rows">
       <sc-for list="{{shown}}" as="p" hint-placeholder-count="6">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
           <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: #0D0E14; overflow: hidden"><img src="{{p.img}}" alt="{{p.title}}" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>

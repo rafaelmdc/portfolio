@@ -24,7 +24,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
     <div style="animation-delay: 1.5s">[ <span class="wn"> WARN </span> ] useless-facts cache is full</div>
     <div style="animation-delay: 1.95s">rafael login: guest<span class="cursor"></span></div>
   </div>
-<div class="enter" style="animation-delay: 3.25s"><dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import></div>
+<div class="enter-o" style="animation-delay: 3.25s"><dc-import name="Nav2" active="home" hint-size="100%,42px"></dc-import></div>
 
 <div style="position: relative; overflow: hidden">
   <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); mask-composite: intersect"><sc-for list="{{cols}}" as="c" hint-placeholder-count="30"><span class="rcol" style="left: {{c.x}}; color: {{c.color}}; opacity: {{c.o}}; animation-duration: {{c.d}}; animation-delay: {{c.dl}}">{{c.t}}</span></sc-for></div>
@@ -32,6 +32,10 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
   <div class="wrap g2" style="position: relative; gap: 56px; align-items: center; padding-block: 88px 96px">
     <div class="enter" style="display: flex; flex-direction: column; gap: 26px; animation-delay: 3.4s">
       <p class="prompt">whoami <span style="color: var(--ink)">→ rafael · MSc Bioinformatics · biology ∩ data</span></p>
+      <div class="m-flex" style="display: none; align-items: center; gap: 14px">
+        <div style="position: relative; width: 76px; height: 76px; flex: none; container-type: inline-size; background: #0B0C10; border: 1px solid var(--border); overflow: hidden"><pre class="ascii" aria-hidden="true" style="position: absolute; inset: 0; margin: 0; font-size: 2.3cqi; animation-delay: 3.2s">{{ascii}}</pre><img class="fade-at" src="/_blob/621c215da10c68eee4f8d796d59ae563" alt="Rafael Correia" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: 4.5s"></div>
+        <span class="meta" style="line-height: 1.7">species: <span style="color: var(--nA)">Homo sapiens</span><br>loc: Porto, PT<br>status: <span style="color: var(--ink)">MSc @ FCUP</span></span>
+      </div>
       <h1 class="t-hero typed-now" style="--n: 51; --d: 3.5s; max-width: 26ch"><span class="ch" style="--i: 0">I</span> <span class="ch" style="--i: 2">t</span><span class="ch" style="--i: 3">u</span><span class="ch" style="--i: 4">r</span><span class="ch" style="--i: 5">n</span> <span class="ch" style="--i: 7">b</span><span class="ch" style="--i: 8">i</span><span class="ch" style="--i: 9">o</span><span class="ch" style="--i: 10">l</span><span class="ch" style="--i: 11">o</span><span class="ch" style="--i: 12">g</span><span class="ch" style="--i: 13">i</span><span class="ch" style="--i: 14">c</span><span class="ch" style="--i: 15">a</span><span class="ch" style="--i: 16">l</span> <span class="ch" style="--i: 18">q</span><span class="ch" style="--i: 19">u</span><span class="ch" style="--i: 20">e</span><span class="ch" style="--i: 21">s</span><span class="ch" style="--i: 22">t</span><span class="ch" style="--i: 23">i</span><span class="ch" style="--i: 24">o</span><span class="ch" style="--i: 25">n</span><span class="ch" style="--i: 26">s</span> <span class="ch" style="--i: 28">i</span><span class="ch" style="--i: 29">n</span><span class="ch" style="--i: 30">t</span><span class="ch" style="--i: 31">o</span> <span class="hl"><span class="ch" style="--i: 33">r</span><span class="ch" style="--i: 34">e</span><span class="ch" style="--i: 35">p</span><span class="ch" style="--i: 36">r</span><span class="ch" style="--i: 37">o</span><span class="ch" style="--i: 38">d</span><span class="ch" style="--i: 39">u</span><span class="ch" style="--i: 40">c</span><span class="ch" style="--i: 41">i</span><span class="ch" style="--i: 42">b</span><span class="ch" style="--i: 43">l</span><span class="ch" style="--i: 44">e</span> <span class="ch" style="--i: 46">c</span><span class="ch" style="--i: 47">o</span><span class="ch" style="--i: 48">d</span><span class="ch" style="--i: 49">e</span><span class="ch" style="--i: 50">.</span></span></h1>
       <p class="t-lede">Hi, I’m <strong style="color: var(--ink); font-weight: 600">Rafael Correia</strong>. I build pipelines, atlases and tools that let scientists see exactly how a result was made, and check it.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 12px">
@@ -42,7 +46,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
         <span class="meta"><span style="color: var(--ink)">Now</span> · MSc at FCUP, gut-microbiome research at ESS Porto</span>
       </div>
     </div>
-    <div class="win enter" style="position: relative; animation-delay: 3.3s">
+    <div class="win enter d-only" style="position: relative; animation-delay: 3.3s">
       <div class="bar"><i></i><i></i><i></i><span style="margin-left: 8px">rafael.jpg</span><span style="margin-left: auto">526 × 526 · RGB</span></div>
       <div style="position: relative; aspect-ratio: 1 / 1; container-type: inline-size; background: #0B0C10; overflow: hidden"><pre class="ascii" aria-hidden="true" style="position: absolute; inset: 0; margin: 0; font-size: 2.3cqi; animation-delay: 3.2s">{{ascii}}</pre><img class="fade-at" src="/_blob/621c215da10c68eee4f8d796d59ae563" alt="Rafael Correia in a lab coat" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation-delay: 4.5s"></div>
       <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #262838; font: 500 12px var(--mono); color: #8E90A6"><span class="hov" tabindex="0">species: <span style="color: #5FD39A">Homo sapiens</span>
@@ -80,7 +84,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="wrap" style="position: relative; padding-bottom: 72px">
-  <div class="gb gb-load enter" style="animation-delay: 3.7s">
+  <div class="gb gb-load enter d-only" style="animation-delay: 3.7s">
     <div class="hdr"><span><b>rafael.v2026</b> · chrR:2,019–2,026 · 4 tracks</span><span>a career, in a genome browser</span></div>
     <div class="row" style="min-height: 34px"><div class="lab">year</div><div class="trk"><sc-for list="{{ticks}}" as="t" hint-placeholder-count="8"><span style="position: absolute; left: {{t.x}}; top: 0; bottom: 0; border-left: 1px solid var(--border)"></span><span style="position: absolute; left: {{t.x}}; top: 9px; padding-left: 6px; font: 500 11.5px var(--mono); color: var(--muted)">{{t.y}}</span></sc-for></div></div>
     <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
@@ -94,7 +98,18 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       <span style="color: var(--primary)">▸ {{sel.label}}</span><span style="color: var(--ink)">{{sel.span}}</span><span style="color: var(--muted)">{{sel.info}}</span>
     </div>
   </div>
-  <p class="note" style="margin-top: 10px">click a feature · tracks come from the CV snippets in the CMS · project positions are illustrative until wired to each page’s dates</p>
+  <div class="m-only win" style="padding: 4px 14px 10px; background: var(--surface); color: var(--ink)">
+    <div class="gbm-track" style="font: 500 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between"><span><b style="color: var(--ink)">rafael.v2026</b> · 2019–2026</span><span>career</span></div>
+    <sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4">
+      <div class="gbm-track">
+        <div class="gbm-name" style="color: {{tr.color}}">■ {{tr.name}}</div>
+        <sc-for list="{{tr.f}}" as="f" hint-placeholder-count="3">
+          <div class="gbm-f"><span class="gbm-span">{{f.span}}</span><div class="gbm-bar"><i style="left: {{f.x}}; width: {{f.mw}}; background: {{tr.color}}; opacity: .85"></i><span>{{f.label}}</span></div></div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <p class="note d-only" style="margin-top: 10px">click a feature · tracks come from the CV snippets in the CMS · project positions are illustrative until wired to each page’s dates</p>
 </section>
 </div>
 
@@ -130,7 +145,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
       <h2 class="t-section typed" style="--n: 57; max-width: 30ch"><span class="ch" style="--i: 0">T</span><span class="ch" style="--i: 1">o</span><span class="ch" style="--i: 2">o</span><span class="ch" style="--i: 3">l</span><span class="ch" style="--i: 4">s</span><span class="ch" style="--i: 5">,</span> <span class="ch" style="--i: 7">a</span><span class="ch" style="--i: 8">t</span><span class="ch" style="--i: 9">l</span><span class="ch" style="--i: 10">a</span><span class="ch" style="--i: 11">s</span><span class="ch" style="--i: 12">e</span><span class="ch" style="--i: 13">s</span> <span class="ch" style="--i: 15">a</span><span class="ch" style="--i: 16">n</span><span class="ch" style="--i: 17">d</span> <span class="ch" style="--i: 19">a</span><span class="ch" style="--i: 20">n</span><span class="ch" style="--i: 21">a</span><span class="ch" style="--i: 22">l</span><span class="ch" style="--i: 23">y</span><span class="ch" style="--i: 24">s</span><span class="ch" style="--i: 25">e</span><span class="ch" style="--i: 26">s</span><span class="ch" style="--i: 27">,</span> <span class="hl"><span class="ch" style="--i: 29">m</span><span class="ch" style="--i: 30">o</span><span class="ch" style="--i: 31">s</span><span class="ch" style="--i: 32">t</span><span class="ch" style="--i: 33">l</span><span class="ch" style="--i: 34">y</span> <span class="ch" style="--i: 36">a</span><span class="ch" style="--i: 37">b</span><span class="ch" style="--i: 38">o</span><span class="ch" style="--i: 39">u</span><span class="ch" style="--i: 40">t</span> <span class="ch" style="--i: 42">c</span><span class="ch" style="--i: 43">h</span><span class="ch" style="--i: 44">e</span><span class="ch" style="--i: 45">c</span><span class="ch" style="--i: 46">k</span><span class="ch" style="--i: 47">i</span><span class="ch" style="--i: 48">n</span><span class="ch" style="--i: 49">g</span> <span class="ch" style="--i: 51">t</span><span class="ch" style="--i: 52">h</span><span class="ch" style="--i: 53">i</span><span class="ch" style="--i: 54">n</span><span class="ch" style="--i: 55">g</span><span class="ch" style="--i: 56">s</span></span></h2>
       <a href="Work2.dc.html">All work →</a>
     </div>
-    <div class="g2">
+    <div class="g2 swipe">
       <sc-for list="{{featured}}" as="p" hint-placeholder-count="2">
         <a href="Case2.dc.html" class="card lift" style="display: flex; flex-direction: column; overflow: hidden; color: var(--ink)">
           <div style="aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: #0D0E14; overflow: hidden"><img src="{{p.img}}" alt="{{p.title}}" style="display: block; width: 100%; height: 100%; object-fit: cover"></div>
@@ -210,7 +225,7 @@ a{color:#6A4FBF}a:hover{color:#1E2029}
 </section>
 
 <section class="sec" style="padding-block: 56px">
-  <div class="wrap w-wide stack-sm" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center">
+  <div class="wrap w-wide swipe-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; align-items: center">
     <span class="meta">Recognition and places</span>
     <sc-for list="{{proof}}" as="x" hint-placeholder-count="5">
       <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: var(--display); font-weight: 700; font-size: 19px">{{x.a}}</span><span class="meta">{{x.b}}</span></span>
@@ -249,15 +264,16 @@ class Component extends DCLogic {
       { name: 'research', color: 'var(--nA)', f: [{ x: X(2021), w: W(2021, 2022), label: 'ICBAS', o: 1, span: '2021–2022', info: 'Research trainee · compounds from Aspergillus stellatus' }, { x: X(2024), w: W(2024, 2025), label: 'i3S · polyQ', o: 1, span: '2024–2025', info: 'Research trainee · polyglutamine pipelines across Deuterostome genomes' }, { x: X(2025), w: W(2025, 2026.9), label: 'ESS · gut microbiome', o: 1, span: '2025–present', info: 'Researcher · microbiome and neurological/psychiatric disorders' }] },
       { name: 'awards', color: 'var(--nG)', f: [{ x: X(2024.7), w: '10px', label: 'IJUP Best Poster', o: 1, span: '18th IJUP', info: 'Best Poster Communication · polyQ work' }] },
       { name: 'projects', color: 'var(--primary)', lanes: 4, f: [
-        { lane: 0, x: X(2024.3), w: W(2024.3, 2024.7), label: 'Neuro · AI', o: 0.9, span: 'illustrative dates', info: 'Maria de Sousa scholarship · iiiUC and European Researchers’ Night' },
-        { lane: 0, x: X(2025.3), w: W(2025.3, 2026.9), label: 'COMENI', o: 1, span: 'illustrative dates', info: 'auditable workspace for Nextflow pipelines · flagship' },
-        { lane: 1, x: X(2025.4), w: W(2025.4, 2026.2), label: 'Braidworks', o: 0.9, span: 'illustrative dates', info: 'typed planner for routes between biological data sources' },
-        { lane: 1, x: X(2026.3), w: W(2026.3, 2026.9), label: 'Cladewright', o: 0.9, span: 'illustrative dates', info: 'daily taxonomy game that builds a phylogeny from each answer' },
-        { lane: 2, x: X(2024.6), w: W(2024.6, 2025.6), label: 'PAARTA & PAASTA', o: 0.9, span: 'illustrative dates', info: 'homorepeat pipeline and atlas across annotated genomes' },
-        { lane: 2, x: X(2025.8), w: W(2025.8, 2026.4), label: 'AllerBiome', o: 0.9, span: 'illustrative dates', info: 'design proposal for traceable allergy-microbiome evidence' },
-        { lane: 3, x: X(2025.2), w: W(2025.2, 2026.0), label: 'Airway 16S', o: 0.9, span: 'illustrative dates', info: '33 public 16S cohorts, one pre-specified microbial balance' },
-        { lane: 3, x: X(2026.1), w: W(2026.1, 2026.8), label: 'Disease spread', o: 0.9, span: 'illustrative dates', info: 'multilayer simulation over Europe’s air, land and ferry networks' }] }
+        { lane: 0, x: X(2024.3), w: W(2024.3, 2024.7), label: 'Neuro · AI', o: 0.9, span: 'sample', info: 'Maria de Sousa scholarship · iiiUC and European Researchers’ Night' },
+        { lane: 0, x: X(2025.3), w: W(2025.3, 2026.9), label: 'COMENI', o: 1, span: 'sample', info: 'auditable workspace for Nextflow pipelines · flagship' },
+        { lane: 1, x: X(2025.4), w: W(2025.4, 2026.2), label: 'Braidworks', o: 0.9, span: 'sample', info: 'typed planner for routes between biological data sources' },
+        { lane: 1, x: X(2026.3), w: W(2026.3, 2026.9), label: 'Cladewright', o: 0.9, span: 'sample', info: 'daily taxonomy game that builds a phylogeny from each answer' },
+        { lane: 2, x: X(2024.6), w: W(2024.6, 2025.6), label: 'PAARTA & PAASTA', o: 0.9, span: 'sample', info: 'homorepeat pipeline and atlas across annotated genomes' },
+        { lane: 2, x: X(2025.8), w: W(2025.8, 2026.4), label: 'AllerBiome', o: 0.9, span: 'sample', info: 'design proposal for traceable allergy-microbiome evidence' },
+        { lane: 3, x: X(2025.2), w: W(2025.2, 2026.0), label: 'Airway 16S', o: 0.9, span: 'sample', info: '33 public 16S cohorts, one pre-specified microbial balance' },
+        { lane: 3, x: X(2026.1), w: W(2026.1, 2026.8), label: 'Disease spread', o: 0.9, span: 'sample', info: 'multilayer simulation over Europe’s air, land and ferry networks' }] }
     ];
+    tracks.forEach(t => t.f.forEach(f => { const m = /calc\(([\d.]+)%/.exec(f.w); f.mw = m ? `${Math.max(2, +m[1])}%` : '2%'; }));
     tracks.forEach(t => { const L = t.lanes || 1; t.h = `${24 + L * 44}px`; t.f.forEach(f => { const c = 22 + (f.lane || 0) * 44; f.top = `${c}px`; f.ltop = `${c + 10}px`; f.btop = `${c - 12}px`; }); });
     const PT = [[-8.87,41.87],[-8.62,42.05],[-8.2,42.15],[-7.9,41.92],[-7.2,41.98],[-6.6,41.96],[-6.2,41.6],[-6.9,41.0],[-6.8,40.3],[-7.0,39.7],[-7.5,39.6],[-7.0,39.0],[-7.1,38.6],[-7.3,38.2],[-7.0,38.0],[-7.5,37.5],[-7.4,37.18],[-8.0,37.0],[-8.6,37.1],[-8.99,37.0],[-8.8,37.9],[-8.85,38.4],[-9.2,38.65],[-9.5,38.75],[-9.3,39.4],[-8.9,40.1],[-8.65,41.15]];
     const inside = (x, y) => { let c = false; for (let i = 0, j = PT.length - 1; i < PT.length; j = i++) { const [xi, yi] = PT[i], [xj, yj] = PT[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };

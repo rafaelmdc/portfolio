@@ -28,6 +28,23 @@ https://claude.ai/artifact/DqUrLfa8ZdxjwSbuvnnVVp
 Sample content on the board (blog posts, commit hashes, margin-note wording,
 useless facts) is illustrative; real copy comes from the CMS.
 
+## The phone layout (own design, not a squeezed desktop)
+
+All in `v2.css` under "v3", as container queries at ≤640px, plus a few `m-only` / `d-only` blocks in the pages:
+
+| Area | Phone decision |
+|---|---|
+| Navigation | tmux tabs move to a fixed bottom bar in thumb reach; the top shows `[rafael] ~/page` and the clock |
+| Hero | portrait shrinks to a 76px avatar that still does the ASCII-to-photo resolve, so name, line and commands fit the first screen |
+| Genome browser | a vertical track list, one line per feature with a mini span bar |
+| Projects | Home's featured pair and the case study's related row swipe; Work becomes compact rows (thumbnail, title, tags), README stays on the case study |
+| Filters, awards | single horizontal rows instead of wrapping |
+| Margin notes | decorative ones hidden; Post's become a footnotes section; Writing keeps its Now card |
+| Footer | two lines of links; the bottom bar replaces the vim status line |
+| Uses | each package is a short block: name, comment, projects |
+
+Phone artboards exist for every page (`*Phone2.dc.html`).
+
 ## Layout
 
 ```

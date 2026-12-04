@@ -494,3 +494,93 @@ sup.fn{cursor:help;padding:0 2px}
 @container (max-width:760px){.gb{overflow-x:auto}.gb > .row,.gb > .hdr{min-width:720px}}
 .navtabs a{flex:none}
 .callout-k{flex:none;margin-top:3px}
+
+/* ═════════ v3 · the phone version — its own layout, not a squeezed desktop ═════════
+   Rules: one column, nav in thumb reach, first screen = name + line + action,
+   timelines vertical, secondary detail hidden, every row horizontal-scroll at most once. */
+.m-only{display:none}
+@container (max-width:640px){
+  .m-only{display:block}
+  .m-flex{display:flex!important}
+  .d-only{display:none!important}
+  /* breathing room above the bottom bar */
+  .m > footer,.m{padding-bottom:0}
+  .mbar-pad{height:64px}
+  /* tighter vertical rhythm */
+  .sec{padding-block:44px}
+  .t-hero{font-size:clamp(30px,8.6vw,38px);line-height:1.12}
+  .t-title{font-size:clamp(28px,8vw,36px)}
+  .t-section{font-size:22px}
+  .t-lede{font-size:15px}
+  /* decorative margin notes go; content notes stay */
+  .doc > .margin:not(.keep-notes){display:none!important}
+  .keep-notes{margin-top:28px;padding-top:18px;border-top:1px dashed var(--border)}
+  .keep-notes.fn::before{content:"## footnotes";display:block;font:700 18px var(--mono);color:var(--ink);margin-bottom:12px}
+  .keep-notes .note{margin-top:0!important}
+  /* filter rows scroll instead of wrapping */
+  [role="group"]{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  [role="group"] > *{flex:none}
+  /* swipe rows */
+  .swipe{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}
+  .swipe > *{flex:0 0 84%;scroll-snap-align:start}
+  .swipe-row{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;gap:22px!important;scrollbar-width:none;align-items:flex-start!important}
+  .swipe-row > *{flex:none}
+  /* compact project rows (Work) */
+  .g3.rows > .card{flex-direction:row!important}
+  .g3.rows > .card > div:first-child{flex:0 0 108px!important;aspect-ratio:1/1!important;border-bottom:0!important;border-right:1px solid var(--border);min-height:0!important}
+  .g3.rows > .card > div:nth-child(2){padding:12px 14px!important;gap:5px!important}
+  .g3.rows > .card .t-sub{font-size:16px}
+  .g3.rows > .card .fasta{font-size:11px}
+  .g3.rows > .card > .prev.readme{display:none!important}
+  /* ascii diagrams scroll, never rewrap */
+  .prev:not(.readme){white-space:pre;overflow-x:auto}
+  /* footer: two lines, the bottom bar is the status line */
+  .vimbar{display:none!important}
+  footer .g3 > :nth-child(2),footer .g3 > :nth-child(3){display:none}
+}
+/* bottom tmux bar (phones) */
+.mbar{display:none}
+@container (max-width:640px){
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:stretch;height:52px;background:#11121A;border-top:1px solid #2C2E40;font:600 12px var(--mono)}
+  .mbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9293A8;text-decoration:none;background:none!important}
+  .mbar a b{font-size:15px;color:#C9CADA}
+  .mbar a[aria-current="page"]{background:#5FD39A!important;color:#0B0C10}
+  .mbar a[aria-current="page"] b{color:#0B0C10}
+  .navtabs,.navr > :not(:last-child){display:none!important}
+  .nav-here{display:flex!important}
+}
+.nav-here{display:none}
+/* vertical genome track list (phones) */
+.gbm-track{padding:14px 0;border-top:1px solid var(--border)}
+.gbm-track:first-child{border-top:0}
+.gbm-name{font:600 12px var(--mono);margin-bottom:8px}
+.gbm-f{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:4px 0}
+.gbm-span{font:500 11px var(--mono);color:var(--muted)}
+.gbm-bar{position:relative;height:16px;border-radius:2px;background:color-mix(in srgb,var(--border) 60%,transparent)}
+.gbm-bar i{position:absolute;top:3px;bottom:3px;border-radius:2px}
+.gbm-bar span{position:absolute;left:6px;top:-1px;font:600 11px/18px var(--mono);color:var(--ink);white-space:nowrap;text-shadow:0 0 4px var(--bg)}
+@container (max-width:640px){.pagebar{display:none!important}.rows > .card:last-child:nth-child(3n+1) > div:first-child{flex:0 0 108px!important}}
+
+/* v3.1 · phone fixes from screenshots */
+/* opacity-only entrance: a transform here would trap the fixed bottom bar inside the nav */
+.m .enter-o{opacity:0;animation:fadein .6s ease forwards;animation-timeline:auto}
+@keyframes fadein{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.m .enter-o{opacity:1!important;animation:none!important}}
+@container (max-width:640px){
+  footer .g3 > :nth-child(2),footer .g3 > :nth-child(3){display:none!important}
+  [role="group"]{max-width:100%}
+}
+@container (max-width:640px){
+  /* environment file: one readable line group per package */
+  .yi{grid-template-columns:minmax(0,1fr)!important;gap:1px 0!important;white-space:normal!important;padding-block:7px;border-bottom:1px solid #1C1E28}
+  .yd{white-space:normal!important;padding-left:2ch;font-size:12.5px}
+  .yu{padding-left:2ch;font-size:11.5px;white-space:normal}
+  .yml{font-size:13px;line-height:1.6;padding:12px 14px 16px}
+  .yg{margin-top:16px}
+  /* Work: the last card follows the compact row layout too */
+  .g3.rows > .card:last-child:nth-child(3n+1){flex-direction:row!important}
+  .g3.rows > .card:last-child:nth-child(3n+1) > div:first-child{flex:0 0 108px!important;border-right:1px solid var(--border)!important;border-bottom:0!important}
+  /* About: the photo is a portrait, not a whole screen */
+  .about-photo-col{align-items:flex-start!important}
+  .about-photo-col > img{max-width:200px!important}
+}

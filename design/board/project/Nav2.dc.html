@@ -18,6 +18,7 @@ body{margin:0}
 <nav id="top" aria-label="Main" style="background: #11121A; color: #C9CADA; font: 500 13.5px var(--mono); border-bottom: 1px solid #23252F">
   <div class="wrap navrow" style="display: flex; align-items: stretch; flex-wrap: wrap; min-height: 40px">
     <a href="Main2.dc.html" style="display: flex; align-items: center; padding: 0 14px; background: #A78BFA; color: #0B0C10; font-weight: 700; text-decoration: none">[rafael]</a>
+    <span class="nav-here" style="align-items: center; padding: 0 12px; color: #C9CADA">~/{{active}}</span>
     <div class="navtabs" style="display: flex; align-items: stretch; flex-wrap: wrap; flex: 1">
       <sc-for list="{{links}}" as="l" hint-placeholder-count="5">
         <a href="{{l.href}}" aria-current="{{l.current}}" class="tab" style="display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: {{l.color}}; background: {{l.bg}}">{{l.label}}</a>
@@ -31,6 +32,9 @@ body{margin:0}
     </div>
   </div>
   <div class="progress" aria-hidden="true" style="height: 2px; background: #A78BFA; transform-origin: left; transform: scaleX(0)"></div>
+</nav>
+<nav class="mbar" aria-label="Sections">
+  <sc-for list="{{mlinks}}" as="l" hint-placeholder-count="5"><a href="{{l.href}}" aria-current="{{l.current}}"><b>{{l.n}}</b>{{l.label}}</a></sc-for>
 </nav>
 <nav class="dock" aria-label="Quick navigation">
   <a href="#top" class="dock-me" title="back to top">[r]</a>
@@ -54,7 +58,9 @@ class Component extends DCLogic {
     const active = this.props.active ?? 'home';
     const items = [['home', 'Main2.dc.html'], ['work', 'Work2.dc.html'], ['writing', 'Writing2.dc.html'], ['about', 'About2.dc.html'], ['uses', 'Uses2.dc.html']];
     const cur = items.find(([k]) => k === active);
-    return { curLabel: `${items.indexOf(cur)}:${active}*`, clock, links: items.map(([k, href], i) => ({ href, label: `${i}:${k}${k === active ? '*' : ''}`, current: k === active ? 'page' : undefined,
+    const SHORT = { home: 'home', work: 'work', writing: 'write', about: 'about', uses: 'uses' };
+    const mlinks = items.map(([k, href], i) => ({ href, n: String(i), label: SHORT[k], current: k === active ? 'page' : undefined }));
+    return { mlinks, active, curLabel: `${items.indexOf(cur)}:${active}*`, clock, links: items.map(([k, href], i) => ({ href, label: `${i}:${k}${k === active ? '*' : ''}`, current: k === active ? 'page' : undefined,
       color: k === active ? '#0B0C10' : '#C9CADA', bg: k === active ? '#5FD39A' : 'transparent' })) };
   }
 }
