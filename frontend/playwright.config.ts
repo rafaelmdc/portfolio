@@ -11,6 +11,7 @@ const DATA_MOCK_PORT = Number(process.env.DATA_MOCK_PORT ?? 3103);
 const DATA_MOCK_URL = `http://127.0.0.1:${DATA_MOCK_PORT}`;
 const DATA_SPECS = /.*\.data\.spec\.ts/;
 const WRITING_DATA = /writing\.data\.spec\.ts/;
+const ABOUT_DATA = /about\.data\.spec\.ts/;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -69,7 +70,7 @@ export default defineConfig({
     {
       name: 'data-sets',
       testMatch: DATA_SPECS,
-      testIgnore: WRITING_DATA,
+      testIgnore: [WRITING_DATA, ABOUT_DATA],
       fullyParallel: false,
       use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
     },
@@ -79,6 +80,13 @@ export default defineConfig({
       name: 'data-sets-writing',
       testMatch: WRITING_DATA,
       dependencies: ['data-sets'],
+      fullyParallel: false,
+      use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'data-sets-about',
+      testMatch: ABOUT_DATA,
+      dependencies: ['data-sets-writing'],
       fullyParallel: false,
       use: { baseURL: `http://localhost:${DATA_WEB_PORT}`, viewport: { width: 1440, height: 900 } },
     },

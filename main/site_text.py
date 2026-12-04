@@ -218,6 +218,53 @@ WRITING = [
     ]),
 ]
 
+ABOUT = [
+    ("Introduction", [
+        ("about_cmd", "cat about.md", False),
+        ("about_highlight", "clean, interpretable code.", False),
+        ("about_cv", "cat cv.pdf", False),
+        ("about_mail", "mail {name}", False),
+    ]),
+    ("Neofetch card", [
+        ("about_neofetch_title", "neofetch", False),
+        ("about_neofetch_host", "{name}@porto", False),
+        ("about_neofetch_uptime_key", "Uptime", False),
+        ("about_neofetch_uptime_value", "coding since {year}", False),
+        ("about_neofetch_projects_key", "Projects", False),
+        ("about_neofetch_projects_value", "{n} shipped", False),
+    ]),
+    ("History", [
+        ("about_history_eyebrow", "history", False),
+        ("about_history_cmd", "git log --graph", False),
+        ("about_col_experience", "research & experience", False),
+        ("about_col_education", "education", False),
+        ("about_years", "{start} — {end}", False),
+        ("about_present", "Present", False),
+        ("about_note_1", "The polyQ pipelines earned a Best Poster Communication distinction at the 18th IJUP.", True),
+        ("about_note_2", "The point where I stopped isolating compounds and started counting them.", True),
+        ("about_note_3", "Biology first, then code. The order shows in how I design tools.", True),
+    ]),
+    ("Skills, papers and awards", [
+        ("about_skills_eyebrow", "skills", False),
+        ("about_group_computational", "Computational", False),
+        ("about_group_biology", "Biology", False),
+        ("about_papers_eyebrow", "papers", False),
+        ("about_awards_cmd", "cat awards.txt", False),
+    ]),
+    ("Uses teaser", [
+        ("about_uses_cmd", "cat environment.yml", False),
+        ("about_uses_title", "The tools, hardware and software I actually reach for", False),
+        ("about_uses_body", "Editor, terminal, pipeline stack and the hardware behind them, "
+                            "straight from your Uses page in the CMS.", True),
+        ("about_uses_link", "See the list", False),
+    ]),
+    ("Search listing", [
+        ("about_meta_title", "About — {name}", False),
+        ("about_meta_description", "Bioinformatics student interested in using data and code to study "
+                                   "biological systems.", True),
+    ]),
+]
+
 CHROME = [
     ("Navigation", [
         ("site_handle", "rafael", False),
@@ -321,6 +368,24 @@ HELP = {
     "work_empty": "Shown when a filter matches nothing. Placeholder: {category} is the filter name.",
     "work_meta_title": "The browser tab title of the Work page.",
     "work_meta_description": "The description search engines and link previews show for the Work page.",
+    "about_highlight": "A phrase inside the About headline (Site content, About & Skills) that gets the highlight. Blank for none.",
+    "about_mail": "The mail button. Placeholder: {name} is the first name, lowercase.",
+    "about_neofetch_host": "Placeholder: {name} is the first name, lowercase.",
+    "about_neofetch_uptime_key": "Label of the computed row after your own neofetch rows. Hidden when 'Building since' is empty.",
+    "about_neofetch_uptime_value": "Placeholder: {year} is 'Building since' from Site content.",
+    "about_neofetch_projects_key": "Label of the computed row. Hidden when there are no live projects.",
+    "about_neofetch_projects_value": "Placeholder: {n} is the number of live projects.",
+    "about_years": "A timeline entry's dates. Placeholders: {start}, {end}. An entry with no end year shows the 'Present' word as {end}.",
+    "about_present": "Shown instead of the end year of an ongoing entry.",
+    "about_note_1": "Margin note beside the timeline on desktop. Blank hides it.",
+    "about_note_2": "Margin note beside the timeline on desktop. Blank hides it.",
+    "about_note_3": "Margin note beside the timeline on desktop. Blank hides it.",
+    "about_papers_eyebrow": "The heading of the papers section, which only shows when you have publications.",
+    "about_awards_cmd": "The heading of the awards card, which only shows when you have awards.",
+    "about_uses_body": "Used when the Uses page has no intro of its own (Site content, Uses).",
+    "about_uses_link": "The link to the Uses page; an arrow follows it.",
+    "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Site content.",
+    "about_meta_description": "The description search engines and link previews show for the About page.",
     "case_cmd": "Placeholder: {slug} is the project's URL name.",
     "case_clone": "The source button. Placeholder: {slug} is the project's URL name.",
     "writing_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
@@ -356,7 +421,7 @@ HELP = {
 }
 PANEL_HELP = "A blank field hides its element wherever that makes sense (a heading, a link, a note)."
 
-TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("Chrome", CHROME), ("Errors", ERRORS)]
+TABS = [("Home", HOME), ("Work", WORK), ("Writing", WRITING), ("About", ABOUT), ("Chrome", CHROME), ("Errors", ERRORS)]
 
 TEXT = [row for _, groups in TABS for _, rows in groups for row in rows]
 DEFAULTS = {name: default for name, default, _ in TEXT}
@@ -437,6 +502,7 @@ class SiteText(BaseGenericSetting):
             heading="Home", help_text=PANEL_HELP),
         ObjectList(_panels(WORK), heading="Work", help_text=PANEL_HELP),
         ObjectList(_panels(WRITING), heading="Writing", help_text=PANEL_HELP),
+        ObjectList(_panels(ABOUT), heading="About", help_text=PANEL_HELP),
         ObjectList(_panels(CHROME), heading="Chrome", help_text=PANEL_HELP),
         ObjectList(_panels(ERRORS), heading="Errors", help_text=PANEL_HELP),
     ])

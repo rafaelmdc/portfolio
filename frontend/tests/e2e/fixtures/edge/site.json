@@ -106,8 +106,41 @@
     }
   ],
   "publications": {
-    "groups": [],
-    "flat": []
+    "groups": [
+      {
+        "label": "Posters",
+        "items": [
+          {
+            "title": "Polyglutamine tracts across Deuterostomes",
+            "authors": "R. Correia",
+            "authors_display": "R. Correia",
+            "venue": "IJUP",
+            "year": 2024,
+            "pub_type": "poster",
+            "doi": "",
+            "url": "",
+            "link": "",
+            "citation_count": 0,
+            "featured": false
+          }
+        ]
+      }
+    ],
+    "flat": [
+      {
+        "title": "Polyglutamine tracts across Deuterostomes",
+        "authors": "R. Correia",
+        "authors_display": "R. Correia",
+        "venue": "IJUP",
+        "year": 2024,
+        "pub_type": "poster",
+        "doi": "",
+        "url": "",
+        "link": "",
+        "citation_count": 0,
+        "featured": false
+      }
+    ]
   },
   "grants": [],
   "awards": [
@@ -140,7 +173,7 @@
   ],
   "github": null,
   "orcid_id": "",
-  "has_research": false,
+  "has_research": true,
   "sections": [],
   "contact": {
     "email": "rafael@example.com",
@@ -391,7 +424,37 @@
     "compass_n": "N",
     "compass_s": "S",
     "compass_e": "E",
-    "compass_w": "W"
+    "compass_w": "W",
+    "about_cmd": "cat about.md",
+    "about_highlight": "clean, interpretable code.",
+    "about_cv": "cat cv.pdf",
+    "about_mail": "mail {name}",
+    "about_neofetch_title": "neofetch",
+    "about_neofetch_host": "{name}@porto",
+    "about_neofetch_uptime_key": "Uptime",
+    "about_neofetch_uptime_value": "coding since {year}",
+    "about_neofetch_projects_key": "Projects",
+    "about_neofetch_projects_value": "{n} shipped",
+    "about_history_eyebrow": "history",
+    "about_history_cmd": "git log --graph",
+    "about_col_experience": "research & experience",
+    "about_col_education": "education",
+    "about_years": "{start} — {end}",
+    "about_present": "Present",
+    "about_note_1": "The polyQ pipelines earned a Best Poster Communication distinction at the 18th IJUP.",
+    "about_note_2": "The point where I stopped isolating compounds and started counting them.",
+    "about_note_3": "Biology first, then code. The order shows in how I design tools.",
+    "about_skills_eyebrow": "skills",
+    "about_group_computational": "Computational",
+    "about_group_biology": "Biology",
+    "about_papers_eyebrow": "papers",
+    "about_awards_cmd": "cat awards.txt",
+    "about_uses_cmd": "cat environment.yml",
+    "about_uses_title": "The tools, hardware and software I actually reach for",
+    "about_uses_body": "Editor, terminal, pipeline stack and the hardware behind them, straight from your Uses page in the CMS.",
+    "about_uses_link": "See the list",
+    "about_meta_title": "About — {name}",
+    "about_meta_description": "Bioinformatics student interested in using data and code to study biological systems."
   },
   "history": [
     {
