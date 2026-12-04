@@ -176,8 +176,18 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
                   </h3>
                   <div className="skill-chips">
                     {g.items.map((s, i) => (
-                      <span key={`${s.name}-${i}`} className="skill-chip" title={s.description || undefined}>
+                      <span
+                        key={`${s.name}-${i}`}
+                        className="skill-chip"
+                        tabIndex={s.description ? 0 : undefined}
+                        aria-describedby={s.description ? `skill-tip-${g.id}-${i}` : undefined}
+                      >
                         {s.name}
+                        {s.description ? (
+                          <span id={`skill-tip-${g.id}-${i}`} role="tooltip" className="skill-tip">
+                            {s.description}
+                          </span>
+                        ) : null}
                       </span>
                     ))}
                   </div>

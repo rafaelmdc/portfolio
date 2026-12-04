@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useOptimistic } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import type { Uses } from "@/lib/types";
 import { fill, type SiteText } from "@/lib/text-defaults";
 import { monthYear } from "@/lib/writing";
-import { ALL_KEY, countText, itemLit, projectChips, shownCategories } from "@/lib/uses";
+import { ALL_KEY, THIS_SITE, countText, itemLit, projectChips, shownCategories } from "@/lib/uses";
 import Typed from "@/components/term/Typed";
 import Win from "@/components/term/Win";
 
@@ -15,10 +14,7 @@ import Win from "@/components/term/Win";
     project does not use (they stay in the file, so it keeps its shape). The
     chosen project is `?project=` in the URL, so a view can be linked. */
 export default function UsesView({ uses, project, t }: { uses: Uses; project: string; t: SiteText }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const [active, setActive] = useOptimistic(project);
+  const [active, setActive] = useState(project);
 
   const cats = shownCategories(uses.categories);
   const items = cats.flatMap((c) => c.items);
@@ -28,16 +24,16 @@ export default function UsesView({ uses, project, t }: { uses: Uses; project: st
   const count = countText(lit, items.length, label, active, t);
   const updated = monthYear(uses.updated, t.date_months);
 
+  // Filtering is local: the list is already here. The URL is updated with
+  // history.replaceState (Next keeps it in sync) so a view stays linkable,
+  // without a server round trip or a page transition — which made it flash.
   function pick(key: string) {
-    startTransition(() => {
-      setActive(key);
-      // Keep any other query parameters; only `project` changes.
-      const next = new URLSearchParams(params.toString());
-      if (key) next.set("project", key);
-      else next.delete("project");
-      const qs = next.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    });
+    setActive(key);
+    const next = new URLSearchParams(window.location.search);
+    if (key) next.set("project", key);
+    else next.delete("project");
+    const qs = next.toString();
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
   }
 
   return (
@@ -51,18 +47,21 @@ export default function UsesView({ uses, project, t }: { uses: Uses; project: st
 
       <section className="wrap uses-body">
         {chips.length ? (
-          <div className="uses-filters" role="group" aria-label={t.uses_filter_aria}>
-            {[{ key: "", label: t.uses_filter_all }, ...chips].map((c) => (
+          <div className="uses-filter" role="group" aria-label={t.uses_filter_aria}>
+            {/* Spaces between the tokens: the row is justified text, so they stretch. */}
+            {t.uses_filter_prompt ? <span className="uf-prompt" aria-hidden="true">$ {t.uses_filter_prompt}</span> : null}{" "}
+            {[{ key: "", label: t.uses_filter_all, token: t.uses_filter_all }, ...chips.map((c) => ({ ...c, token: c.key === THIS_SITE ? c.label : c.key }))].map((c) => (
               <button
                 key={c.key || ALL_KEY}
                 type="button"
-                className={`pill${active === c.key ? " on" : ""}`}
+                className={`uf-tok${active === c.key ? " on" : ""}`}
                 aria-pressed={active === c.key}
+                aria-label={c.label}
                 onClick={() => pick(c.key)}
               >
-                {c.label}
+                {c.token}
               </button>
-            ))}
+            )).flatMap((el, i) => (i ? [" ", el] : [el]))}
           </div>
         ) : null}
 

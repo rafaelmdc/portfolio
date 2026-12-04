@@ -82,10 +82,13 @@ export default function Minimap({
   return (
     <div className="minimap" aria-hidden="true">
       <span className="meta">{label}</span>
-      {bars.map((b, i) => (
-        <i key={i} className={b.k} style={{ width: `${b.w}%` }} />
-      ))}
-      <span className="vp" style={{ top: `${top}%` }} />
+      {/* the frame moves over the bars only, never over the label */}
+      <div className="mm-bars">
+        {bars.map((b, i) => (
+          <i key={i} className={b.k} style={{ width: `${b.w}%` }} />
+        ))}
+        <span className="vp" style={{ top: `${top}%` }} />
+      </div>
     </div>
   );
 }

@@ -5,12 +5,17 @@ The PDF is rendered from the live CMS data (experience, education, skills,
 publications, …) via XeLaTeX and stored in a single Wagtail Document. The
 Document is the cache: it has a stable URL, opens inline, and is only
 regenerated when missing or older than the configured refresh window
-(daily / weekly) — never per request.
+(daily / weekly) — never per request. Stale copies are served while a
+background thread refreshes them, `warm_cv` builds one at startup, and editing
+CV data (signals.py) triggers a background rebuild.
 """
+import logging
 import mimetypes
+import threading
 from datetime import timedelta
 
 from django.core.files.base import ContentFile
+from django.db import close_old_connections
 from django.utils import timezone
 
 from wagtail.documents import get_document_model
@@ -19,6 +24,8 @@ from .models import (
     Education, Experience, Skill, Publication, Grant, Award, Language,
     SiteContent, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
+
+logger = logging.getLogger(__name__)
 
 _REFRESH = {"daily": timedelta(days=1), "weekly": timedelta(weeks=1)}
 _CV_FILENAME = "cv_rafael_correia.pdf"
@@ -98,16 +105,44 @@ def regenerate_cv_document(sc=None):
     return doc
 
 
+_regen_lock = threading.Lock()
+
+
+def regenerate_cv_in_background():
+    """Rebuild the CV on a daemon thread; a no-op if a rebuild is already
+    running. Used after CV data is edited and when a stale CV is served, so no
+    visitor waits for XeLaTeX."""
+    if not _regen_lock.acquire(blocking=False):
+        return
+
+    def run():
+        try:
+            close_old_connections()
+            regenerate_cv_document()
+        except Exception:
+            logger.exception("background CV regeneration failed")
+        finally:
+            close_old_connections()
+            _regen_lock.release()
+
+    threading.Thread(target=run, name="cv-regenerate", daemon=True).start()
+
+
 def get_cv_document(sc=None):
-    """Return the current CV Document, regenerating it first if missing/stale."""
+    """Return the current CV Document without making the visitor wait.
+
+    Missing: render it now (only the very first request ever, and `warm_cv`
+    runs at startup so even that is rare). Stale: serve the existing PDF
+    immediately and refresh it in the background (stale-while-revalidate)."""
     sc = sc or SiteContent.objects.first()
     if not sc or not sc.cv_enabled:
         return None
-    if _is_stale(sc):
+    if not sc.cv_document:
         try:
             return regenerate_cv_document(sc)
         except Exception:
-            # Fall back to the existing (possibly stale) document if generation
-            # fails — better a slightly old CV than a broken link.
-            return sc.cv_document
+            logger.exception("CV generation failed")
+            return None
+    if _is_stale(sc):
+        regenerate_cv_in_background()
     return sc.cv_document

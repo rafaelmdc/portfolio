@@ -104,6 +104,35 @@ describe("layoutTracks: labels", () => {
     expect(r.tracks[0].features.map((f) => f.lane)).toEqual([0, 1]);
     expect(r.tracks[0].lanes).toBe(2);
   });
+  it("a label near the right edge shifts left and shows in full", () => {
+    // A project that started a month before "now": its bar is at the right edge.
+    const r = layoutTracks([track("projects", [f(2019, 2020, "old"), f(2026.8, null, "Cladewright")])], 2026.9, 930);
+    const g = r.tracks[0].features.find((x) => x.label === "Cladewright")!;
+    const n = (s: string) => parseFloat(s);
+    const fullLabel = ((11 * 6.6 + 4) / 930) * 100;
+    expect(n(g.lw)).toBeCloseTo(fullLabel, 1); // not clipped
+    expect(n(g.lx) + n(g.lw)).toBeLessThanOrEqual(100.001); // ends inside the track
+    expect(n(g.lx)).toBeLessThan(n(g.x)); // shifted left of the bar start
+  });
+  it("two right-edge features never print labels over each other", () => {
+    const r = layoutTracks(
+      [track("projects", [f(2026.3, null, "COMENI workspace"), f(2026.6, null, "Cladewright game")])],
+      2026.9,
+      930,
+    );
+    expect(new Set(r.tracks[0].features.map((x) => x.lane)).size).toBe(2);
+  });
+  it("packs by label footprint into the fewest lanes", () => {
+    // Long-lived bar first, then two short ones whose labels fit side by side.
+    const r = layoutTracks(
+      [track("projects", [f(2019, 2026.9, "Long"), f(2020, 2020.2, "A"), f(2023, 2023.2, "B")])],
+      2026.9,
+      930,
+    );
+    expect(r.tracks[0].lanes).toBe(2);
+    const lanes = Object.fromEntries(r.tracks[0].features.map((x) => [x.label, x.lane]));
+    expect(lanes.A).toBe(lanes.B);
+  });
   it("features far enough apart for their labels share a lane", () => {
     const r = layoutTracks([track("awards", [pt(2019.5, "Poster"), pt(2025.5, "Prize")])], 2027);
     expect(r.tracks[0].features.map((f) => f.lane)).toEqual([0, 0]);

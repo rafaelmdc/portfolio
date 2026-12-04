@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useOptimistic, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import type { ProjectDetail, ProjectListItem } from "@/lib/types";
 import type { SiteText } from "@/lib/text-defaults";
 import { fill } from "@/lib/text-defaults";
@@ -29,9 +28,7 @@ export default function WorkView({
   plateDetail: ProjectDetail | null;
   t: SiteText;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [active, setActive] = useOptimistic(category);
+  const [active, setActive] = useState(category);
   const [view, setView] = useState<View>("grid");
 
   const chips = categoryChips(projects);
@@ -44,10 +41,14 @@ export default function WorkView({
   const count = fill(shown.length === 1 ? t.work_count_one : t.work_count, { n });
 
   function pick(key: string) {
-    startTransition(() => {
-      setActive(key);
-      router.replace(key ? `${pathname}?category=${encodeURIComponent(key)}` : pathname, { scroll: false });
-    });
+    setActive(key);
+    // Local filter + history.replaceState: linkable, but no server round trip
+    // or page transition (router.replace made the list flash).
+    const next = new URLSearchParams(window.location.search);
+    if (key) next.set("category", key);
+    else next.delete("category");
+    const qs = next.toString();
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
   }
 
   return (
@@ -102,7 +103,7 @@ export default function WorkView({
             </p>
             {active ? (
               <p>
-                <Link href={pathname} className="cite" replace scroll={false}>--{t.work_filter_all}</Link>
+                <button type="button" className="cite" onClick={() => pick("")}>--{t.work_filter_all}</button>
               </p>
             ) : null}
           </div>

@@ -273,9 +273,18 @@ body {
 .vf a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .vf-dim { color: var(--muted); }
 .vf-m { padding-top: 28px; font: 500 13px/2 var(--mono); }
-.vf-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding-block: 40px 28px; font-family: var(--mono); }
+.vf-g3 { display: flex; justify-content: space-between; gap: 28px; padding-block: 40px 28px; font-family: var(--mono); }
+.vf-g3 > .vf-col:first-child { max-width: 42ch; }
 .vf-col { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
 .vf-col:first-child { gap: 6px; }
+.vf-remote { display: inline-flex; align-items: center; gap: 10px; }
+/* one fixed box per glyph: the symbols differ in width and baseline, so centre them in it */
+.vf-glyph { display: inline-grid; place-items: center; flex: none; width: 1.1em; height: 1.1em; font-size: 13px; line-height: 1; transition: transform 0.2s; }
+.vf-glyph-github { color: var(--nC); }
+.vf-glyph-linkedin { color: var(--primary); }
+.vf-glyph-orcid { color: var(--nA); }
+.vf-glyph-rss { color: var(--nG); }
+.vf-remote:hover .vf-glyph { transform: translateX(2px); }
 .vf-name { color: var(--primary); font-weight: 700; }
 .vf-small { font-size: 14px; line-height: 1.65; color: var(--muted); }
 .vimbar { display: flex; flex-wrap: wrap; align-items: stretch; background: #11121a; color: #c9cada; font: 500 13px var(--mono); min-height: 30px; }
@@ -346,7 +355,7 @@ body {
   .navtabs, .navr > :not(:last-child) { display: none !important; }
   .nav-here { display: flex; }
   .vimbar { display: none !important; }
-  .vf-g3 { grid-template-columns: minmax(0, 1fr); }
+  .vf-g3 { flex-direction: column; }
   .vf-g3 > :nth-child(2), .vf-g3 > :nth-child(3) { display: none; }
 }
 /* fixed pieces, outside .site */
@@ -503,12 +512,13 @@ html[data-intro] .typed .hl {
 
 .minimap { position: sticky; top: 64px; align-self: start; width: 92px; padding: 8px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
 .minimap .meta { font: 500 10.5px var(--font-mono), monospace; color: var(--muted); margin-bottom: 4px; }
+.mm-bars { position: relative; display: flex; flex-direction: column; gap: 3px; }
 .minimap i { display: block; height: 3px; background: var(--border); }
 .minimap i.h { background: var(--primary); height: 4px; margin-top: 5px; }
 .minimap i.f { height: 18px; background: var(--sky); }
 .minimap i.c { height: 12px; background: var(--mint); }
 /* the minimap floats at the right edge, below the tmux bar: a rail the height of the page it sticks in */
-.writing, .post { position: relative; }
+.writing, .post, .case { position: relative; }
 .mm-rail { position: absolute; right: 22px; top: 0; bottom: 0; width: 92px; pointer-events: none; }
 .mm-rail .minimap { top: 110px; pointer-events: auto; }
 @container (max-width: 1180px) { .mm-rail { display: none; } }
@@ -542,8 +552,9 @@ html[data-intro] .typed .hl {
 
 /* ASCII-first image: the art shows, the real image cross-fades over it. */
 .ascii-img { position: relative; overflow: hidden; container-type: inline-size; background: var(--panel); }
-.ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: var(--nC); white-space: pre; pointer-events: none; transition: opacity 0.3s ease; }
-.ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+.ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: #a78bfa; white-space: pre; pointer-events: none; clip-path: inset(0 0 100% 0); transition: opacity 0.45s ease; }
+@keyframes ascii-print { to { clip-path: inset(0 0 0 0); } }
+.ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.45s ease; }
 /* With JS, the real image waits (on the panel, then the art) and fades in once
    it has loaded, so a half-loaded picture never shows and then vanishes when
    the art arrives. If React never hydrates, the layout script sets html[data-stalled]
@@ -551,7 +562,7 @@ html[data-intro] .typed .hl {
 html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-js]:not([data-stalled]) .ascii-img[data-state="ascii"] img { opacity: 0; }
 .ascii-empty { display: flex; align-items: center; justify-content: center; }
 .ascii-empty pre { position: static; font-size: 14px; line-height: 1.2; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .ascii-img pre, .ascii-img img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ascii-img pre, .ascii-img img { transition: none; } .ascii-img pre { animation: none !important; clip-path: none; } }
 
 @container (max-width: 640px) {
   .minimap, .pagebar { display: none !important; }
@@ -616,7 +627,9 @@ html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-j
 .note { font: 400 13.5px/1.55 var(--mono); color: var(--muted); }
 .note::before { content: "// "; color: var(--primary); }
 .sec { padding-block: 96px; border-top: 1px dashed var(--border); }
-.wrap.w-wide { max-width: 1440px; }
+/* Same column as the nav (.wrap): wider sections stuck out past the tmux bar
+   and read as misaligned. */
+.wrap.w-wide { max-width: 1180px; }
 .wrap.w-mid { max-width: 1040px; }
 .wrap.w-narrow { max-width: 820px; }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -659,9 +672,9 @@ html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-j
 .hero-band { position: relative; overflow: hidden; }
 .rain {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 70%, transparent 96%), linear-gradient(#000 55%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 70%, transparent 96%), linear-gradient(#000 55%, transparent);
   mask-composite: intersect;
 }
 .rcol {
@@ -727,11 +740,14 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 
 /* featured cards (README at the bottom) and the rest */
 .home .card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 2px; color: var(--ink); }
-.home .card:hover { border-color: var(--primary); }
+/* Only link cards react to hover; plain content cards (awards, technical
+   sections) stay still — a highlight on something you cannot click reads wrong. */
+.home a.card { transition: border-color 0.2s, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s; }
+.home a.card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 14px 32px -18px color-mix(in srgb, var(--primary) 55%, transparent); }
 .card-img { position: relative; aspect-ratio: 16 / 9; border-bottom: 1px solid var(--border); background: #0d0e14; overflow: hidden; }
 .card-img > * { position: absolute !important; inset: 0; width: 100%; height: 100%; aspect-ratio: auto !important; }
 .card-img img { object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease; }
-.card:hover .card-img img { transform: scale(1.04); }
+a.card:hover .card-img img { transform: scale(1.04); }
 .card-cap { padding: 10px 26px 0; }
 .card-body { padding: 20px 26px 24px; display: flex; flex-direction: column; gap: 10px; }
 .card-tags .chip { margin-right: 12px; }
@@ -742,9 +758,9 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .prev .l { display: block; }
 .prev .l + .l { margin-top: 4px; }
 .prev.readme { position: relative; margin-top: auto; padding: 14px 18px 16px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.65; transition: border-color 0.2s; }
-.card:hover .prev.readme { border-top-color: var(--primary); }
+a.card:hover .prev.readme { border-top-color: var(--primary); }
 .card .prev.readme::after { content: "$ open →"; position: absolute; right: 16px; top: 14px; color: #a78bfa; opacity: 0; transition: opacity 0.2s; }
-.card:hover .prev.readme::after { opacity: 1; }
+a.card:hover .prev.readme::after { opacity: 1; }
 .biblios { margin-top: 36px; }
 .biblio { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 20px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--border); color: var(--ink) !important; }
 .biblio-t { display: flex; flex-direction: column; gap: 4px; }
@@ -791,7 +807,7 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 /* motion: panes scan in; on the first visit, section headings type as they scroll in */
 @keyframes scanin { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @supports (animation-timeline: view()) {
-  .home .card, .home .sec .win { animation: scanin linear both; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+  .home .card:not(.tech), .home .sec .win { animation: scanin linear both; animation-timeline: view(); animation-range: entry 0% entry 25%; }
   html[data-intro] .home .sec { view-timeline-name: --ty; }
   html[data-intro] .home .sec .typed .ch {
     animation: chr linear both; animation-timeline: --ty;
@@ -881,8 +897,20 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .work-grid > .card:last-child:nth-child(3n + 1) > .prev.readme { flex: 0 0 30%; margin-top: 0; border-top: 0; border-left: 1px solid var(--border); }
 
 /* case study */
-.case-head { padding-block: 72px 48px; display: flex; flex-direction: column; gap: 18px; }
-.case-head .prompt { align-self: flex-start; }
+.case-head { padding-block: 72px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 28px 56px; align-items: end; }
+.case-intro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.case-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; }
+.case-back { font: 500 13px var(--mono); color: var(--muted); }
+.case-back:hover { color: var(--primary); }
+.case-front { margin: 0; padding: 14px 18px; border: 1px solid var(--border); background: var(--surface); font: 500 13px/1.55 var(--mono); display: flex; flex-direction: column; gap: 6px; }
+.case-front::before, .case-front::after { content: "---"; color: var(--muted); }
+.case-front > div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 12px; }
+.case-front dt { color: var(--primary); text-transform: lowercase; }
+.case-front dt::after { content: ":"; }
+.case-front dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.case-front .planned dd { color: var(--muted); }
+.case-front .planned dd::after { content: " …"; }
+
 .case-head .prompt:hover { color: var(--primary); }
 .case-title { font-size: clamp(40px, 5.2vw, 68px); }
 .case-lede { font-size: clamp(19px, 1.8vw, 23px); max-width: 44ch; }
@@ -904,11 +932,19 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
   font: 500 12px var(--mono); color: #eceaf2; background: rgba(14, 16, 22, 0.82); border: 1px solid #383846; border-radius: 99px; padding: 6px 12px;
 }
 .case-facts { padding-block: 40px 20px; }
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 26px 28px; }
-.trio-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.trio-col + .trio-col { border-left: 1px solid var(--border); padding-left: 24px; }
-.trio-label { color: var(--primary); }
-.trio .rich { font-size: 16px; color: var(--soft); }
+/* problem → built → result as a three-stage pipeline. `.home .card` sets
+   flex-column, so the grid needs the same specificity plus one. */
+.home .card.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; counter-reset: stage; }
+.trio-col { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 24px 26px 26px; border-top: 3px solid var(--stage, var(--primary)); counter-increment: stage; }
+.trio-col:nth-child(1) { --stage: var(--nC); }
+.trio-col:nth-child(2) { --stage: var(--nA); }
+.trio-col:nth-child(3) { --stage: var(--nG); }
+.trio-col + .trio-col { border-left: 1px solid var(--border); }
+/* the arrow from one stage to the next, sitting on the divider */
+.trio-col + .trio-col::before { content: "→"; position: absolute; left: -0.62em; top: 22px; padding: 2px 0; background: var(--surface); color: var(--muted); font: 500 15px var(--mono); }
+.trio-label { color: var(--stage); font-weight: 600; }
+.trio-label::before { content: counter(stage, decimal-leading-zero) " · "; color: var(--muted); font-weight: 500; }
+.trio .rich { font-size: 16px; line-height: 1.6; color: var(--soft); }
 .trio .rich p { margin: 0; }
 .case-body { padding-block: 56px 20px; }
 .prose { color: var(--soft); }
@@ -947,8 +983,10 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 
 @container (max-width: 980px) {
   .home .work-plate { grid-template-columns: minmax(0, 1fr); }
-  .trio { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .trio-col + .trio-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 16px; }
+  .home .card.trio { grid-template-columns: minmax(0, 1fr); }
+  .trio-col { border-top: 0; border-left: 3px solid var(--stage, var(--primary)); padding: 18px 20px; }
+  .trio-col + .trio-col { border-left: 3px solid var(--stage); border-top: 1px solid var(--border); }
+  .trio-col + .trio-col::before { content: none; }
 }
 @container (max-width: 900px) {
   .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -999,6 +1037,10 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .home .card.feat-card.has-quote { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .feat-quote { background: var(--hl); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 320px; }
 .feat-quote .meta { color: var(--ink); }
+.feat-img { position: relative; min-height: 320px; background: var(--panel); overflow: hidden; }
+.feat-img > .ascii-img { position: absolute !important; inset: 0; width: 100%; height: 100%; aspect-ratio: auto !important; }
+.feat-img img { object-fit: cover; }
+.feat-img-label { position: absolute; left: clamp(24px, 3vw, 44px); top: clamp(20px, 2.6vw, 36px); padding: 3px 8px; background: var(--panel); color: var(--panel-ink) !important; }
 .feat-quote p { font-family: var(--mono); font-style: italic; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25; color: var(--ink); }
 .feat-body { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
 .feat-dek { font-size: 16px; }
@@ -1119,11 +1161,28 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .skill-group { display: flex; flex-direction: column; gap: 14px; }
 .skill-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; vertical-align: 3px; }
 .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.skill-chip { font-size: 15px; padding: 7px 14px; border-radius: 0; border: 1px solid var(--border); background: var(--surface); }
+.skill-chips > * { flex: 1 1 auto; text-align: center; }
+.skill-chip { position: relative; font-size: 15px; padding: 7px 14px; border-radius: 0; border: 1px solid var(--border); background: var(--surface); transition: border-color 0.2s, color 0.2s; }
+.skill-chip[tabindex] { cursor: help; }
+.skill-chip:hover, .skill-chip:focus-visible { border-color: var(--primary); color: var(--ink); outline: none; }
+.skill-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 20; width: max-content; max-width: 300px;
+  padding: 9px 12px; background: var(--panel); color: var(--panel-ink); border: 1px solid var(--primary);
+  font: 500 12.5px/1.55 var(--mono); text-align: left; white-space: normal; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity 0.16s, transform 0.16s;
+}
+.skill-tip::before { content: "# "; color: var(--primary); }
+.skill-chip:hover .skill-tip, .skill-chip:focus-visible .skill-tip { opacity: 1; transform: translate(-50%, 0); }
 
 .about-end { gap: 40px; align-items: stretch; }
 .about .card.about-awards, .about .card.about-uses { padding: 26px; gap: 14px; }
-.award { display: flex; flex-direction: column; }
+.award { position: relative; display: flex; flex-direction: column; padding-left: 14px; margin-left: -14px; }
+/* hover: an amber accent (the awards colour in the genome browser) grows in */
+.award::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--nG); transform: scaleY(0); transform-origin: top; transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.award + .award::before { top: 18px; }
+.award:hover::before { transform: scaleY(1); }
+.award-t { transition: color 0.2s; }
+.award:hover .award-t { color: var(--nG); }
 .award + .award { border-top: 1px solid var(--border); padding-top: 14px; }
 .award-t { font-weight: 700; font-size: 21px; letter-spacing: -0.02em; }
 .about .card.about-uses { background: color-mix(in srgb, var(--nA) 14%, transparent); border-color: transparent; box-shadow: none; gap: 12px; }
@@ -1144,7 +1203,15 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 .uses-head { padding-block: 72px 36px; display: flex; flex-direction: column; gap: 18px; }
 .uses-head .t-title { max-width: 34ch; }
 .uses-body { padding-bottom: 96px; }
-.uses-filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; max-width: 100%; }
+/* Project filter: one compact prompt line of tokens, not a row of boxes. */
+.uses-filter { text-align: justify; text-align-last: start; padding-bottom: 16px; max-width: 100%; font: 500 13px/2 var(--mono); }
+.uf-prompt { color: var(--muted); white-space: nowrap; }
+.uses-filter > * { display: inline-block; }
+.uf-tok { font: inherit; color: var(--muted); background: transparent; border: 0; border-radius: 3px; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
+.uf-tok:hover { color: var(--ink); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.uf-tok.on { color: var(--on-primary); background: var(--primary); }
+button.cite { cursor: pointer; }
+.uf-tok:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .yml { padding: 16px 20px 20px; font: 500 14px/1.9 var(--mono); color: var(--panel-ink); overflow-x: auto; }
 .yml .yl { white-space: pre; }
 .yml .yg { margin-top: 12px; }
@@ -1170,8 +1237,7 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
 }
 @container (max-width: 640px) {
   .uses-body { padding-bottom: 56px; }
-  .uses-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .uses-filters > * { flex: none; }
+  .uses-filter { white-space: nowrap; overflow-x: auto; scrollbar-width: none; text-align: start; }
   /* environment file: one readable block per package */
   .yi { gap: 1px 0; padding-block: 7px; border-bottom: 1px solid #1c1e28; }
   .yd { font-size: 12.5px; }
@@ -1180,4 +1246,9 @@ html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-i
   .yml .yg { margin-top: 16px; }
   .yml .yrule { display: none; }
   .uses-cta { padding-block: 36px; }
+}
+
+
+@container (max-width: 900px) {
+  .case-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
 }

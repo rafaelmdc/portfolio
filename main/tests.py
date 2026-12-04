@@ -409,3 +409,89 @@ class SeedDevTests(TestCase):
 
         with self.assertRaises(CommandError):
             call_command("seed_dev")
+
+
+class CvCacheTests(TestCase):
+    """/resume/pdf never makes a visitor wait on XeLaTeX once a PDF exists."""
+
+    def _site_with_doc(self, age_days):
+        from django.core.files.base import ContentFile
+        from django.utils import timezone
+        from wagtail.documents import get_document_model
+
+        doc = get_document_model()(title="cv")
+        doc.file.save("cv_test.pdf", ContentFile(b"%PDF-1.4 test"), save=True)
+        sc = SiteContent.objects.first() or SiteContent.objects.create()
+        sc.cv_enabled = True
+        sc.cv_refresh = "weekly"
+        sc.cv_document = doc
+        sc.cv_generated_at = timezone.now() - datetime.timedelta(days=age_days)
+        sc.save()
+        return sc, doc
+
+    def test_stale_cv_is_served_at_once_and_rebuilt_in_background(self):
+        from unittest import mock
+        from main import cv
+
+        sc, doc = self._site_with_doc(age_days=30)
+        with mock.patch.object(cv, "regenerate_cv_in_background") as bg, \
+                mock.patch.object(cv, "regenerate_cv_document") as sync:
+            got = cv.get_cv_document(sc)
+        self.assertEqual(got.pk, doc.pk)
+        bg.assert_called_once()
+        sync.assert_not_called()
+
+    def test_fresh_cv_is_served_without_rebuilding(self):
+        from unittest import mock
+        from main import cv
+
+        sc, doc = self._site_with_doc(age_days=0)
+        with mock.patch.object(cv, "regenerate_cv_in_background") as bg:
+            self.assertEqual(cv.get_cv_document(sc).pk, doc.pk)
+        bg.assert_not_called()
+
+    def test_missing_cv_is_rendered_now(self):
+        from unittest import mock
+        from main import cv
+
+        sc = SiteContent.objects.first() or SiteContent.objects.create()
+        sc.cv_enabled = True
+        sc.cv_document = None
+        sc.save()
+        with mock.patch.object(cv, "regenerate_cv_document", return_value="DOC") as sync:
+            self.assertEqual(cv.get_cv_document(sc), "DOC")
+        sync.assert_called_once()
+
+    def test_warm_cv_renders_only_when_stale(self):
+        from io import StringIO
+        from unittest import mock
+        from django.core.management import call_command
+
+        self._site_with_doc(age_days=0)
+        with mock.patch("main.management.commands.warm_cv.regenerate_cv_document") as sync:
+            call_command("warm_cv", stdout=StringIO())
+            sync.assert_not_called()
+            call_command("warm_cv", "--force", stdout=StringIO())
+            sync.assert_called_once()
+
+
+class RetuneSiteTextDefaultsTests(TestCase):
+    """0037 moves stored old defaults to the new ones, keeps custom values."""
+
+    def test_old_defaults_move_custom_values_stay(self):
+        import importlib
+        from django.apps import apps as real_apps
+        from main.models import SiteText
+
+        mig = importlib.import_module("main.migrations.0037_sitetext_tune_defaults")
+        SiteText.objects.all().delete()
+        row = SiteText.objects.create(
+            genome_caption="a career, in a genome browser",
+            nav_write="write",
+            uses_filter_all="every package",  # customised: must stay
+        )
+        mig.retune(real_apps, None)
+        row.refresh_from_db()
+        self.assertEqual(row.genome_caption, "")
+        self.assertEqual(row.nav_write, "blog")
+        self.assertEqual(row.uses_filter_all, "every package")

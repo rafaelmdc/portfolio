@@ -42,6 +42,34 @@ test('flagship facts render rich text, not raw HTML', async ({ page }, info) => 
   await expect(facts.locator('.plate-rich p').first()).toBeVisible();
 });
 
+test('genome browser: hover previews a feature, click pins it', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the desktop browser is hidden on phones');
+  await page.goto('/');
+  const gb = page.getByTestId('genome-desktop');
+  const line = gb.locator('.gb-info');
+  const hits = gb.locator('.fg-hit');
+  const first = hits.first();
+  const firstName = (await first.getAttribute('aria-label'))!;
+  await first.scrollIntoViewIfNeeded();
+  await first.hover();
+  await expect(line).toContainText(firstName);
+  // Moving away restores the prompt: nothing is pinned yet.
+  await page.mouse.move(5, 5);
+  await expect(line).not.toContainText(firstName);
+  // Click pins it; hovering another feature previews, leaving returns to the pin.
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  const second = hits.nth(1);
+  const secondName = (await second.getAttribute('aria-label'))!;
+  await second.hover();
+  await expect(line).toContainText(secondName);
+  await page.mouse.move(5, 5);
+  await expect(line).toContainText(firstName);
+  // Clicking the pinned feature unpins it.
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('flagship is the newest flagged project', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#flagship h2')).toHaveText('COMENI');

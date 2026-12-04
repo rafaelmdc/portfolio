@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useOptimistic } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import type { BlogListItem, SiteBundle } from "@/lib/types";
 import { fill, type SiteText } from "@/lib/text-defaults";
 import { shortHash } from "@/lib/hash";
@@ -43,9 +42,7 @@ export default function WritingView({
   now: SiteBundle["now"] | null;
   t: SiteText;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [active, setActive] = useOptimistic(kind);
+  const [active, setActive] = useState<Kind | "">(kind);
 
   const shown = filterPosts(posts, active);
   const years = groupByYear(shown);
@@ -58,12 +55,17 @@ export default function WritingView({
     ["field-note", t.writing_filter_field_note],
   ];
   const nowWhen = monthYear(now?.updated, t.date_months);
+  const featImg = featured ? featured.hero_thumb ?? featured.card_thumb : null;
 
   function pick(key: Kind | "") {
-    startTransition(() => {
-      setActive(key);
-      router.replace(key ? `${pathname}?kind=${encodeURIComponent(key)}` : pathname, { scroll: false });
-    });
+    setActive(key);
+    // Local filter + history.replaceState: linkable, but no server round trip
+    // or page transition (router.replace made the list flash).
+    const next = new URLSearchParams(window.location.search);
+    if (key) next.set("kind", key);
+    else next.delete("kind");
+    const qs = next.toString();
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
   }
 
   return (
@@ -76,8 +78,23 @@ export default function WritingView({
 
       {featured ? (
         <section className="wrap write-featured">
-          <Link href={`/blog/${featured.meta.slug}`} className={`card lift feat-card${quote ? " has-quote" : ""}`}>
-            {quote ? (
+          <Link
+            href={`/blog/${featured.meta.slug}`}
+            className={`card lift feat-card${featImg || quote ? " has-quote" : ""}`}
+          >
+            {/* The left panel: the post's hero image, else its card image, else its pull quote. */}
+            {featImg ? (
+              <div className="feat-img d-only">
+                <AsciiImage
+                  src={featImg.url}
+                  lqip={featured.hero_thumb ? undefined : featured.card_lqip?.url}
+                  alt={featImg.alt || ""}
+                  width={featImg.width || 600}
+                  height={featImg.height || 400}
+                />
+                <span className="meta feat-img-label">{t.writing_featured_label}</span>
+              </div>
+            ) : quote ? (
               <div className="feat-quote d-only">
                 <span className="meta">{t.writing_featured_label}</span>
                 <p>“{quote}”</p>
@@ -155,7 +172,7 @@ export default function WritingView({
                 </p>
                 {posts.length > 0 && active ? (
                   <p>
-                    <Link href={pathname} className="cite" replace scroll={false}>{t.writing_filter_all}</Link>
+                    <button type="button" className="cite" onClick={() => pick("")}>{t.writing_filter_all}</button>
                   </p>
                 ) : null}
               </div>

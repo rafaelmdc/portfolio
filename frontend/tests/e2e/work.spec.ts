@@ -122,15 +122,24 @@ test('code block shows its caption as a figure line (not on phones)', async ({ p
   else await expect(cap).toBeVisible();
 });
 
-test('case study header: badges, status, role and stack', async ({ page }) => {
+test('case study header: front matter beside the title, cd .. at the top', async ({ page }, info) => {
   await page.goto('/portfolio/comeni');
   await expect(page.locator('h1')).toHaveText('COMENI');
-  await expect(page.locator('.case-badges .badge').first()).toContainText('alpha');
-  await expect(page.locator('.case-badges .badge.planned')).toContainText('k8s');
-  await expect(page.locator('.case-badges .badge.planned')).toContainText('batch');
-  await expect(page.locator('.case-meta')).toContainText('product and technical lead');
-  await expect(page.locator('.case-meta')).toContainText('alpha · local construction works');
-  await expect(page.getByRole('link', { name: 'cd ..' })).toHaveAttribute('href', '/portfolio');
+  const front = page.locator('.case-front');
+  // status + note, role, stack, each badge, result: one key/value list
+  await expect(front).toContainText('alpha · local construction works');
+  await expect(front).toContainText('product and technical lead');
+  await expect(front.locator('.planned')).toContainText('k8s');
+  await expect(front.locator('.planned')).toContainText('batch');
+  if (info.project.name === 'desktop') {
+    // to the right of the title on desktop
+    const h = (await page.locator('h1').boundingBox())!;
+    const f = (await front.boundingBox())!;
+    expect(f.x).toBeGreaterThan(h.x + h.width / 2);
+  }
+  // back link sits in the header, before the page content
+  const back = page.locator('.case-head').getByRole('link', { name: /cd \.\./ });
+  await expect(back).toHaveAttribute('href', '/portfolio');
   await expect(page.getByRole('link', { name: 'git clone comeni' })).toHaveAttribute('href', 'https://github.com/example/comeni');
 });
 

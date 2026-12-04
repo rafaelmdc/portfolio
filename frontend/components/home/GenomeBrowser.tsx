@@ -24,7 +24,9 @@ export default function GenomeBrowser({
   const trackName = (n: Track["name"]) => tx[`genome_track_${n}` as const];
   const { from, to, tracks: laid } = useMemo(() => layoutTracks(tracks, now), [tracks, now]);
   const [sel, setSel] = useState<{ f: LaidFeature; color: string } | null>(null);
-  const [pressed, setPressed] = useState<LaidFeature | null>(null);
+  // Hover (or focus) previews a feature in the info line; a click pins it, so
+  // the line stays put while the pointer moves on. Click the pinned one to unpin.
+  const [pressed, setPressed] = useState<{ f: LaidFeature; color: string } | null>(null);
   const uid = useId();
   if (laid.length === 0) return null;
 
@@ -37,7 +39,7 @@ export default function GenomeBrowser({
           <span>
             <b>{handle}</b> · {tx.genome_chrom}:{Math.floor(from)}–{Math.floor(to)} · {laid.length} {tx.genome_tracks_label}
           </span>
-          <span>{tx.genome_caption}</span>
+          {tx.genome_caption ? <span>{tx.genome_caption}</span> : null}
         </div>
         <div className="row" style={{ minHeight: 34 }}>
           <div className="lab">{tx.genome_axis_label}</div>
@@ -59,11 +61,11 @@ export default function GenomeBrowser({
               {t.features.map((f, i) => {
                 const did = `${uid}-${t.name}-${i}`;
                 const c = 22 + f.lane * LANE_H;
-                const picked = pressed === f;
+                const picked = pressed?.f === f;
                 return (
                   <span className="fg" key={`${f.label}-${f.start}-${f.lane}-${i}`} data-selected={picked || undefined}>
                     <span className="feat" style={{ left: f.x, width: f.w, background: t.color, top: c }} />
-                    <span className="flab" style={{ left: f.x, top: c + 10, maxWidth: f.lw }} aria-hidden="true">{f.label}</span>
+                    <span className="flab" style={{ left: f.lx, top: c + 10, maxWidth: f.lw }} aria-hidden="true">{f.label}</span>
                     <span id={did} className="sr-only">{spanLabel(f, tx.genome_present)}{f.info ? ` · ${f.info}` : ""}</span>
                     <button
                       type="button"
@@ -72,8 +74,15 @@ export default function GenomeBrowser({
                       aria-describedby={did}
                       aria-pressed={picked}
                       style={{ left: f.x, width: f.w, top: c - 12 }}
-                      onClick={() => { setSel({ f, color: t.color }); setPressed(f); }}
+                      onClick={() => {
+                        const next = picked ? null : { f, color: t.color };
+                        setPressed(next);
+                        setSel(next ?? { f, color: t.color });
+                      }}
+                      onMouseEnter={() => setSel({ f, color: t.color })}
+                      onMouseLeave={() => setSel(pressed)}
                       onFocus={() => setSel({ f, color: t.color })}
+                      onBlur={() => setSel(pressed)}
                     />
                   </span>
                 );

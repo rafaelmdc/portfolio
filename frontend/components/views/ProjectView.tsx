@@ -5,7 +5,7 @@ import type { SiteText } from "@/lib/text-defaults";
 import { fill } from "@/lib/text-defaults";
 import StreamField from "@/components/streamfield/StreamField";
 import AsciiImage from "@/components/term/AsciiImage";
-import Badge from "@/components/term/Badge";
+import Minimap from "@/components/term/Minimap";
 import Typed from "@/components/term/Typed";
 import CoverVideo from "@/components/work/CoverVideo";
 
@@ -36,51 +36,44 @@ export default function ProjectView({
   const badges = project.badges ?? [];
   const stack = project.tech_list.length ? project.tech_list : project.tag_names;
   const status = [project.status, project.status_note].filter(Boolean).join(" · ");
-  const meta: [string, string][] = [
-    [t.case_label_role, project.role ?? ""],
-    [t.case_label_status, status],
-    [t.case_label_stack, stack.join(", ")],
-  ];
+  const front: [string, string, boolean][] = (
+    [
+      [t.case_label_status, status, false],
+      [t.case_label_role, project.role ?? "", false],
+      [t.case_label_stack, stack.join(", "), false],
+      ...badges.map((b): [string, string, boolean] => [b.key, b.value, b.planned]),
+      [t.case_result, project.result_metric ?? "", false],
+    ] as [string, string, boolean][]
+  ).filter(([, v]) => v);
   const facts = project.problem || project.approach || project.outcome;
 
   return (
     <main className="home case">
       <header className="wrap case-head">
-        <Link href="/portfolio" className="prompt">
-          {fill(t.case_cmd, { slug })}
-        </Link>
-        <Typed as="h1" className="t-hero case-title" text={project.title} />
-        {project.subtitle ? <p className="t-lede case-lede">{project.subtitle}</p> : null}
-        {project.status || badges.length ? (
-          <div className="case-badges">
-            {project.status ? <Badge k={t.case_badge_status} v={project.status} /> : null}
-            {badges.map((b) => (
-              <span key={`${b.key}-${b.value}`} className={`badge${b.planned ? " planned" : ""}`}>
-                <span>{b.key}</span>
-                <span>{b.value}</span>
-              </span>
-            ))}
-          </div>
-        ) : null}
-        {project.result_metric ? (
-          <p className="case-result">
-            <span className="pk">{t.case_result}</span> {project.result_metric}
+        <div className="case-intro">
+          <p className="case-nav">
+            <Link href="/portfolio" className="case-back">[ {t.case_back} ]</Link>
+            <Link href="/portfolio" className="prompt">
+              {fill(t.case_cmd, { slug })}
+            </Link>
           </p>
-        ) : null}
-        {meta.some(([, v]) => v) ? (
-          <div className="case-meta d-only">
-            {meta.map(([k, v]) =>
-              v ? (
-                <span key={k} className="meta">
-                  <b>{k}</b> · {v}
-                </span>
-              ) : null,
-            )}
-          </div>
+          <Typed as="h1" className="t-hero case-title" text={project.title} />
+          {project.subtitle ? <p className="t-lede case-lede">{project.subtitle}</p> : null}
+        </div>
+        {front.length ? (
+          // README front matter: every fact about the project in one key: value list.
+          <dl className="case-front">
+            {front.map(([k, v, planned], i) => (
+              <div key={`${k}-${i}`} className={planned ? "planned" : undefined}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
         ) : null}
       </header>
 
-      <section className="wrap case-fig">
+      <section className="wrap w-mid case-fig">
         <figure>
           <ViewTransition name={`cover-${slug}`}>
             <div className="case-hero">
@@ -122,6 +115,7 @@ export default function ProjectView({
         </section>
       ) : null}
 
+      {project.github_url || project.external_url ? (
       <section className="wrap w-narrow case-end">
         <div className="case-cmds">
           {project.github_url ? (
@@ -134,11 +128,9 @@ export default function ProjectView({
               {t.case_live}
             </a>
           ) : null}
-          <Link className="btn-ghost" href="/portfolio">
-            {t.case_back}
-          </Link>
         </div>
       </section>
+      ) : null}
 
       {related && related.length > 0 ? (
         <section className="sec related" aria-label={t.case_related}>
@@ -165,6 +157,9 @@ export default function ProjectView({
           </div>
         </section>
       ) : null}
+      <div className="mm-rail">
+        <Minimap root=".case" label={t.minimap_label} />
+      </div>
     </main>
   );
 }

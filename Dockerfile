@@ -29,4 +29,4 @@ ENV APP_HOST=0.0.0.0 \
     APP_PORT=3000 \
     DJANGO_SETTINGS_MODULE=portfolio.settings.prod
 
-CMD ["sh", "-lc", "set -e; python manage.py migrate; python manage.py collectstatic --noinput; exec gunicorn portfolio.wsgi:application --bind ${APP_HOST}:${APP_PORT}"]
+CMD ["sh", "-lc", "set -e; python manage.py migrate; python manage.py collectstatic --noinput; (python manage.py warm_cv || true) & exec gunicorn portfolio.wsgi:application --bind ${APP_HOST}:${APP_PORT}"]

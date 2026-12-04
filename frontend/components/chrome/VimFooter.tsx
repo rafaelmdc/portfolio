@@ -3,28 +3,34 @@ import ThemeToggle from "@/components/ThemeToggle";
 import type { SiteBundle } from "@/lib/types";
 import { textOf, type SiteText } from "@/lib/text-defaults";
 
-type Remote = { label: string; short: string; href: string; external: boolean };
+type RemoteKind = "github" | "linkedin" | "orcid" | "rss";
+type Remote = { kind: RemoteKind; label: string; short: string; href: string; external: boolean };
+
+/** A glyph per remote, coloured by CSS (.vf-glyph-<kind>). Decoration only. */
+const GLYPH: Record<RemoteKind, string> = { github: "⎇", linkedin: "▣", orcid: "◎", rss: "◉" };
 
 function remotes(bundle: SiteBundle | null, t: SiteText): Remote[] {
   const out: Remote[] = [];
   const c = bundle?.contact;
   if (c?.show_github && c.github_username)
     out.push({
+      kind: "github",
       label: t.remote_github,
       short: t.remote_github_short,
       href: `https://github.com/${c.github_username}`,
       external: true,
     });
   if (c?.show_linkedin && c.linkedin_url)
-    out.push({ label: t.remote_linkedin, short: t.remote_linkedin_short, href: c.linkedin_url, external: true });
+    out.push({ kind: "linkedin", label: t.remote_linkedin, short: t.remote_linkedin_short, href: c.linkedin_url, external: true });
   if (bundle?.orcid_id)
     out.push({
+      kind: "orcid",
       label: t.remote_orcid,
       short: t.remote_orcid_short,
       href: `https://orcid.org/${bundle.orcid_id}`,
       external: true,
     });
-  out.push({ label: t.rss_label, short: t.rss_short, href: "/blog/feed.xml", external: false });
+  out.push({ kind: "rss", label: t.rss_label, short: t.rss_short, href: "/blog/feed.xml", external: false });
   return out;
 }
 
@@ -96,7 +102,8 @@ export default function VimFooter({ bundle }: { bundle: SiteBundle | null }) {
             {t.footer_remotes_title}
           </span>
           {rs.map((r) => (
-            <a key={r.href} href={r.href} {...ext(r)}>
+            <a key={r.href} href={r.href} className="vf-remote" {...ext(r)}>
+              <span className={`vf-glyph vf-glyph-${r.kind}`} aria-hidden="true">{GLYPH[r.kind]}</span>
               {r.label}
             </a>
           ))}
