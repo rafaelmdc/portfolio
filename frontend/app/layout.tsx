@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Script from "next/script";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import CommandPalette from "@/components/CommandPalette";
 import { TmuxBar, PhoneBar } from "@/components/chrome/TmuxBar";
@@ -23,14 +23,21 @@ import { TextProvider } from "@/components/TextContext";
 const UMAMI_SRC = process.env.UMAMI_SRC;
 const UMAMI_WEBSITE_ID = process.env.UMAMI_WEBSITE_ID;
 
-const geist = Geist({
+// Self-hosted (OFL, licences beside the files in app/fonts/): the build never
+// needs the network. Latin subset, variable weight, as Google served them.
+// next/font/local names the family after the constant: `Geist` keeps the old
+// "Geist" family, `JetBrainsMono` the closest a name without a space gets.
+const Geist = localFont({
+  src: "./fonts/Geist-latin-wght.woff2",
   variable: "--font-geist",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
-const jetbrains = JetBrains_Mono({
+const JetBrainsMono = localFont({
+  src: "./fonts/JetBrainsMono-latin-wght.woff2",
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
 // Public site origin — used to make OG/sitemap URLs absolute (social scrapers
@@ -64,8 +71,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Set the theme before paint to avoid a flash of the wrong palette.
+// Set the theme before paint to avoid a flash of the wrong palette, and mark
+// `html[data-js]` so CSS can tell a scripted page from a no-JS one.
 const themeScript = `
+document.documentElement.dataset.js = '';
 (function () {
   try {
     var t = localStorage.getItem('theme');
@@ -87,7 +96,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${jetbrains.variable}`}
+      className={`${Geist.variable} ${JetBrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

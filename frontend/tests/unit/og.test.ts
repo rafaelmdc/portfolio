@@ -25,10 +25,16 @@ describe("og font loading", () => {
       signals.push(init?.signal);
       return url.includes("css2") ? ok(css) : ok(new ArrayBuffer(8));
     }));
+    const timeout = vi.spyOn(AbortSignal, "timeout");
     expect(await loadGoogleFont("JetBrains Mono", 400)).not.toBeNull();
     expect(signals).toHaveLength(2);
     for (const s of signals) expect(s).toBeInstanceOf(AbortSignal);
+    // both signals come from AbortSignal.timeout(OG_FONT_TIMEOUT_MS), and that is 3s
     expect(OG_FONT_TIMEOUT_MS).toBe(3000);
+    expect(timeout).toHaveBeenCalledTimes(2);
+    expect(timeout.mock.calls.map((c) => c[0])).toEqual([3000, 3000]);
+    expect(signals).toEqual(timeout.mock.results.map((r) => r.value));
+    timeout.mockRestore();
   });
 
   it("a request that times out gives null instead of hanging the card", async () => {

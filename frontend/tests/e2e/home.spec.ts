@@ -199,3 +199,36 @@ test('reduced motion: rain still, everything visible', async ({ browser, baseURL
   expect(hidden).toBe(0);
   await ctx.close();
 });
+
+test('an image with an lqip never shows, then hides, then fades back in', async ({ page }) => {
+  // Sample every ASCII-first image on each frame from first paint until all
+  // have loaded (or 4s). With JS on, a picture that has not loaded is never
+  // shown (no half-painted image that then vanishes when the art arrives), and
+  // its opacity only ever goes up: hidden, then a fade in once loaded.
+  await page.addInitScript(() => {
+    type S = { o: number; c: boolean };
+    const w = window as unknown as { __op: S[][]; __opDone: boolean };
+    w.__op = [];
+    w.__opDone = false;
+    const t0 = performance.now();
+    const tick = () => {
+      document.querySelectorAll<HTMLImageElement>('.ascii-img[data-state] img').forEach((img, i) => {
+        (w.__op[i] ??= []).push({ o: Number(getComputedStyle(img).opacity), c: img.complete && img.naturalWidth > 0 });
+      });
+      const all = [...document.querySelectorAll('.ascii-img[data-state]')];
+      if ((all.length && all.every((d) => d.getAttribute('data-state') === 'loaded')) || performance.now() - t0 > 4000) w.__opDone = true;
+      else requestAnimationFrame(tick);
+    };
+    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(tick));
+  });
+  await page.goto('/');
+  type S = { o: number; c: boolean };
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __opDone: boolean }).__opDone)).toBe(true);
+  const series = await page.evaluate(() => (window as unknown as { __op: S[][] }).__op);
+  expect(series.length).toBeGreaterThan(0);
+  for (const s of series) {
+    const trace = s.slice(0, 30).map((v) => `${v.o.toFixed(2)}${v.c ? '' : '?'}`).join(' ');
+    expect(s.filter((v) => !v.c && v.o > 0), `shown before it loaded: ${trace}`).toEqual([]);
+    expect(s.filter((v, i) => i > 0 && v.o < s[i - 1].o - 0.01), `opacity went down: ${trace}`).toEqual([]);
+  }
+});

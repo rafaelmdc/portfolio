@@ -117,7 +117,8 @@ Every page is a terminal: prompts, `[ ok ]` lines, panes with window chrome
 tokens (dark is the designed default, a light set sits behind the theme toggle)
 and every rule live in `app/globals.css`; the nucleotide colours (`--nA`,
 `--nC`, `--nG`, `--nT`) are the IGV palette. Fonts: JetBrains Mono for headings
-and anything mono, Geist for body text. Below 640px wide (a container query on
+and anything mono, Geist for body text, both self-hosted through `next/font/local`
+(`frontend/app/fonts/`, OFL licences beside the files), so the build needs no network. Below 640px wide (a container query on
 `.site`) the phone layout is its own design, not a squeezed desktop.
 
 | Route | View | Notes |

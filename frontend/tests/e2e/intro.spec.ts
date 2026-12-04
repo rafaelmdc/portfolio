@@ -34,6 +34,27 @@ test('first visit shows boot then content', async ({ browser }, info) => {
   await ctx.close();
 });
 
+test('first paint: the boot is visible and covers the viewport', async ({ browser }, info) => {
+  const { ctx, page } = await fresh(browser, info);
+  // No hydration wait: look at the page as soon as the HTML is parsed, well
+  // inside the boot's 2.75s hold.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const boot = await page.locator('.boot').evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { opacity: Number(s.opacity), visibility: s.visibility, display: s.display, r: { x: r.x, y: r.y, w: r.width, h: r.height }, vw: innerWidth, vh: innerHeight };
+  });
+  expect(boot.display).toBe('block');
+  expect(boot.visibility).toBe('visible');
+  expect(boot.opacity).toBeGreaterThan(0);
+  expect(Math.abs(boot.r.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(boot.r.y)).toBeLessThanOrEqual(1);
+  expect(boot.r.w).toBeGreaterThanOrEqual(boot.vw - 20); // a scrollbar may take the edge
+  expect(boot.r.h).toBeGreaterThanOrEqual(boot.vh - 1);
+  await expect(page.locator('.boot')).toBeVisible();
+  await ctx.close();
+});
+
 test('no boot frame after reload', async ({ browser }, info) => {
   const { ctx, page } = await fresh(browser, info);
   await page.goto('/');
