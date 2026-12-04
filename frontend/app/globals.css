@@ -554,6 +554,11 @@ html[data-intro] .typed .hl {
 .ascii-img { position: relative; overflow: hidden; container-type: inline-size; background: var(--panel); }
 .ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: #a78bfa; white-space: pre; pointer-events: none; clip-path: inset(0 0 100% 0); transition: opacity 0.45s ease; }
 @keyframes ascii-print { to { clip-path: inset(0 0 0 0); } }
+/* After the art has printed top to bottom, the photo renders the same way —
+   a wipe down over the art — instead of a fade, so the motion keeps one direction. */
+@keyframes photo-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.ascii-img[data-art][data-state="loaded"] img { transition: none; animation: photo-wipe 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+.ascii-img[data-art][data-state="loaded"] pre { transition: opacity 0.2s ease 0.7s; }
 .ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.45s ease; }
 /* With JS, the real image waits (on the panel, then the art) and fades in once
    it has loaded, so a half-loaded picture never shows and then vanishes when
@@ -1037,10 +1042,13 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .home .card.feat-card.has-quote { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .feat-quote { background: var(--hl); padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 320px; }
 .feat-quote .meta { color: var(--ink); }
-.feat-img { position: relative; min-height: 320px; background: var(--panel); overflow: hidden; }
-.feat-img > .ascii-img { position: absolute !important; inset: 0; width: 100%; height: 100%; aspect-ratio: auto !important; }
-.feat-img img { object-fit: cover; }
-.feat-img-label { position: absolute; left: clamp(24px, 3vw, 44px); top: clamp(20px, 2.6vw, 36px); padding: 3px 8px; background: var(--panel); color: var(--panel-ink) !important; }
+.feat-img { display: flex; align-items: center; padding: clamp(22px, 2.6vw, 36px); background: var(--hl); }
+.feat-img .win { width: 100%; }
+.feat-img .ascii-img { display: block; aspect-ratio: 16 / 10 !important; }
+/* one-line title bar: long slugs end in an ellipsis, the size never wraps */
+.feat-img .win .bar > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feat-img .win .bar-aside { flex: none; white-space: nowrap; }
+.feat-eyebrow { margin-bottom: -4px; }
 .feat-quote p { font-family: var(--mono); font-style: italic; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25; color: var(--ink); }
 .feat-body { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
 .feat-dek { font-size: 16px; }

@@ -188,7 +188,13 @@ function AsciiImageInner({ src, lqip, alt, width = 1600, height = 900, cols = 72
 
   const rows = gridRows(cols, width, height);
   return (
-    <div ref={boxRef} className={`ascii-img ${className}`.trim()} style={{ aspectRatio: `${width} / ${height}` }} data-state={loaded ? "loaded" : art ? "ascii" : "idle"}>
+    <div
+      ref={boxRef}
+      className={`ascii-img ${className}`.trim()}
+      style={{ aspectRatio: `${width} / ${height}` }}
+      data-state={loaded ? "loaded" : art ? "ascii" : "idle"}
+      data-art={art ? "" : undefined}
+    >
       {art ? (
         <pre
           aria-hidden="true"

@@ -9,6 +9,7 @@ import { postMeta } from "@/lib/home";
 import { KIND_COLOR, filterPosts, groupByYear, isKind, kindLabel, monthYear, topicsOf, type Kind } from "@/lib/writing";
 import Typed from "@/components/term/Typed";
 import AsciiImage from "@/components/term/AsciiImage";
+import Win from "@/components/term/Win";
 import Minimap from "@/components/term/Minimap";
 import PageBar from "@/components/term/PageBar";
 
@@ -84,15 +85,17 @@ export default function WritingView({
           >
             {/* The left panel: the post's hero image, else its card image, else its pull quote. */}
             {featImg ? (
+              // The image sits in a window, like the portrait on Home: framed, not bled.
               <div className="feat-img d-only">
-                <AsciiImage
-                  src={featImg.url}
-                  lqip={featured.hero_thumb ? undefined : featured.card_lqip?.url}
-                  alt={featImg.alt || ""}
-                  width={featImg.width || 600}
-                  height={featImg.height || 400}
-                />
-                <span className="meta feat-img-label">{t.writing_featured_label}</span>
+                <Win title={`${featured.meta.slug}.png`} aside={<span className="meta">{featImg.width || 600} × {featImg.height || 400}</span>}>
+                  <AsciiImage
+                    src={featImg.url}
+                    lqip={featured.hero_thumb ? undefined : featured.card_lqip?.url}
+                    alt={featImg.alt || ""}
+                    width={featImg.width || 600}
+                    height={featImg.height || 400}
+                  />
+                </Win>
               </div>
             ) : quote ? (
               <div className="feat-quote d-only">
@@ -101,6 +104,7 @@ export default function WritingView({
               </div>
             ) : null}
             <div className="feat-body">
+              {featImg ? <span className="eyebrow feat-eyebrow">{t.writing_featured_label}</span> : null}
               <KindTag kind={featured.kind} t={t} />
               <Typed as="h2" className="t-section" text={featured.title} />
               {featured.intro ? <p className="t-small feat-dek">{featured.intro}</p> : null}

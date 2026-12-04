@@ -67,6 +67,21 @@ test('no boot frame after reload', async ({ browser }, info) => {
   await ctx.close();
 });
 
+test('a hard reload (Ctrl+F5) replays the boot, a normal reload does not', async ({ browser }, info) => {
+  const { ctx, page } = await fresh(browser, info);
+  await page.goto('/');
+  await expect.poll(async () => (await ctx.cookies()).some((c) => c.name === 'rc_intro')).toBe(true);
+  // Normal reload: browsers send max-age=0.
+  await page.setExtraHTTPHeaders({ 'cache-control': 'max-age=0' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', /.*/);
+  // Hard reload: browsers send no-cache; the proxy expires the cookie.
+  await page.setExtraHTTPHeaders({ 'cache-control': 'no-cache', pragma: 'no-cache' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await bootShown(page);
+  await ctx.close();
+});
+
 test('second tab in same context skips intro', async ({ browser }, info) => {
   const { ctx, page } = await fresh(browser, info);
   await page.goto('/');
