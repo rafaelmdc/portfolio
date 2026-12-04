@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { SiteText } from "@/lib/text-defaults";
+import { markBootDone } from "@/lib/boot";
 
 type BootRow = { text: string; mark: "ok" | "warn" | null; delay: number };
 
@@ -29,6 +30,7 @@ export default function BootScreen({ text }: { text: SiteText }) {
     // One skip is all it takes: then the listeners go.
     const skip = () => {
       delete document.documentElement.dataset.intro;
+      markBootDone();
       document.removeEventListener("click", skip);
       document.removeEventListener("keydown", skip);
     };
@@ -36,6 +38,8 @@ export default function BootScreen({ text }: { text: SiteText }) {
     document.addEventListener("keydown", skip);
     // Marks the moment a click or key can skip (tests wait on it).
     ref.current?.setAttribute("data-skip", "ready");
+    // No intro on this load: nothing to wait for.
+    if (!document.documentElement.dataset.intro) markBootDone();
     return () => {
       document.removeEventListener("click", skip);
       document.removeEventListener("keydown", skip);
@@ -43,7 +47,13 @@ export default function BootScreen({ text }: { text: SiteText }) {
   }, []);
   const rows = bootRows(text.boot_lines);
   return (
-    <div ref={ref} className="boot" aria-hidden="true">
+    <div
+      ref={ref}
+      className="boot"
+      aria-hidden="true"
+      // The boot lifted by itself: tell whoever waits (the hero portrait's ASCII).
+      onAnimationEnd={(e) => e.animationName === "bootout" && e.target === e.currentTarget && markBootDone()}
+    >
       {rows.map((r, i) => (
         <div key={i} style={{ animationDelay: `${r.delay}s` }}>
           {r.mark ? (

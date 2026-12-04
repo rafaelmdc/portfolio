@@ -2,6 +2,8 @@
     marks the first full page load. Never under reduced motion; `?intro` forces
     a replay (for demos). */
 export const INTRO_COOKIE = "rc_intro";
+/** sessionStorage key: image sources whose ASCII loading already played. */
+export const ASCII_SEEN_KEY = "rc_ascii_seen";
 
 const HAS_COOKIE = new RegExp("(?:^|;\\s*)" + INTRO_COOKIE + "=1(?:;|$)");
 
@@ -28,6 +30,8 @@ export const introScript = `
     if (forced || !seen) {
       document.documentElement.dataset.intro = '1';
       document.cookie = '${INTRO_COOKIE}=1; path=/; SameSite=Lax';
+      // A new intro (fresh session, Ctrl+F5, ?intro) replays the ASCII image loading too.
+      try { sessionStorage.removeItem('${ASCII_SEEN_KEY}'); } catch (e) {}
     }
   } catch (e) {}
 })();

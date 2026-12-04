@@ -552,22 +552,22 @@ html[data-intro] .typed .hl {
 
 /* ASCII-first image: the art shows, the real image cross-fades over it. */
 .ascii-img { position: relative; overflow: hidden; container-type: inline-size; background: var(--panel); }
-.ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: #a78bfa; white-space: pre; pointer-events: none; clip-path: inset(0 0 100% 0); transition: opacity 0.45s ease; }
+/* ASCII loading. AsciiImage owns the sequence (see its Phase type); these
+   rules only react to data-state, they never time anything themselves:
+   idle → printing (art prints row by row) → printed → revealing (photo wipes
+   down over the art, the same direction) → done. */
+.ascii-img pre { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: var(--font-mono), monospace; letter-spacing: 0; color: #a78bfa; white-space: pre; pointer-events: none; clip-path: inset(0 0 100% 0); }
+.ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes ascii-print { to { clip-path: inset(0 0 0 0); } }
-/* After the art has printed top to bottom, the photo renders the same way —
-   a wipe down over the art — instead of a fade, so the motion keeps one direction. */
 @keyframes photo-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-.ascii-img[data-art][data-state="loaded"] img { transition: none; animation: photo-wipe 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
-.ascii-img[data-art][data-state="loaded"] pre { transition: opacity 0.2s ease 0.7s; }
-.ascii-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.45s ease; }
-/* With JS, the real image waits (on the panel, then the art) and fades in once
-   it has loaded, so a half-loaded picture never shows and then vanishes when
-   the art arrives. If React never hydrates, the layout script sets html[data-stalled]
-   after 8s (it checks html[data-hydrated]) and the images show. */
-html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-js]:not([data-stalled]) .ascii-img[data-state="ascii"] img { opacity: 0; }
+.ascii-img[data-state="printing"] pre { animation: ascii-print var(--print-ms, 1s) steps(var(--rows, 30)) forwards; }
+.ascii-img[data-state="printed"] pre, .ascii-img[data-state="revealing"] pre { clip-path: none; }
+.ascii-img[data-state="revealing"] img { animation: photo-wipe 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+/* With JS the photo waits until its turn. If React never hydrates, the layout
+   script sets html[data-stalled] after 8s and every photo shows. */
+html[data-js]:not([data-stalled]) .ascii-img:is([data-state="idle"], [data-state="printing"], [data-state="printed"]) img { opacity: 0; }
 .ascii-empty { display: flex; align-items: center; justify-content: center; }
 .ascii-empty pre { position: static; font-size: 14px; line-height: 1.2; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .ascii-img pre, .ascii-img img { transition: none; } .ascii-img pre { animation: none !important; clip-path: none; } }
 
 @container (max-width: 640px) {
   .minimap, .pagebar { display: none !important; }
@@ -703,10 +703,6 @@ html[data-js]:not([data-stalled]) .ascii-img[data-state="idle"] img, html[data-j
 .avatar img, .portrait-img img { object-fit: cover; }
 .avatar .ascii-img pre, .portrait-img .ascii-img pre { color: #a78bfa; }
 .avatar .ascii-empty pre { font-size: 7px; }
-/* first visit: the portrait stays ASCII until the boot has lifted, then resolves */
-@keyframes resolve { from { opacity: 0; } to { opacity: 1; } }
-html[data-intro] .avatar .ascii-img img, html[data-intro] .portrait-img .ascii-img img { animation: resolve 0.45s ease 4.5s both; }
-html[data-intro] .avatar .ascii-img pre, html[data-intro] .portrait-img .ascii-img pre { opacity: 1 !important; }
 .portrait-foot { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #262838; font: 500 12px var(--mono); color: #8e90a6; }
 .pop-head { display: flex; justify-content: space-between; gap: 12px; color: #8e90a6; }
 .pop-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; margin-top: 10px; }
