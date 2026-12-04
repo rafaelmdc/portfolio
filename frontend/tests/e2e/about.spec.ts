@@ -48,9 +48,9 @@ test('cv button links the CV; mail button mails', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'mail rafael' })).toHaveAttribute('href', 'mailto:rafael@example.com');
 });
 
-test('metadata title is "About — Rafael Correia"', async ({ page }) => {
+test('metadata title is terminal-style: "~/about · rafael@porto"', async ({ page }) => {
   await page.goto('/about');
-  await expect(page).toHaveTitle('About — Rafael Correia');
+  await expect(page).toHaveTitle('~/about · rafael@porto');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.about_meta_description);
 });
 

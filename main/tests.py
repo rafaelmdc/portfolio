@@ -161,7 +161,7 @@ class SiteTextTests(TestCase):
         for name in names:
             self.assertEqual(text[name], DEFAULTS[name], name)
         self.assertEqual(text["site_name"], "Rafael Correia")
-        self.assertEqual(text["site_title"], "Rafael Correia — Bioinformatics")
+        self.assertEqual(text["site_title"], "rafael@porto:~")
 
     def test_site_text_edits_flow_to_bundle(self):
         from main.models import SiteText

@@ -139,7 +139,7 @@ WORK = [
         ("work_case_short", "case", False),
         ("work_source", "source", False),
         ("work_empty", "ls: no projects match --{category}", False),
-        ("work_meta_title", "Work — Rafael Correia", False),
+        ("work_meta_title", "~/work", False),
         ("work_meta_description", "Tools, atlases, analyses and a few things for fun: bioinformatics projects, "
                                   "each with the problem, my part and the result.", True),
     ]),
@@ -159,7 +159,7 @@ WORK = [
         ("case_live", "live", False),
         ("case_back", "cd ..", False),
         ("case_related", "Related", False),
-        ("project_meta_suffix", "— Rafael Correia", False),
+        ("project_meta_suffix", "· rafael@porto:~/work", False),
         ("code_copy", "copy", False),
         ("code_copied", "copied", False),
         ("code_copy_aria", "Copy code", False),
@@ -194,9 +194,9 @@ WRITING = [
         ("writing_status_mode", "LIST", False),
         ("writing_status_path", "~/writing/", False),
         ("writing_status_meta", "{count} · git log", False),
-        ("writing_meta_title", "Writing — Rafael Correia", False),
+        ("writing_meta_title", "~/blog", False),
         ("writing_meta_description", "Notes on bioinformatics, pipelines, and data-driven biology.", True),
-        ("writing_feed_title", "Rafael Correia — Writing", False),
+        ("writing_feed_title", "Rafael Correia · blog", False),
         ("writing_feed_description", "Notes on bioinformatics, code, and data.", True),
     ]),
     ("Post", [
@@ -214,7 +214,7 @@ WRITING = [
         ("post_status_mode", "READ", False),
         ("post_status_path", "writing/{slug}.md", False),
         ("post_status_meta", "markdown · {minutes}", False),
-        ("post_meta_suffix", "— Rafael Correia", False),
+        ("post_meta_suffix", "· rafael@porto:~/blog", False),
     ]),
 ]
 
@@ -259,7 +259,7 @@ ABOUT = [
         ("about_uses_link", "See the list", False),
     ]),
     ("Search listing", [
-        ("about_meta_title", "About — {name}", False),
+        ("about_meta_title", "~/about", False),
         ("about_meta_description", "Bioinformatics student interested in using data and code to study "
                                    "biological systems.", True),
     ]),
@@ -297,7 +297,7 @@ USES = [
         ("uses_cta_button", "cd ~/work", False),
     ]),
     ("Search listing", [
-        ("uses_meta_title", "Uses — Rafael Correia", False),
+        ("uses_meta_title", "~/uses", False),
         ("uses_meta_description", "The tools, software, and gear I use day to day.", True),
     ]),
 ]
@@ -368,14 +368,14 @@ CHROME = [
 
 ERRORS = [
     ("Not found (404)", [
-        ("error_404_code", "404 — not found", False),
+        ("error_404_code", "404 · not found", False),
         ("error_404_title", "This page didn't sequence.", False),
         ("error_404_body", "The link may be broken or the page may have moved. Try the home page, or hit {key} to search.", True),
         ("error_home", "Home", False),
         ("error_404_blog", "Read the blog", False),
     ]),
     ("Server error (500)", [
-        ("error_500_code", "500 — something broke", False),
+        ("error_500_code", "500 · something broke", False),
         ("error_500_title", "A pipeline step failed.", False),
         ("error_500_body", "An unexpected error occurred. You can try again, or head back home.", True),
         ("error_retry", "Try again", False),
@@ -385,9 +385,10 @@ ERRORS = [
 SITE = [
     ("Browser tab and link previews", [
         ("site_name", "Rafael Correia", False),
-        ("site_title", "Rafael Correia — Bioinformatics", False),
-        ("site_title_template", "{title}", False),
+        ("site_title", "rafael@porto:~", False),
+        ("site_title_template", "{title} · rafael@porto", False),
         ("site_description", "Bioinformatics student turning biological questions into reproducible code. Pipelines, genomics, data-driven analysis.", True),
+        ("preview_title", "Rafael Correia · bioinformatics", False),
         ("twitter_title", "", False),
         ("twitter_description", "", True),
     ]),
@@ -426,9 +427,10 @@ HELP = {
     "site_name": "The site's name: link previews (Open Graph site name), the preview image wordmark and the fallback name in search-engine data. "
                  "The person's name in search-engine data comes from Site content.",
     "site_title": "The browser tab title of the home page, and the title of link previews.",
-    "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title. Keep it as {title} when titles already carry the site name.",
+    "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title, e.g. {title} · rafael@porto.",
     "site_description": "The description search engines and link previews show when a page has none of its own.",
-    "twitter_title": "The title of the Twitter/X card. Blank uses the browser tab title above.",
+    "preview_title": "The title of link previews (Open Graph) for the home page, where the terminal-style tab title would mean nothing. Blank uses the tab title.",
+    "twitter_title": "The title of the Twitter/X card. Blank uses the preview title.",
     "twitter_description": "The description of the Twitter/X card. Blank uses the description above.",
     "og_domain": "The web address printed on link preview images.",
     "og_home_role": "Shown on the home preview image when Site content has no role title.",
@@ -487,7 +489,7 @@ HELP = {
     "about_awards_cmd": "The heading of the awards card, which only shows when you have awards.",
     "about_uses_body": "Used when the Uses page has no intro of its own (Site content, Uses).",
     "about_uses_link": "The link to the Uses page; an arrow follows it.",
-    "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Site content.",
+    "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Site content (optional).",
     "about_meta_description": "The description search engines and link previews show for the About page.",
     "uses_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
     "uses_yml_name_value": "The value after 'name:' in the file, e.g. the handle.",

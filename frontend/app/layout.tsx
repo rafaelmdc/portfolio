@@ -56,13 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: t.site_name,
-      title: t.site_title,
+      title: t.preview_title || t.site_title,
       description: t.site_description,
       url: "/",
     },
     twitter: {
       card: "summary_large_image",
-      title: t.twitter_title || t.site_title,
+      title: t.twitter_title || t.preview_title || t.site_title,
       description: t.twitter_description || t.site_description,
     },
     alternates: {
