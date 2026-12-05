@@ -1,0 +1,60 @@
+[
+  {
+    "id": 13,
+    "title": "A deliberately long project title that runs to sixty chars..",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "a-deliberately-long-project-title-that-runs-to-sixty-chars",
+      "html_url": "http://localhost/a-deliberately-long-project-title-that-runs-to-sixty-chars/",
+      "first_published_at": "2026-01-01"
+    },
+    "subtitle": "A project with a very long title and a very long tag.",
+    "date": "2026-01-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "short"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "python"
+    ],
+    "problem": "<p>A project with a very long title and a very long tag.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  },
+  {
+    "id": 14,
+    "title": "Bare project",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "bare-project",
+      "html_url": "http://localhost/bare-project/",
+      "first_published_at": "2026-01-01T00:00:00Z"
+    },
+    "subtitle": "",
+    "date": null,
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [],
+    "problem": "",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": []
+  }
+]

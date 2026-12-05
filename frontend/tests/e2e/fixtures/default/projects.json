@@ -1,0 +1,524 @@
+[
+  {
+    "id": 4,
+    "title": "COMENI",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "comeni",
+      "html_url": "http://localhost/comeni/",
+      "first_published_at": "2026-03-01",
+      "seo_title": "COMENI: auditable Nextflow workspace",
+      "search_description": "A workspace for building, reviewing and running Nextflow pipelines."
+    },
+    "subtitle": "An auditable workspace for Nextflow pipelines.",
+    "date": "2026-03-01",
+    "cover_thumb": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "card_thumb": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/comeni-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "COMENI pipeline builder"
+    },
+    "tag_names": [
+      "nextflow",
+      "workspace",
+      "pipelines"
+    ],
+    "cover_image": {
+      "url": "/media/fixtures/comeni.jpg",
+      "width": 968,
+      "height": 644,
+      "alt": "COMENI pipeline builder"
+    },
+    "cover_lqip": {
+      "url": "/media/fixtures/comeni-cover-lqip.jpg",
+      "width": 32,
+      "height": 24,
+      "alt": "COMENI pipeline builder"
+    },
+    "result_metric": "flagship",
+    "tech_list": [
+      "nextflow",
+      "workspace"
+    ],
+    "problem": "<p>An auditable workspace for Nextflow pipelines.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "https://github.com/example/comeni",
+    "body": [
+      {
+        "type": "paragraph",
+        "id": "b-intro",
+        "value": {
+          "text": "<p>I lead the product and technical design.</p>",
+          "alignment": "left"
+        }
+      },
+      {
+        "type": "section",
+        "id": "b-arch",
+        "value": {
+          "background": "none",
+          "title": "The architecture",
+          "summary": "Mendel, Wiener and the registry, for readers who want the internals.",
+          "collapsed": true,
+          "inner": [
+            {
+              "type": "paragraph",
+              "id": "b-arch-p",
+              "value": {
+                "text": "<p>I split construction from execution.</p>",
+                "alignment": "left"
+              }
+            },
+            {
+              "type": "code",
+              "id": "b-arch-code",
+              "value": {
+                "title": "",
+                "language": "bash",
+                "style": "terminal",
+                "caption": "Fig. 2 · contracts become edges",
+                "code": "comeni resolve goals/rnaseq-counts.yaml --registry ./registry"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "section",
+        "id": "b-status",
+        "value": {
+          "background": "none",
+          "title": "Current status",
+          "summary": "",
+          "collapsed": false,
+          "inner": [
+            {
+              "type": "paragraph",
+              "id": "b-status-p",
+              "value": {
+                "text": "<p>COMENI is alpha, pre-MVP software.</p>",
+                "alignment": "left"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "section",
+        "id": "b-anon",
+        "value": {
+          "background": "none",
+          "title": "",
+          "summary": "",
+          "collapsed": true,
+          "inner": [
+            {
+              "type": "paragraph",
+              "id": "b-anon-p",
+              "value": {
+                "text": "<p>Untitled detail.</p>",
+                "alignment": "left"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "kind": "Pipelines and tools",
+    "category": "Tools",
+    "status": "alpha",
+    "flagship": true,
+    "end_date": null,
+    "card_caption": "Fig. · the run graph, one edge per contract",
+    "status_note": "local construction works",
+    "role": "product and technical lead",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "nextflow",
+        "planned": false
+      },
+      {
+        "key": "k8s",
+        "value": "batch",
+        "planned": true
+      }
+    ],
+    "cover_video": {
+      "url": "/media/documents/comeni-loop.mp4",
+      "mime": "video/mp4"
+    },
+    "cover_video_label": "0:40 · building RNA-seq counts"
+  },
+  {
+    "id": 5,
+    "title": "PAARTA & PAASTA",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "paarta-paasta",
+      "html_url": "http://localhost/paarta-paasta/",
+      "first_published_at": "2025-06-01"
+    },
+    "subtitle": "A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.",
+    "date": "2025-06-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "nextflow",
+      "django",
+      "celery",
+      "pipelines"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "nextflow",
+      "django",
+      "celery"
+    ],
+    "problem": "<p>A Nextflow pipeline and web atlas for homorepeats, codon usage and repeat-length statistics across annotated genomes.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Pipelines and tools",
+    "category": "Tools",
+    "status": "stable",
+    "flagship": false,
+    "end_date": "2025-12-01",
+    "card_caption": "Fig. · pipeline pair, DAG view",
+    "status_note": "in use",
+    "role": "author",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "nextflow",
+        "planned": false
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 6,
+    "title": "A shared airway-microbiome signal",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "a-shared-airway-microbiome-signal",
+      "html_url": "http://localhost/a-shared-airway-microbiome-signal/",
+      "first_published_at": "2025-04-01"
+    },
+    "subtitle": "Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.",
+    "date": "2025-04-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "16S",
+      "meta-analysis"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "16S",
+      "meta-analysis"
+    ],
+    "problem": "<p>Reprocessing 33 public 16S cohorts to test one pre-specified microbial balance across asthma and chronic rhinosinusitis.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Study",
+    "category": "Microbiome",
+    "status": "",
+    "flagship": false,
+    "end_date": "2025-09-01",
+    "card_caption": "Fig. · shared taxa across 33 cohorts",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 7,
+    "title": "Braidworks",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "braidworks",
+      "html_url": "http://localhost/braidworks/",
+      "first_published_at": "2025-09-01"
+    },
+    "subtitle": "A typed planner that finds and executes routes between biological data sources.",
+    "date": "2025-09-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "python",
+      "asyncio",
+      "graph",
+      "pipelines"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "python",
+      "asyncio",
+      "graph"
+    ],
+    "problem": "<p>A typed planner that finds and executes routes between biological data sources.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Library",
+    "category": "Genomes",
+    "status": "beta",
+    "flagship": false,
+    "end_date": null,
+    "card_caption": "Fig. · repeat length by lineage",
+    "status_note": "API settling",
+    "role": "maintainer",
+    "badges": [
+      {
+        "key": "lang",
+        "value": "rust",
+        "planned": false
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 8,
+    "title": "Disease spread on Europe’s transport network",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "disease-spread-on-europe-s-transport-network",
+      "html_url": "http://localhost/disease-spread-on-europe-s-transport-network/",
+      "first_published_at": "2026-02-01"
+    },
+    "subtitle": "A multilayer simulation of disease spread through European air, land and ferry networks.",
+    "date": "2026-02-01",
+    "cover_thumb": null,
+    "card_thumb": {
+      "url": "/media/fixtures/disease-spread.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Spread over the transport network"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/disease-spread-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Spread over the transport network"
+    },
+    "tag_names": [
+      "networkx",
+      "epidemiology",
+      "pipelines"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "networkx",
+      "epidemiology"
+    ],
+    "problem": "<p>A multilayer simulation of disease spread through European air, land and ferry networks.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Study",
+    "category": "Outreach",
+    "status": "",
+    "flagship": false,
+    "end_date": "2026-02-01",
+    "card_caption": "Fig. · spread over the rail network",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 9,
+    "title": "Cladewright",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "cladewright",
+      "html_url": "http://localhost/cladewright/",
+      "first_published_at": "2026-05-01"
+    },
+    "subtitle": "A daily taxonomy game that builds a phylogenetic tree from each answer.",
+    "date": "2026-05-01",
+    "cover_thumb": null,
+    "card_thumb": {
+      "url": "/media/fixtures/cladewright.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Cladewright clade tree"
+    },
+    "card_lqip": {
+      "url": "/media/fixtures/cladewright-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Cladewright clade tree"
+    },
+    "tag_names": [
+      "react",
+      "d3",
+      "django",
+      "pipelines"
+    ],
+    "cover_image": {
+      "url": "/media/fixtures/cladewright.png",
+      "width": 800,
+      "height": 450,
+      "alt": "Cladewright clade tree"
+    },
+    "cover_lqip": {
+      "url": "/media/fixtures/cladewright-lqip.jpg",
+      "width": 24,
+      "height": 24,
+      "alt": "Cladewright clade tree"
+    },
+    "result_metric": "",
+    "tech_list": [
+      "react",
+      "d3",
+      "django"
+    ],
+    "problem": "<p>A daily taxonomy game that builds a phylogenetic tree from each answer.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Tool",
+    "category": "Genomes",
+    "status": "alpha",
+    "flagship": false,
+    "end_date": null,
+    "card_caption": "Fig. · clade tree layout",
+    "status_note": "prototype",
+    "role": "author",
+    "badges": [
+      {
+        "key": "emits",
+        "value": "newick",
+        "planned": true
+      }
+    ],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 10,
+    "title": "AllerBiome",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "allerbiome",
+      "html_url": "http://localhost/allerbiome/",
+      "first_published_at": "2025-11-01"
+    },
+    "subtitle": "Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.",
+    "date": "2025-11-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "evidence synthesis"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "evidence synthesis"
+    ],
+    "problem": "<p>Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Study",
+    "category": "Microbiome",
+    "status": "",
+    "flagship": false,
+    "end_date": "2025-12-01",
+    "card_caption": "Fig. · allergy cohort ordination",
+    "status_note": "",
+    "role": "analyst",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
+  },
+  {
+    "id": 11,
+    "title": "Neuroplasticity and learning in the age of AI",
+    "meta": {
+      "type": "cms.PortfolioProjectPage",
+      "slug": "neuroplasticity-and-learning-in-the-age-of-ai",
+      "html_url": "http://localhost/neuroplasticity-and-learning-in-the-age-of-ai/",
+      "first_published_at": "2024-09-01"
+    },
+    "subtitle": "A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.",
+    "date": "2024-09-01",
+    "cover_thumb": null,
+    "card_thumb": null,
+    "card_lqip": null,
+    "tag_names": [
+      "scicomm",
+      "neuroscience"
+    ],
+    "cover_image": null,
+    "cover_lqip": null,
+    "result_metric": "",
+    "tech_list": [
+      "scicomm",
+      "neuroscience"
+    ],
+    "problem": "<p>A Maria de Sousa scholarship, a week behind the scenes at iiiUC, and a bilingual activity for European Researchers’ Night.</p>",
+    "approach": "",
+    "outcome": "",
+    "external_url": "",
+    "github_url": "",
+    "body": [],
+    "kind": "Essay",
+    "category": "Outreach",
+    "status": "",
+    "flagship": false,
+    "end_date": "2024-12-01",
+    "card_caption": "",
+    "status_note": "",
+    "role": "",
+    "badges": [],
+    "cover_video": null,
+    "cover_video_label": ""
+  }
+]

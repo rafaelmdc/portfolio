@@ -1,79 +1,143 @@
-import type { BlogDetail, BlogListItem } from "@/lib/types";
-import InnerHeader from "@/components/InnerHeader";
+import Link from "next/link";
+import type { BlogDetail } from "@/lib/types";
+import { fill, type SiteText } from "@/lib/text-defaults";
+import { usedNotes } from "@/lib/footnotes";
+import { monthYear } from "@/lib/writing";
 import StreamField from "@/components/streamfield/StreamField";
-import Media from "@/components/Media";
-import PostNav, { type NavLink } from "@/components/PostNav";
+import Typed from "@/components/term/Typed";
+import AsciiImage from "@/components/term/AsciiImage";
+import Minimap from "@/components/term/Minimap";
+import PageBar from "@/components/term/PageBar";
+import Sidenotes from "@/components/term/Sidenotes";
 
-function fmtDate(d: string) {
-  if (!d) return "";
-  return new Date(d).toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
+export type NavLink = { title: string; slug: string };
 
-/** Presentational blog post, shared by the live page and the CMS preview. */
+/** Presentational blog post (board `Post2`), shared by the live page and the
+    CMS preview: the `less` prompt, typed title, meta row, the prose with
+    numbered sidenotes in the margin (a `## footnotes` list on phones), the
+    older/newer pager and the "part of the story" card. */
 export default function BlogPostView({
   post,
   prev,
   next,
-  related,
+  t,
 }: {
   post: BlogDetail;
   prev?: NavLink | null;
   next?: NavLink | null;
-  related?: BlogListItem[];
+  t: SiteText;
 }) {
+  const slug = post.meta?.slug ?? "";
+  const notes = post.notes ?? [];
+  const used = usedNotes(post.body, notes.length);
+  const footnotes = { count: notes.length, label: (n: number) => fill(t.post_note_ref_aria, { n: String(n) }), seen: new Set<number>() };
+  const when = monthYear(post.date, t.date_months);
+  const minutes = post.reading_time_minutes ? `${post.reading_time_minutes} ${t.date_minutes}` : "";
+  const read = [minutes, minutes ? t.post_read : ""].filter(Boolean).join(" ");
+  const status = fill(t.post_status_meta, { minutes }).replace(/\s*·\s*$/, "");
+  const project = post.related_project;
+
   return (
-    <>
-      <InnerHeader />
-      <main className="mx-auto max-w-5xl px-7 py-16">
-        <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted">
-          <span>{fmtDate(post.date)}</span>
-          {post.reading_time_minutes ? <span>· {post.reading_time_minutes} min read</span> : null}
-        </div>
-        <h1 className="mb-4 font-display text-[clamp(32px,5.5vw,52px)] font-medium leading-[1.08]">
-          {post.title}
-        </h1>
-        {post.intro && (
-          <p className="mb-6 text-[18px] text-muted">{post.intro}</p>
-        )}
-        {post.tag_names.length > 0 && (
-          <div className="mb-8 flex flex-wrap gap-[7px]">
-            {post.tag_names.map((t) => (
-              <span
-                key={t}
-                className="rounded-md bg-mint px-2 py-[3px] font-mono text-[11px] text-chip-ink"
-              >
-                {t}
-              </span>
-            ))}
+    <main className="home post">
+      {notes.length > 0 ? (
+        // A ref lights its note on hover and on keyboard focus (board v2.12, for any number of notes).
+        <style>
+          {notes
+            .map(
+              (_, i) =>
+                `.doc:has(.fnref[href="#fn-${i + 1}"]:is(:hover,:focus-visible)) #fn-${i + 1}{color:var(--ink);background:var(--sel)}`,
+            )
+            .join("")}
+        </style>
+      ) : null}
+
+      <header className="wrap write-head post-head">
+        <div className="post-head-in">
+          <Link href="/blog" className="prompt">
+            {fill(t.post_cmd, { slug })}
+          </Link>
+          <Typed as="h1" className="t-title" text={post.title} />
+          {post.intro ? <p className="t-lede">{post.intro}</p> : null}
+          <div className="post-meta">
+            {when ? <span className="meta">{when}</span> : null}
+            {read ? <span className="meta">{read}</span> : null}
+            {post.tag_names.length ? <span className="meta">{post.tag_names.join(" · ")}</span> : null}
           </div>
-        )}
-        {post.hero_image && (
-          <figure className="mb-10">
-            <Media
-              src={post.hero_image.url}
-              lqip={post.hero_lqip?.url}
-              alt={post.hero_image.alt}
-              width={post.hero_image.width}
-              height={post.hero_image.height}
-              className="w-full rounded-2xl border border-border"
-              imgClassName="w-full h-auto"
-            />
-            {post.hero_caption && (
-              <figcaption className="mt-2 text-center font-mono text-[12px] text-muted">
-                {post.hero_caption}
-              </figcaption>
-            )}
-          </figure>
-        )}
-        <article className="text-[16.5px] leading-[1.75]">
-          <StreamField blocks={post.body} />
-        </article>
-      </main>
-      <PostNav base="/blog" prev={prev} next={next} related={related} />
-    </>
+        </div>
+      </header>
+
+      <section className="wrap post-main">
+        <div className="doc">
+          <article className="prose post-body">
+            {post.hero_image ? (
+              <figure className="post-hero">
+                <AsciiImage
+                  src={post.hero_image.url}
+                  lqip={post.hero_lqip?.url}
+                  alt={post.hero_image.alt}
+                  width={post.hero_image.width}
+                  height={post.hero_image.height}
+                />
+                {post.hero_caption ? <figcaption className="meta">{post.hero_caption}</figcaption> : null}
+              </figure>
+            ) : null}
+            <StreamField blocks={post.body} text={t} notes={footnotes} />
+          </article>
+          {notes.length > 0 ? (
+            <Sidenotes className="margin keep-notes fn post-notes" label={t.post_footnotes}>
+              <h2 className="fn-title">{t.post_footnotes}</h2>
+              {notes.map((text, i) => (
+                <p key={i} id={`fn-${i + 1}`} className="note">
+                  {used.has(i + 1) ? (
+                    <a href={`#ref-${i + 1}`} className="n" aria-label={fill(t.post_note_back_aria, { n: String(i + 1) })}>
+                      {i + 1}
+                    </a>
+                  ) : (
+                    <span className="n">{i + 1}</span>
+                  )}
+                  {text}
+                </p>
+              ))}
+            </Sidenotes>
+          ) : null}
+        </div>
+      </section>
+
+      {prev || next || project ? (
+        <section className="wrap post-end">
+          {prev || next ? (
+            <nav className="g2 post-pager" aria-label={t.post_nav_aria}>
+              {prev ? (
+                <Link href={`/blog/${prev.slug}`} className="card lift post-pn" rel="prev">
+                  <span className="meta">← {t.post_older}</span>
+                  <span className="post-pn-t">{prev.title}</span>
+                </Link>
+              ) : null}
+              {next ? (
+                <Link href={`/blog/${next.slug}`} className="card lift post-pn post-pn-next" rel="next">
+                  <span className="meta">{t.post_newer} →</span>
+                  <span className="post-pn-t">{next.title}</span>
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+          {project ? (
+            <div className="card stack-sm post-story">
+              <p className="post-story-t">{fill(t.post_story, { project: project.title })}</p>
+              {t.post_story_link ? (
+                <Link className="btn-ghost" href={`/portfolio/${project.slug}`}>
+                  {t.post_story_link}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      <div className="mm-rail">
+        <Minimap root=".post-body" label={t.minimap_label} />
+      </div>
+      <PageBar mode={t.post_status_mode} path={fill(t.post_status_path, { slug })} meta={status} />
+    </main>
   );
 }

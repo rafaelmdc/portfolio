@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -113,3 +114,8 @@ ORCID_HIGHLIGHT_NAME = os.environ.get("ORCID_HIGHLIGHT_NAME", "")
 
 def env_list(name: str, default: str = "") -> list[str]:
     return [x.strip() for x in os.getenv(name, default).split(",") if x.strip()]
+
+
+# Rebuild the CV PDF in the background when CV data is edited (main/signals.py).
+# Off under the test runner: tests must not spawn XeLaTeX threads.
+CV_REBUILD_ON_SAVE = os.environ.get("CV_REBUILD_ON_SAVE", "1") == "1" and "test" not in sys.argv[1:2]

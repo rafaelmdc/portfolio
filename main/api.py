@@ -14,11 +14,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 import requests
+from wagtail.rich_text import expand_db_html
 
 from .models import (
-    SiteContent, Skill, Education, Experience, Publication,
+    SiteContent, SiteText, Skill, Education, Experience, Publication,
     Grant, Award, Language, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
+
+from .site_text import DEFAULTS as TEXT_DEFAULTS
 
 GITHUB_CACHE_TTL = 3600  # 1 hour
 
@@ -89,6 +92,7 @@ def _education(e):
     return {
         "title": e.title, "institution": e.institution, "location": e.location,
         "start_year": e.start_year, "end_year": e.end_year, "blurb": e.blurb,
+        "short_label": e.short_label or e.title,
     }
 
 
@@ -97,6 +101,7 @@ def _experience(x):
         "role": x.role, "company": x.company, "location": x.location,
         "start_year": x.start_year, "end_year": x.end_year, "blurb": x.blurb,
         "bullets": [b.text for b in x.bullets.all()],
+        "short_label": x.short_label or x.company,
     }
 
 
@@ -127,31 +132,78 @@ def _live_projects_count():
 
 
 def _uses(sc):
-    """Serialise the /uses StreamField into clean category/item objects."""
+    """Serialise the /uses StreamField into clean category/item objects. Each
+    item lists its published, public projects as {title, slug}: one query for
+    all of them, however many items name projects."""
     if not sc or not sc.uses:
         return []
-    out = []
-    for block in sc.uses:
-        if block.block_type != "category":
-            continue
-        v = block.value
-        out.append({
+    from cms.models import PortfolioProjectPage
+
+    categories = [b.value for b in sc.uses if b.block_type == "category"]
+    pks = {
+        p.pk
+        for v in categories
+        for it in v.get("items", [])
+        for p in (it.get("projects") or [])
+        if p is not None
+    }
+    live = PortfolioProjectPage.objects.live().public().in_bulk(pks) if pks else {}
+
+    def projects(it):
+        return [
+            {"title": live[p.pk].title, "slug": live[p.pk].slug}
+            for p in (it.get("projects") or [])
+            if p is not None and p.pk in live
+        ]
+
+    return [
+        {
             "heading": str(v.get("heading", "")),
             "items": [
                 {
                     "name": str(it.get("name", "")),
                     "detail": str(it.get("detail", "")),
                     "url": str(it.get("url", "")),
+                    "projects": projects(it),
+                    "this_site": bool(it.get("this_site", False)),
                 }
                 for it in v.get("items", [])
             ],
-        })
-    return out
+        }
+        for v in categories
+    ]
+
+
+def _num(d):
+    return float(d) if d is not None else None
+
+
+def _site_text(st, sc):
+    """Every SiteText scalar (defaults applied), as the bundle's `text`."""
+    text = {name: getattr(st, name) or "" for name in TEXT_DEFAULTS}
+    text["location_label"] = text["location_label"] or ((sc.location if sc else "Porto, PT") or "")
+    text["location_lat"] = _num(st.location_lat)
+    text["location_lon"] = _num(st.location_lon)
+    return text
+
+
+def _history(st):
+    return [
+        {
+            "years": str(b.value["years"]),
+            "title": str(b.value["title"]),
+            "body_html": expand_db_html(b.value["body"].source),
+        }
+        for b in st.history
+        if b.block_type == "move"
+    ]
 
 
 class SiteBundleView(APIView):
     def get(self, request):
         sc = SiteContent.objects.first()
+        # No row yet: an unsaved instance carries the model defaults.
+        st = SiteText.objects.first() or SiteText()
 
         copy = {
             k: (getattr(sc, k, "") or "") if sc else ""
@@ -160,9 +212,14 @@ class SiteBundleView(APIView):
                 "about_intro_body", "about_quote", "skills_title", "skills_lead",
                 "hero_eyebrow", "hero_headline", "hero_highlight",
                 "hero_cta_primary", "hero_cta_secondary",
-                "contact_headline", "contact_note", "about_focus",
+                "about_focus",
             ]
         }
+
+        # The headline falls back to the model default so a fresh site shows it.
+        # The CTA commands do not: a blank one hides its button.
+        for key in ("hero_headline", "hero_highlight"):
+            copy[key] = copy[key] or SiteContent._meta.get_field(key).default
 
         pubs = list(Publication.objects.all())
         label_map = dict(PUB_TYPE_CHOICES)
@@ -174,12 +231,17 @@ class SiteBundleView(APIView):
 
         return Response({
             "copy": copy,
+            "text": _site_text(st, sc),
+            "history": _history(st),
+            "history_title": st.history_title,
+            "history_highlight": st.history_highlight,
             "images": {
                 "about_profile": _img(sc.about_profile) if sc else None,
                 "home_profile": _img(sc.home_profile) if sc else None,
             },
             "skills": [
-                {"name": s.name, "description": s.description, "icon": s.icon}
+                {"name": s.name, "description": s.description, "icon": s.icon,
+                 "group": s.group}
                 for s in Skill.objects.filter(active=True).order_by("order", "id")
             ],
             "education": [_education(e) for e in Education.objects.all()],
@@ -234,7 +296,21 @@ class SiteBundleView(APIView):
             "uses": {
                 "intro": (sc.uses_intro if sc else "") or "",
                 "categories": _uses(sc),
+                "updated": sc.uses_updated.isoformat() if sc and sc.uses_updated else None,
             },
+            "location": (sc.location if sc else "Porto, PT") or "",
+            "now": (
+                {
+                    "text": sc.now,
+                    "updated": sc.now_updated.isoformat() if sc.now_updated else None,
+                }
+                if sc and sc.now.strip() else None
+            ),
+            "fortunes": [str(b.value) for b in sc.fortunes] if sc else [],
+            "neofetch": [
+                {"key": str(b.value["key"]), "value": str(b.value["value"])}
+                for b in sc.neofetch
+            ] if sc else [],
             "cv": {
                 "enabled": bool(sc.cv_enabled) if sc else False,
                 # Slashless so the frontend proxy doesn't hit an APPEND_SLASH

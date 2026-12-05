@@ -9,12 +9,16 @@ FE_DIR     := frontend
 FE_PIDFILE := /tmp/portfolio-frontend.pid
 FE_LOG     := /tmp/portfolio-frontend.log
 FE_PORT    := 8000
-BE_PORT    := 3000
+# Backend nginx is published on HOST_PORT from .env (compose default: 3000).
+BE_PORT    := $(or $(shell sed -n 's/^HOST_PORT=//p' .env 2>/dev/null | tail -1),3000)
+# pnpm if installed, else the pinned version (matches package.json).
+PNPM       := $(shell command -v pnpm >/dev/null 2>&1 && echo pnpm || echo npx -y pnpm@9.15.0)
+BUNDLE     := content-bundle.zip
 
 .PHONY: build push release \
         frontend-build frontend-push frontend-release \
         dev-up dev-up-build dev-up-d dev-down dev-logs dev-shell dev-restart \
-        local-up local-up-build local-down local-logs frontend-dev frontend-stop \
+        local-up local-up-build local-down dev-seed dev-preview local-logs frontend-dev frontend-stop \
         migrate migrations shell dbshell \
         createsuperuser \
         cv-test-pdf \
@@ -73,6 +77,25 @@ local-up: dev-up-d frontend-dev
 	@echo "  CMS  (backend):  http://localhost:$(BE_PORT)/cms/"
 	@echo "  Frontend logs:   make local-logs   (file: $(FE_LOG))"
 
+# `make dev-seed`   → stack up, migrate, load realistic data (seed_dev)
+# `make dev-preview`→ dev-seed + frontend dev server, prints the URLs
+# A content-bundle.zip in the repo root (downloaded from the live CMS admin,
+# "Content bundle") is imported instead of the board-derived demo content.
+dev-seed: dev-up-d
+	@if [ -f $(BUNDLE) ]; then echo "Found $(BUNDLE): importing real content from it."; \
+	else echo "No $(BUNDLE): using board-derived demo content."; fi
+	@echo "Waiting for the backend..."
+	@until $(DC) exec -T web python manage.py check >/dev/null 2>&1; do sleep 2; done
+	$(DC) exec -T web python manage.py migrate
+	$(DC) exec -T web python manage.py seed_dev
+
+dev-preview: dev-seed frontend-dev
+	@echo ""
+	@echo "  Site (frontend): http://localhost:$(FE_PORT)"
+	@echo "  CMS  (backend):  http://localhost:$(BE_PORT)/cms/"
+	@echo "  No CMS login yet? Run: make createsuperuser"
+	@echo "  Stop everything:  make local-down"
+
 # Same but rebuilds the backend image first (use after dependency changes).
 local-up-build: dev-up-build frontend-dev
 	@echo ""
@@ -90,8 +113,10 @@ local-logs:
 # own process group so frontend-stop can kill the whole pnpm→next→next-server
 # tree at once.
 frontend-dev: frontend-stop
-	@cd $(FE_DIR) && INTERNAL_API_URL=http://localhost:$(BE_PORT) PORT=$(FE_PORT) \
-		setsid pnpm dev > $(FE_LOG) 2>&1 < /dev/null & echo $$! > $(FE_PIDFILE)
+	@if [ ! -d $(FE_DIR)/node_modules ]; then echo "Installing frontend dependencies..."; \
+		cd $(FE_DIR) && $(PNPM) install --frozen-lockfile; fi
+	@( cd $(FE_DIR) && INTERNAL_API_URL=http://localhost:$(BE_PORT) PORT=$(FE_PORT) \
+		setsid $(PNPM) dev > $(FE_LOG) 2>&1 < /dev/null ) > /dev/null 2>&1 & echo $$! > $(FE_PIDFILE)
 	@sleep 1; echo "frontend dev started (pgid $$(cat $(FE_PIDFILE))) on :$(FE_PORT)"
 
 frontend-stop:

@@ -57,6 +57,50 @@ EXPERIENCE = [
 ]
 
 
+def seed_real_cv(write=print):
+    """The owner's real CV data: site copy, skills, education, experience,
+    awards and languages. Shared with `seed_dev`. Recreates the snippets."""
+    # ---- Site content / copy ----
+    sc = SiteContent.objects.first() or SiteContent()
+    sc.about_title = "About"
+    sc.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
+    sc.about_intro_headline = "Pipelines that connect biology with clean code."
+    sc.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
+    sc.about_quote = "At the intersection of biology and data, curiosity leads the way."
+    sc.skills_title = "Skills"
+    sc.skills_lead = "A mix of computational and wet-lab biology."
+    sc.github_username = "rafaelmdc"
+    sc.save()
+    write("· SiteContent updated")
+
+    # ---- Snippets ----
+    Skill.objects.all().delete()
+    for i, (name, desc) in enumerate(SKILLS):
+        Skill.objects.create(name=name, description=desc, order=i, active=True)
+
+    Education.objects.all().delete()
+    for i, (title, inst, loc, sy, ey) in enumerate(EDUCATION):
+        Education.objects.create(title=title, institution=inst, location=loc,
+                                 start_year=sy, end_year=ey, order=i)
+
+    ExperienceBullet.objects.all().delete()
+    Experience.objects.all().delete()
+    for i, (role, comp, loc, sy, ey, bullets) in enumerate(EXPERIENCE):
+        x = Experience.objects.create(role=role, company=comp, location=loc,
+                                      start_year=sy, end_year=ey, order=i)
+        for j, b in enumerate(bullets):
+            ExperienceBullet.objects.create(experience=x, text=b, order=j)
+
+    Award.objects.all().delete()
+    Award.objects.create(title="Best Poster Communication", issuer="18th IJUP, University of Porto",
+                         year=2025, order=0)
+
+    Language.objects.all().delete()
+    Language.objects.create(name="Portuguese", level="native", order=0)
+    Language.objects.create(name="English", level="fluent", order=1)
+    write("· Snippets (skills, education, experience, awards, languages)")
+
+
 class Command(BaseCommand):
     help = "Seed the dev DB with real portfolio content + an all-blocks blog post."
 
@@ -64,45 +108,7 @@ class Command(BaseCommand):
         Image = get_image_model()
         Document = get_document_model()
 
-        # ---- Site content / copy ----
-        sc = SiteContent.objects.first() or SiteContent()
-        sc.about_title = "About"
-        sc.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
-        sc.about_intro_headline = "Pipelines that connect biology with clean code."
-        sc.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
-        sc.about_quote = "At the intersection of biology and data, curiosity leads the way."
-        sc.skills_title = "Skills"
-        sc.skills_lead = "A mix of computational and wet-lab biology."
-        sc.github_username = "rafaelmdc"
-        sc.save()
-        self.stdout.write("· SiteContent updated")
-
-        # ---- Snippets ----
-        Skill.objects.all().delete()
-        for i, (name, desc) in enumerate(SKILLS):
-            Skill.objects.create(name=name, description=desc, order=i, active=True)
-
-        Education.objects.all().delete()
-        for i, (title, inst, loc, sy, ey) in enumerate(EDUCATION):
-            Education.objects.create(title=title, institution=inst, location=loc,
-                                     start_year=sy, end_year=ey, order=i)
-
-        ExperienceBullet.objects.all().delete()
-        Experience.objects.all().delete()
-        for i, (role, comp, loc, sy, ey, bullets) in enumerate(EXPERIENCE):
-            x = Experience.objects.create(role=role, company=comp, location=loc,
-                                          start_year=sy, end_year=ey, order=i)
-            for j, b in enumerate(bullets):
-                ExperienceBullet.objects.create(experience=x, text=b, order=j)
-
-        Award.objects.all().delete()
-        Award.objects.create(title="Best Poster Communication", issuer="18th IJUP, University of Porto",
-                             year=2025, order=0)
-
-        Language.objects.all().delete()
-        Language.objects.create(name="Portuguese", level="native", order=0)
-        Language.objects.create(name="English", level="fluent", order=1)
-        self.stdout.write("· Snippets (skills, education, experience, awards, languages)")
+        seed_real_cv(self.stdout.write)
 
         # ---- A couple of Wagtail images + a document for the blocks ----
         root = Collection.get_first_root_node()

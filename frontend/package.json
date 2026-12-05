@@ -7,7 +7,10 @@
     "dev": "next dev -p ${PORT:-8000}",
     "build": "next build",
     "start": "next start -p ${PORT:-8000}",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:visual": "PW_VISUAL=1 playwright test --grep @visual --project=desktop --project=phone"
   },
   "dependencies": {
     "next": "16.2.9",
@@ -15,13 +18,15 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.57.0",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,6 +1,14 @@
 import type { StreamBlock, ImageRendition } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
 import CodeBlock from "./CodeBlock";
+import Technical from "./Technical";
+import Callout from "./Callout";
+import { splitFootnotes } from "@/lib/footnotes";
+import { fill, type SiteText } from "@/lib/text-defaults";
+
+/** Footnotes of a post: how many notes it has (so `[^n]` markers can link) and
+    the screen-reader label of a marker. `seen` is shared by every nested list. */
+export type Footnotes = { count: number; label: (n: number) => string; seen: Set<number> };
 
 /* ---------- helpers ---------- */
 function embedSrc(url: string): string | null {
@@ -64,14 +72,7 @@ function ImageBlock({ value }: { value: Record<string, unknown> }) {
   );
 }
 
-const CALLOUT: Record<string, string> = {
-  info: "border-sky bg-sky",
-  tip: "border-mint bg-mint",
-  warn: "border-peach bg-peach",
-  note: "border-hl bg-hl",
-};
-
-function block(b: StreamBlock): React.ReactNode {
+function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode {
   const v = b.value as Record<string, unknown>;
   switch (b.type) {
     case "heading": {
@@ -79,7 +80,7 @@ function block(b: StreamBlock): React.ReactNode {
       const size =
         Tag === "h2" ? "text-[30px]" : Tag === "h3" ? "text-[24px]" : "text-[20px]";
       return (
-        <Tag className={`mb-3 mt-8 font-display font-medium ${size}`}>
+        <Tag id={`h-${b.id}`} className={`mb-3 mt-8 font-display font-medium ${size}`}>
           {v.text as string}
         </Tag>
       );
@@ -89,7 +90,11 @@ function block(b: StreamBlock): React.ReactNode {
         <div
           className="rich my-2"
           style={{ textAlign: (v.alignment as CanvasTextAlign) || "left" }}
-          dangerouslySetInnerHTML={{ __html: v.text as string }}
+          dangerouslySetInnerHTML={{
+            __html: notes
+              ? splitFootnotes(v.text as string, notes.count, { seen: notes.seen, label: notes.label }).html
+              : (v.text as string),
+          }}
         />
       );
     case "image":
@@ -110,6 +115,7 @@ function block(b: StreamBlock): React.ReactNode {
               <iframe
                 src={src}
                 className="absolute inset-0 h-full w-full"
+                title={(v.caption as string) || t.embed_title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
@@ -129,10 +135,15 @@ function block(b: StreamBlock): React.ReactNode {
     }
     case "callout":
       return (
-        <div className={`my-6 rounded-xl border-l-4 p-4 ${CALLOUT[(v.style as string) || "info"]}`}>
-          {v.title ? <p className="mb-1 font-display text-[17px] font-medium">{v.title as string}</p> : null}
-          <div className="rich" dangerouslySetInnerHTML={{ __html: v.text as string }} />
-        </div>
+        <Callout
+          style={(v.style as string) || "info"}
+          title={(v.title as string) || ""}
+          html={
+            notes
+              ? splitFootnotes(v.text as string, notes.count, { seen: notes.seen, label: notes.label }).html
+              : (v.text as string)
+          }
+        />
       );
     case "code":
       return <CodeBlock value={v} />;
@@ -171,6 +182,15 @@ function block(b: StreamBlock): React.ReactNode {
     }
     case "section": {
       const inner = (v.inner as StreamBlock[]) || [];
+      const title = (v.title as string) || "";
+      const summary = (v.summary as string) || "";
+      if (v.collapsed) {
+        return (
+          <Technical id={`section-${b.id}`} title={title} summary={summary}>
+            <StreamField blocks={inner} text={t} notes={notes} />
+          </Technical>
+        );
+      }
       const bg =
         v.background === "soft"
           ? "bg-surface"
@@ -179,7 +199,9 @@ function block(b: StreamBlock): React.ReactNode {
             : "";
       return (
         <div className={`my-6 rounded-2xl ${bg} ${bg ? "p-6" : ""}`}>
-          <StreamField blocks={inner} />
+          {title ? <h2 className="t-section mb-2">{title}</h2> : null}
+          {summary ? <p className="t-small mb-3">{summary}</p> : null}
+          <StreamField blocks={inner} text={t} notes={notes} />
         </div>
       );
     }
@@ -201,10 +223,10 @@ function block(b: StreamBlock): React.ReactNode {
                   aria-hidden
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-mint font-mono text-[10px] font-medium text-chip-ink"
                 >
-                  PDF
+                  {t.pdf_badge}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[13px] text-ink">{d.label || "Document"}</p>
+                  <p className="truncate font-mono text-[13px] text-ink">{d.label || t.pdf_untitled}</p>
                   {d.note ? <p className="truncate text-[11.5px] text-muted">{d.note}</p> : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -214,12 +236,12 @@ function block(b: StreamBlock): React.ReactNode {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-mono text-[12px] text-[var(--on-primary)] transition hover:-translate-y-0.5"
                   >
-                    ⤢ View
+                    ⤢ {t.pdf_view}
                   </a>
                   <a
                     href={mediaUrl(d.url)}
                     download
-                    aria-label={`Download ${d.label || "document"}`}
+                    aria-label={fill(t.pdf_download_aria, { label: d.label || t.pdf_untitled })}
                     className="inline-flex items-center justify-center rounded-md border border-border px-2.5 py-1.5 font-mono text-[12px] text-muted transition hover:-translate-y-0.5 hover:text-ink"
                   >
                     ↓
@@ -236,12 +258,22 @@ function block(b: StreamBlock): React.ReactNode {
   }
 }
 
-export default function StreamField({ blocks }: { blocks: StreamBlock[] }) {
+export default function StreamField({
+  blocks,
+  text,
+  notes,
+}: {
+  blocks: StreamBlock[];
+  text: SiteText;
+  notes?: Footnotes;
+}) {
   if (!blocks?.length) return null;
   return (
     <>
       {blocks.map((b) => (
-        <div key={b.id}>{block(b)}</div>
+        <div key={b.id} id={b.id}>
+          {block(b, text, notes)}
+        </div>
       ))}
     </>
   );

@@ -1,3 +1,497 @@
-from django.test import TestCase
+import datetime
 
-# Create your tests here.
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
+
+from wagtail.models import Page
+
+from cms.models import HomePage, PortfolioIndexPage, PortfolioProjectPage
+from main.models import Education, Experience, SiteContent, Skill
+
+
+def bundle(client):
+    res = client.get("/api/v2/site/")
+    assert res.status_code == 200
+    return res.json()
+
+
+class BundleTests(TestCase):
+    def test_bundle_short_labels_and_groups(self):
+        Education.objects.create(title="BSc Biology", institution="UP", start_year=2018)
+        Education.objects.create(
+            title="MSc Bioinformatics", institution="UP", start_year=2021,
+            short_label="MSc Bioinf", order=1,
+        )
+        Experience.objects.create(company="i3S", role="Student", start_year=2020)
+        Experience.objects.create(
+            company="Other lab", role="Intern", start_year=2022, short_label="lab", order=1,
+        )
+        Skill.objects.create(name="Python")
+        Skill.objects.create(name="PCR", group="biology", order=1)
+        data = bundle(self.client)
+        self.assertEqual(
+            [e["short_label"] for e in data["education"]], ["BSc Biology", "MSc Bioinf"]
+        )
+        self.assertEqual(
+            [x["short_label"] for x in data["experience"]], ["i3S", "lab"]
+        )
+        self.assertEqual(
+            [(s["name"], s["group"]) for s in data["skills"]],
+            [("Python", "computational"), ("PCR", "biology")],
+        )
+
+    def test_bundle_now_fortunes_neofetch(self):
+        data = bundle(self.client)  # no SiteContent row at all
+        self.assertIsNone(data["now"])
+        self.assertEqual(data["fortunes"], [])
+        self.assertEqual(data["neofetch"], [])
+        self.assertEqual(data["location"], "Porto, PT")
+
+        sc = SiteContent.load()
+        sc.location = "Lisbon, PT"
+        sc.fortunes = [("fact", "DNA is a polymer")]
+        sc.neofetch = [
+            ("row", {"key": "OS", "value": "Fedora"}),
+            ("row", {"key": "Shell", "value": "zsh"}),
+        ]
+        sc.save()
+        data = bundle(self.client)
+        self.assertIsNone(data["now"])
+        self.assertEqual(data["location"], "Lisbon, PT")
+        self.assertEqual(data["fortunes"], ["DNA is a polymer"])
+        self.assertEqual(
+            data["neofetch"],
+            [{"key": "OS", "value": "Fedora"}, {"key": "Shell", "value": "zsh"}],
+        )
+        sc.now = "Writing a pipeline"
+        sc.now_updated = datetime.date(2026, 12, 1)
+        sc.save()
+        self.assertEqual(
+            bundle(self.client)["now"],
+            {"text": "Writing a pipeline", "updated": "2026-12-01"},
+        )
+
+    def test_uses_item_lists_projects(self):
+        home = HomePage.objects.first() or Page.get_first_root_node().add_child(
+            instance=HomePage(title="Home", slug="home-t")
+        )
+        index = PortfolioIndexPage.objects.first() or home.add_child(
+            instance=PortfolioIndexPage(title="Work", slug="work-t")
+        )
+        live = index.add_child(instance=PortfolioProjectPage(title="COMENI", slug="comeni"))
+        draft = index.add_child(
+            instance=PortfolioProjectPage(title="Draft", slug="draft", live=False)
+        )
+        sc = SiteContent.load()
+        sc.uses_updated = datetime.date(2026, 12, 2)
+        sc.uses = [
+            ("category", {"heading": "Editor", "items": [
+                {"name": "Neovim", "detail": "", "url": "",
+                 "projects": [live, draft], "this_site": True},
+                {"name": "Plain", "detail": "", "url": "",
+                 "projects": [], "this_site": False},
+            ]}),
+            ("category", {"heading": "Empty", "items": []}),
+        ]
+        sc.save()
+        uses = bundle(self.client)["uses"]
+        self.assertEqual(uses["updated"], "2026-12-02")
+        first, second = uses["categories"]
+        self.assertEqual(
+            first["items"][0]["projects"], [{"title": "COMENI", "slug": "comeni"}]
+        )
+        self.assertIs(first["items"][0]["this_site"], True)
+        self.assertEqual(first["items"][1]["projects"], [])
+        self.assertIs(first["items"][1]["this_site"], False)
+        self.assertEqual(second["items"], [])
+
+    def test_uses_projects_cost_one_query_however_many_items(self):
+        home = HomePage.objects.first() or Page.get_first_root_node().add_child(
+            instance=HomePage(title="Home", slug="home-q")
+        )
+        index = PortfolioIndexPage.objects.first() or home.add_child(
+            instance=PortfolioIndexPage(title="Work", slug="work-q")
+        )
+        a = index.add_child(instance=PortfolioProjectPage(title="A", slug="a-q"))
+        b = index.add_child(instance=PortfolioProjectPage(title="B", slug="b-q"))
+
+        def queries(n):
+            sc = SiteContent.load()
+            sc.uses = [("category", {"heading": "Tools", "items": [
+                {"name": f"tool {i}", "detail": "", "url": "", "projects": [a, b],
+                 "this_site": False}
+                for i in range(n)
+            ]})]
+            sc.save()
+            with CaptureQueriesContext(connection) as ctx:
+                uses = bundle(self.client)["uses"]
+            self.assertEqual(len(uses["categories"][0]["items"]), n)
+            return len(ctx.captured_queries)
+
+        self.assertEqual(queries(1), queries(6))
+
+
+class SiteTextTests(TestCase):
+    def test_site_text_defaults_in_bundle(self):
+        from main.site_text import DEFAULTS
+
+        text = bundle(self.client)["text"]
+        self.assertEqual(
+            text["home_work_title"],
+            "Tools, atlases and analyses, mostly about checking things",
+        )
+        for name in DEFAULTS:
+            self.assertIn(name, text)
+        self.assertEqual(text["location_lat"], 41.1579)
+        self.assertEqual(text["location_lon"], -8.6291)
+        # Falls back to the location on Site content.
+        self.assertEqual(text["location_label"], "Porto, PT")
+
+    def test_site_tab_defaults_in_bundle(self):
+        from main.site_text import DEFAULTS, SITE
+
+        text = bundle(self.client)["text"]
+        names = [n for _, rows in SITE for n, _, _ in rows]
+        self.assertIn("site_title", names)
+        self.assertIn("og_domain", names)
+        self.assertIn("preview_hint", names)
+        self.assertIn("pdf_view", names)
+        for name in names:
+            self.assertEqual(text[name], DEFAULTS[name], name)
+        self.assertEqual(text["site_name"], "Rafael Correia")
+        self.assertEqual(text["site_title"], "rafael@porto:~")
+
+    def test_site_text_edits_flow_to_bundle(self):
+        from main.models import SiteText
+
+        st = SiteText.load()
+        st.home_writing_title = "notes"
+        st.location_lat = None
+        st.save()
+        text = bundle(self.client)["text"]
+        self.assertEqual(text["home_writing_title"], "notes")
+        self.assertIsNone(text["location_lat"])
+        sc = SiteContent.load()
+        sc.location = "Lisbon, PT"
+        sc.save()
+        self.assertEqual(bundle(self.client)["text"]["location_label"], "Lisbon, PT")
+        st.location_label = "Home"
+        st.save()
+        self.assertEqual(bundle(self.client)["text"]["location_label"], "Home")
+
+    def test_blank_hero_ctas_hide_buttons_but_headline_falls_back(self):
+        sc = SiteContent.load()
+        sc.hero_cta_primary = ""
+        sc.hero_cta_secondary = ""
+        sc.hero_headline = ""
+        sc.hero_highlight = ""
+        sc.save()
+        copy = bundle(self.client)["copy"]
+        self.assertEqual(copy["hero_cta_primary"], "")
+        self.assertEqual(copy["hero_cta_secondary"], "")
+        self.assertEqual(copy["hero_headline"], "I turn biological questions into reproducible code.")
+        self.assertEqual(copy["hero_highlight"], "reproducible code.")
+
+    def test_history_defaults_are_the_boards_three_moves(self):
+        data = bundle(self.client)
+        self.assertEqual(
+            [m["title"] for m in data["history"]], ["The bench", "The switch", "The tools"]
+        )
+        self.assertEqual(data["history_title"], "From pipetting to pipelines, in three moves")
+        self.assertEqual(data["history_highlight"], "in three moves")
+
+    def test_history_blocks_serialize(self):
+        from main.models import SiteText
+
+        st = SiteText.load()
+        st.history = [
+            ("move", {"years": "2019", "title": "One", "body": "<p>a <b>b</b></p>"}),
+            ("move", {"years": "2020", "title": "Two", "body": "<p>c</p>"}),
+        ]
+        st.save()
+        data = bundle(self.client)
+        self.assertEqual([m["title"] for m in data["history"]], ["One", "Two"])
+        self.assertEqual(data["history"][0]["years"], "2019")
+        self.assertIn("<b>b</b>", data["history"][0]["body_html"])
+        st.history = []
+        st.save()
+        self.assertEqual(bundle(self.client)["history"], [])
+
+    def test_hero_cta_migration_only_replaces_old_defaults(self):
+        import importlib
+
+        from django.apps import apps
+
+        mig = importlib.import_module("main.migrations.0026_hero_cta_commands")
+        sc = SiteContent.load()
+        sc.hero_cta_primary = "View selected work"
+        sc.hero_cta_secondary = "My own button"
+        sc.save()
+        mig.replace_old_defaults(apps, None)
+        sc.refresh_from_db()
+        self.assertEqual(sc.hero_cta_primary, "cd ~/work")
+        self.assertEqual(sc.hero_cta_secondary, "My own button")
+        sc.hero_cta_secondary = "Timeline & CV"
+        sc.save()
+        mig.replace_old_defaults(apps, None)
+        sc.refresh_from_db()
+        self.assertEqual(sc.hero_cta_secondary, "cat cv.pdf")
+
+    def test_site_text_admin_form_renders_and_saves(self):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_superuser("a", "a@example.com", "pw")
+        self.client.force_login(user)
+        url = "/cms/settings/main/sitetext/"
+        res = self.client.get(url, follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "home_work_title")
+
+    def test_fresh_db_contact_title_is_the_board_text(self):
+        text = bundle(self.client)["text"]
+        self.assertEqual(text["home_contact_title"], "Let’s make scientific research easier to reproduce.")
+        self.assertNotIn("contact_headline", bundle(self.client)["copy"])
+
+    def test_contact_copy_migration(self):
+        import importlib
+
+        from django.apps import apps
+        from main.models import SiteText
+
+        mig = importlib.import_module("main.migrations.0027_contact_copy_to_site_text")
+        # Historical state still has the old columns only before 0028; exercise the
+        # function against a stand-in SiteContent row.
+        class Row:
+            def __init__(self, h, n):
+                self.contact_headline, self.contact_note = h, n
+
+        class Qs:
+            def __init__(self, row): self.row = row
+            def first(self): return self.row
+
+        class FakeApps:
+            def __init__(self, row): self.row = row
+            def get_model(self, app, name):
+                if name == "SiteContent":
+                    return type("M", (), {"objects": Qs(self.row)})
+                return SiteText
+
+        # custom headline kept, old-default note left on the board text
+        mig.copy_custom_contact_copy(FakeApps(Row("My own headline", mig.MOVES["contact_note"][0])), None)
+        st = SiteText.objects.get()
+        self.assertEqual(st.home_contact_title, "My own headline")
+        self.assertEqual(st.home_contact_note.split("\n")[0], "thesis projects, internships, or a pipeline")
+        # nothing custom: the row is left alone
+        SiteText.objects.all().delete()
+        mig.copy_custom_contact_copy(FakeApps(Row(mig.MOVES["contact_headline"][0], "")), None)
+        self.assertEqual(SiteText.objects.count(), 0)
+        self.assertEqual(bundle(self.client)["text"]["home_contact_title"],
+                         "Let’s make scientific research easier to reproduce.")
+
+    def test_frontend_fixture_text_matches_python_defaults(self):
+        import json
+        from pathlib import Path
+
+        from main.site_text import DEFAULTS
+
+        path = Path(__file__).resolve().parent.parent / "frontend/tests/e2e/fixtures/default/site.json"
+        text = json.loads(path.read_text(encoding="utf-8"))["text"]
+        self.assertEqual(set(text), set(DEFAULTS) | {"location_lat", "location_lon"})
+        for key, default in DEFAULTS.items():
+            if key == "location_label":
+                continue  # falls back to Site content's location
+            self.assertEqual(text[key], default, key)
+
+
+class SiteTextHelpTests(TestCase):
+    def test_help_keys_are_real_fields(self):
+        from main.models import SiteText
+        from main.site_text import HELP
+
+        names = {f.name for f in SiteText._meta.get_fields()}
+        for key in HELP:
+            self.assertIn(key, names)
+
+
+class ContactCopyRealMigrationTests(TransactionTestCase):
+    """Runs 0027 against a real (throwaway) test database, as deploy will."""
+
+    before = [("main", "0026_hero_cta_commands")]
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def _latest(self):
+        executor = MigrationExecutor(connection)
+        return [n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"]
+
+    def tearDown(self):
+        self._migrate(self._latest())
+
+    def _roundtrip(self, headline, note):
+        old = self._migrate(self.before)
+        sc = old.get_model("main", "SiteContent")
+        sc.objects.all().delete()  # the live site has exactly one row
+        sc.objects.create(
+            contact_headline=headline, contact_note=note
+        )
+        new = self._migrate(self._latest())
+        return new.get_model("main", "SiteText").objects
+
+    def test_old_columns_survive_for_a_rolling_deploy(self):
+        self._roundtrip("X", "Y")
+        with connection.cursor() as cur:
+            cols = {c.name for c in connection.introspection.get_table_description(
+                cur, "main_sitecontent")}
+        self.assertIn("contact_headline", cols)
+        self.assertIn("contact_note", cols)
+
+    def test_custom_copy_moves_to_site_text(self):
+        st = self._roundtrip("X", "Y").get()
+        self.assertEqual(st.home_contact_title, "X")
+        self.assertEqual(st.home_contact_note, "Y")
+
+    def test_old_defaults_leave_site_text_on_the_board_text(self):
+        from main.site_text import DEFAULTS
+
+        qs = self._roundtrip(
+            "Let's turn biology into something runnable.",
+            "always happy to talk research, code, or collaboration",
+        )
+        # No custom value: no row is created, so the model defaults apply.
+        self.assertEqual(qs.count(), 0)
+        from main.models import SiteText
+
+        st = SiteText()
+        self.assertEqual(st.home_contact_title, DEFAULTS["home_contact_title"])
+        self.assertEqual(st.home_contact_note, DEFAULTS["home_contact_note"])
+
+
+class SeedDevTests(TestCase):
+    """`manage.py seed_dev` fills a database for local preview."""
+
+    def seed(self):
+        import shutil
+        import tempfile
+        from io import StringIO
+
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        media = tempfile.mkdtemp(prefix="seed-dev-media-")
+        self.addCleanup(shutil.rmtree, media, True)
+        with override_settings(MEDIA_ROOT=media):
+            call_command("seed_dev", "--force", "--bundle", "/nonexistent.zip",
+                         stdout=StringIO())
+
+    def test_runs_twice_and_fills_the_site(self):
+        from cms.models import BlogPage
+
+        self.seed()
+        self.seed()
+        self.assertEqual(PortfolioProjectPage.objects.count(), 8)
+        flagships = PortfolioProjectPage.objects.filter(flagship=True)
+        self.assertEqual([p.slug for p in flagships], ["comeni"])
+        self.assertEqual(BlogPage.objects.count(), 3)
+        self.assertEqual(PortfolioIndexPage.objects.count(), 1)
+        sc = SiteContent.objects.get()
+        self.assertTrue(sc.now)
+        self.assertEqual(len(sc.uses), 4)
+        self.assertEqual(Skill.objects.filter(group="biology").count(), 4)
+
+    def test_refuses_without_debug(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command("seed_dev")
+
+
+class CvCacheTests(TestCase):
+    """/resume/pdf never makes a visitor wait on XeLaTeX once a PDF exists."""
+
+    def _site_with_doc(self, age_days):
+        from django.core.files.base import ContentFile
+        from django.utils import timezone
+        from wagtail.documents import get_document_model
+
+        doc = get_document_model()(title="cv")
+        doc.file.save("cv_test.pdf", ContentFile(b"%PDF-1.4 test"), save=True)
+        sc = SiteContent.objects.first() or SiteContent.objects.create()
+        sc.cv_enabled = True
+        sc.cv_refresh = "weekly"
+        sc.cv_document = doc
+        sc.cv_generated_at = timezone.now() - datetime.timedelta(days=age_days)
+        sc.save()
+        return sc, doc
+
+    def test_stale_cv_is_served_at_once_and_rebuilt_in_background(self):
+        from unittest import mock
+        from main import cv
+
+        sc, doc = self._site_with_doc(age_days=30)
+        with mock.patch.object(cv, "regenerate_cv_in_background") as bg, \
+                mock.patch.object(cv, "regenerate_cv_document") as sync:
+            got = cv.get_cv_document(sc)
+        self.assertEqual(got.pk, doc.pk)
+        bg.assert_called_once()
+        sync.assert_not_called()
+
+    def test_fresh_cv_is_served_without_rebuilding(self):
+        from unittest import mock
+        from main import cv
+
+        sc, doc = self._site_with_doc(age_days=0)
+        with mock.patch.object(cv, "regenerate_cv_in_background") as bg:
+            self.assertEqual(cv.get_cv_document(sc).pk, doc.pk)
+        bg.assert_not_called()
+
+    def test_missing_cv_is_rendered_now(self):
+        from unittest import mock
+        from main import cv
+
+        sc = SiteContent.objects.first() or SiteContent.objects.create()
+        sc.cv_enabled = True
+        sc.cv_document = None
+        sc.save()
+        with mock.patch.object(cv, "regenerate_cv_document", return_value="DOC") as sync:
+            self.assertEqual(cv.get_cv_document(sc), "DOC")
+        sync.assert_called_once()
+
+    def test_warm_cv_renders_only_when_stale(self):
+        from io import StringIO
+        from unittest import mock
+        from django.core.management import call_command
+
+        self._site_with_doc(age_days=0)
+        with mock.patch("main.management.commands.warm_cv.regenerate_cv_document") as sync:
+            call_command("warm_cv", stdout=StringIO())
+            sync.assert_not_called()
+            call_command("warm_cv", "--force", stdout=StringIO())
+            sync.assert_called_once()
+
+
+class RetuneSiteTextDefaultsTests(TestCase):
+    """0037 moves stored old defaults to the new ones, keeps custom values."""
+
+    def test_old_defaults_move_custom_values_stay(self):
+        import importlib
+        from django.apps import apps as real_apps
+        from main.models import SiteText
+
+        mig = importlib.import_module("main.migrations.0037_sitetext_tune_defaults")
+        SiteText.objects.all().delete()
+        row = SiteText.objects.create(
+            genome_caption="a career, in a genome browser",
+            nav_write="write",
+            uses_filter_all="every package",  # customised: must stay
+        )
+        mig.retune(real_apps, None)
+        row.refresh_from_db()
+        self.assertEqual(row.genome_caption, "")
+        self.assertEqual(row.nav_write, "blog")
+        self.assertEqual(row.uses_filter_all, "every package")

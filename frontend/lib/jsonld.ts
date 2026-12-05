@@ -1,4 +1,5 @@
 import type { SiteBundle, BlogDetail, ProjectDetail } from "./types";
+import { textOf } from "./text-defaults";
 
 // Public site origin for absolute URLs (schema.org wants fully-qualified URLs).
 const SITE_URL = (process.env.SITE_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -18,11 +19,11 @@ export function personLd(bundle: SiteBundle): Ld {
   const ld: Ld = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: c.full_name || "Rafael Correia",
+    name: c.full_name || textOf(bundle).site_name,
     url: SITE_URL,
     jobTitle: c.role_title || undefined,
     description: bundle.copy.about_lead || bundle.copy.hero_headline || undefined,
-    image: abs("/opengraph-image"),
+    image: abs("/opengraph-image/card"),
   };
   if (sameAs.length) ld.sameAs = sameAs;
   if (bundle.about_extra.primary_domain) ld.knowsAbout = bundle.about_extra.primary_domain;
@@ -38,9 +39,9 @@ export function articleLd(post: BlogDetail, bundle: SiteBundle): Ld {
     headline: post.title,
     description: post.intro || undefined,
     datePublished: post.date || post.meta.first_published_at || undefined,
-    image: abs(`/blog/${post.meta.slug}/opengraph-image`),
+    image: abs(`/blog/${post.meta.slug}/opengraph-image/card`),
     keywords: post.tag_names.length ? post.tag_names.join(", ") : undefined,
-    author: { "@type": "Person", name: bundle.contact.full_name || "Rafael Correia", url: SITE_URL },
+    author: { "@type": "Person", name: bundle.contact.full_name || textOf(bundle).site_name, url: SITE_URL },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     url,
   };
@@ -56,9 +57,9 @@ export function creativeWorkLd(project: ProjectDetail, bundle: SiteBundle): Ld {
     name: project.title,
     description: project.result_metric || project.subtitle || undefined,
     datePublished: project.date || project.meta.first_published_at || undefined,
-    image: abs(`/portfolio/${project.meta.slug}/opengraph-image`),
+    image: abs(`/portfolio/${project.meta.slug}/opengraph-image/card`),
     keywords: keywords.length ? keywords.join(", ") : undefined,
-    author: { "@type": "Person", name: bundle.contact.full_name || "Rafael Correia", url: SITE_URL },
+    author: { "@type": "Person", name: bundle.contact.full_name || textOf(bundle).site_name, url: SITE_URL },
     url,
   };
   if (project.github_url) ld.codeRepository = project.github_url;

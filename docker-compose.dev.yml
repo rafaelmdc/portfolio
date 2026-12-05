@@ -36,6 +36,7 @@ services:
       sh -lc "
         python manage.py migrate &&
         python manage.py collectstatic --noinput &&
+        { (python manage.py warm_cv || true) & } &&
         gunicorn portfolio.wsgi:application --bind 0.0.0.0:${APP_PORT:-3000}
       "
   nginx:

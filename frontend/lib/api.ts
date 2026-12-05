@@ -15,7 +15,7 @@ const INTERNAL_API_URL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
-const REVALIDATE = 300; // seconds (ISR)
+const REVALIDATE = Number(process.env.API_REVALIDATE ?? 300); // seconds (ISR); 0 in e2e
 
 /**
  * Browser-facing asset URL (images, CV, documents). These are served
@@ -56,13 +56,17 @@ export function getSiteBundle(): Promise<SiteBundle> {
 }
 
 const BLOG_FIELDS =
-  "intro,date,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
+  "intro,date,kind,featured,hero_thumb,card_thumb,card_lqip,tag_names,reading_time_minutes";
 const BLOG_DETAIL_FIELDS =
-  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body";
-const PROJECT_FIELDS = "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names";
+  "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project,seo_title,search_description";
+const PROJECT_FIELDS =
+  "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names," +
+  "kind,category,status,flagship,end_date,card_caption";
 const PROJECT_DETAIL_FIELDS =
   "subtitle,date,result_metric,tech_list,problem,approach,outcome," +
-  "cover_image,cover_lqip,external_url,github_url,tag_names,body";
+  "cover_image,cover_lqip,external_url,github_url,tag_names,body," +
+  "kind,category,status,flagship,end_date,card_caption," +
+  "status_note,role,badges,cover_video,cover_video_label,seo_title,search_description";
 
 type ApiList<T> = { meta: { total_count: number }; items: T[] };
 
@@ -96,7 +100,7 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
 
 /* ---- list navigation helpers (shared by blog + project detail) ---- */
 type Nav = { title: string; slug: string };
-type NavItem = { title: string; meta: { slug: string }; tag_names: string[] };
+type NavItem = { title: string; meta: { slug: string }; tag_names: string[]; date?: string | null };
 
 /** Previous/next siblings of `slug` in an ordered list (list is newest-first). */
 export function adjacent<T extends NavItem>(
@@ -111,14 +115,15 @@ export function adjacent<T extends NavItem>(
   return { next: at(i - 1), prev: at(i + 1) };
 }
 
-/** Up to `n` items sharing the most tags with `item` (excludes itself). */
+/** Up to `n` items sharing the most tags with `item` (excludes itself); equal
+    scores go to the newest first. */
 export function related<T extends NavItem>(list: T[], item: T, n = 3): T[] {
   const tags = new Set(item.tag_names);
   return list
     .filter((x) => x.meta.slug !== item.meta.slug)
     .map((x) => ({ x, score: x.tag_names.filter((t) => tags.has(t)).length }))
     .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score || (b.x.date ?? "").localeCompare(a.x.date ?? ""))
     .slice(0, n)
     .map((s) => s.x);
 }

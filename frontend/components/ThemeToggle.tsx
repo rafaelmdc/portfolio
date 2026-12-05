@@ -1,6 +1,6 @@
 "use client";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ label }: { label: string }) {
   function toggle() {
     const cur =
       document.documentElement.getAttribute("data-theme") || "light";
@@ -14,8 +14,8 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label="Toggle colour theme"
-      className="grid h-[34px] w-[34px] place-items-center rounded-[9px] border border-border bg-surface text-[15px] transition hover:border-primary"
+      aria-label={label}
+      className="nav-btn"
     >
       ◐
     </button>

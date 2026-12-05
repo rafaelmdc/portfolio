@@ -5,8 +5,16 @@ on:
     branches:
       - main
 
+# The jobs only read the repo; Docker Hub uses its own secrets.
+permissions:
+  contents: read
+
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
 
     strategy:

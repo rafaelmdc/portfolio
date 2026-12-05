@@ -1,4 +1,5 @@
-import { getBlogPosts } from "@/lib/api";
+import { getBlogPosts, getSiteBundle } from "@/lib/api";
+import { textOf } from "@/lib/text-defaults";
 
 const SITE_URL = (process.env.SITE_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -9,7 +10,8 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export async function GET() {
-  const posts = await getBlogPosts();
+  const [posts, bundle] = await Promise.all([getBlogPosts(), getSiteBundle().catch(() => null)]);
+  const t = textOf(bundle);
   const updated = posts[0]?.date
     ? new Date(posts[0].date).toUTCString()
     : new Date().toUTCString();
@@ -33,10 +35,10 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Rafael Correia — Blog</title>
+    <title>${esc(t.writing_feed_title)}</title>
     <link>${SITE_URL}/blog</link>
     <atom:link href="${SITE_URL}/blog/feed.xml" rel="self" type="application/rss+xml" />
-    <description>Notes on bioinformatics, code, and data.</description>
+    <description>${esc(t.writing_feed_description)}</description>
     <language>en</language>
     <lastBuildDate>${updated}</lastBuildDate>
 ${items}

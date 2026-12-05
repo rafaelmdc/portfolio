@@ -145,22 +145,28 @@ PORTFOLIO_FIELDS = [
     "subtitle", "result_metric", "tech_stack",
     "problem", "approach", "outcome",
     "external_url", "github_url",
+    "kind", "category", "status", "status_note", "role", "flagship",
+    "card_caption", "cover_video_label",
 ]
 
 BLOG_FIELDS = [
-    "intro", "featured", "reading_time_minutes", "hero_caption",
+    "intro", "featured", "reading_time_minutes", "hero_caption", "kind",
 ]
 
 PAGE_SPECS = {
     "portfolio": {
         "fields": PORTFOLIO_FIELDS,
-        "date_fields": ["date"],
+        "date_fields": ["date", "end_date"],
         "image_fields": ["cover_image", "card_image"],
+        "document_fields": ["cover_video"],
+        "stream_fields": ["badges"],
     },
     "blog": {
         "fields": BLOG_FIELDS,
         "date_fields": ["date"],
         "image_fields": ["hero_image", "card_image"],
+        "stream_fields": ["notes"],
+        "page_fields": ["related_project"],
     },
 }
 
@@ -191,6 +197,16 @@ def page_to_dict(page, page_type, resolver=None):
     for f in spec["image_fields"]:
         img = getattr(page, f)
         data[f] = resolver.image(img.pk) if img else None
+    for f in spec.get("document_fields", []):
+        doc = getattr(page, f)
+        data[f] = resolver.document(doc.pk) if doc else None
+    for f in spec.get("page_fields", []):
+        target = getattr(page, f)
+        data[f] = {"slug": target.slug} if target else None
+    for f in spec.get("stream_fields", []):
+        data[f] = transform_stream(
+            type(page)._meta.get_field(f).stream_block, getattr(page, f).raw_data, resolver
+        )
     data["tags"] = sorted(t.name for t in page.tags.all())
     data["body"] = transform_stream(body_block, page.body.raw_data, resolver)
     return data
@@ -219,6 +235,16 @@ def apply_dict_to_page(page, data, warn, resolver=None):
     for f in spec["image_fields"]:
         if f in data:
             setattr(page, f + "_id", resolver.image(data[f]))
+    for f in spec.get("document_fields", []):
+        if f in data:
+            setattr(page, f + "_id", resolver.document(data[f]))
+    for f in spec.get("page_fields", []):
+        if f in data:
+            setattr(page, f + "_id", _page_by_slug(page, f, data[f], warn))
+    for f in spec.get("stream_fields", []):
+        if f in data:
+            block = type(page)._meta.get_field(f).stream_block
+            setattr(page, f, json.dumps(transform_stream(block, data[f], resolver)))
     if "tags" in data:
         page.tags.set(data["tags"] or [])
     if "body" in data:
@@ -226,6 +252,19 @@ def apply_dict_to_page(page, data, warn, resolver=None):
             transform_stream(body_block, data["body"], resolver)
         )
     return page
+
+
+def _page_by_slug(page, field, ref, warn):
+    """Resolve a {"slug": ...} page reference; a missing target imports as null."""
+    slug = (ref or {}).get("slug") if isinstance(ref, dict) else None
+    if not slug:
+        return None
+    target_model = type(page)._meta.get_field(field).related_model
+    target = target_model.objects.filter(slug=slug).first()
+    if target is None:
+        warn(f"{field} {slug!r} not found; using null")
+        return None
+    return target.pk
 
 
 def page_models():
