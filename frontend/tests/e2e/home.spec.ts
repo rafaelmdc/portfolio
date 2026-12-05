@@ -20,7 +20,12 @@ test.beforeEach(async ({ page, baseURL }) => {
 test('hero text is in server HTML', async ({ request }) => {
   const html = await (await request.get('/')).text();
   // Typing is a CSS reveal over per-character spans; the words are all there.
-  const text = html.replace(/<[^>]+>/g, '');
+  // Strip tags until none are left (a single pass can leave a tag behind).
+  let text = html;
+  for (let prev = ''; prev !== text; ) {
+    prev = text;
+    text = text.replace(/<[^>]*>/g, '');
+  }
   expect(text).toContain(site.copy.hero_headline);
   expect(text).toContain(site.now.text);
 });
