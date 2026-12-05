@@ -1137,7 +1137,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
 }
 .prose .code-fig > div, .prose figure img, .post-body .rounded-xl, .post-body .rounded-2xl, .post-body .rounded-lg { border-radius: 2px; }
 .doc > .post-notes[data-aligned] { padding-top: 0; display: block; }
-@supports (animation-timeline: view()) { .home .now-card { animation: none; clip-path: none; } }
+@supports (animation-timeline: view()) { .home .card.now-card { animation: none; clip-path: none; opacity: 1; } }
 
 /* ---------------- About (board About2 / AboutPhone2; v3.1 phone photo) ---------------- */
 .about-hero { gap: 56px; align-items: stretch; padding-block: 72px 64px; }

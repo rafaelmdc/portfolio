@@ -48,9 +48,9 @@ test('cv button links the CV; mail button mails', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'mail rafael' })).toHaveAttribute('href', 'mailto:rafael@example.com');
 });
 
-test('metadata title is terminal-style: "~/about · rafael@porto"', async ({ page }) => {
+test('metadata title is a terminal path: "rafael@porto:~/about"', async ({ page }) => {
   await page.goto('/about');
-  await expect(page).toHaveTitle('~/about · rafael@porto');
+  await expect(page).toHaveTitle('rafael@porto:~/about');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.about_meta_description);
 });
 
@@ -68,8 +68,8 @@ test('hero: typed headline, lede, quote, prompt; columns stretch', async ({ page
 test('skills are grouped, awards and the uses teaser come from the CMS', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('[data-skill-group="computational"] h3')).toHaveText(t.about_group_computational);
-  await expect(page.locator('[data-skill-group="computational"] .skill-chip')).toHaveText(['Nextflow', 'Python']);
-  await expect(page.locator('[data-skill-group="biology"] .skill-chip')).toHaveText(['Metagenomics']);
+  await expect(page.locator('[data-skill-group="computational"] .skill-chip .skill-name')).toHaveText(['Nextflow', 'Python']);
+  await expect(page.locator('[data-skill-group="biology"] .skill-chip .skill-name')).toHaveText(['Metagenomics']);
   await expect(page.locator('[data-about="awards"] .prompt')).toHaveText(t.about_awards_cmd);
   await expect(page.locator('[data-about="awards"] .award-t')).toHaveText(['Best Poster Communication, IJUP', 'Maria de Sousa scholarship']);
   const uses = page.locator('[data-about="uses"]');

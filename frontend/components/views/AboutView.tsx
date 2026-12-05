@@ -182,7 +182,7 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
                         tabIndex={s.description ? 0 : undefined}
                         aria-describedby={s.description ? `skill-tip-${g.id}-${i}` : undefined}
                       >
-                        {s.name}
+                        <span className="skill-name">{s.name}</span>
                         {s.description ? (
                           <span id={`skill-tip-${g.id}-${i}`} role="tooltip" className="skill-tip">
                             {s.description}

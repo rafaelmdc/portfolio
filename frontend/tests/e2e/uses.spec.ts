@@ -25,7 +25,7 @@ test('page: CMS prompt, title, intro, updated line and metadata', async ({ page,
   await expect(page.locator('h1')).toHaveText(t.uses_title);
   await expect(page.locator('.t-lede')).toHaveText(site.uses.intro);
   await expect(page.locator('.uses-updated')).toHaveText(t.uses_updated.replace('{date}', 'Dec 2026'));
-  await expect(page).toHaveTitle(t.uses_meta_title);
+  await expect(page).toHaveTitle(t.site_title_template.replace('{title}', t.uses_meta_title));
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.uses_meta_description);
   expect(await noHScroll(page)).toBeLessThanOrEqual(0);
   const html = await (await request.get('/uses')).text();
@@ -70,9 +70,11 @@ test('items show name, detail and the projects that use them', async ({ page }) 
 
 test('package names stay legible: panel ink, not the page ink', async ({ page }) => {
   await page.goto('/uses');
-  for (const theme of ['dark', 'light']) {
+  // --panel-ink in each theme (the light terminal is pale with dark ink)
+  const ink = { dark: 'rgb(232, 232, 240)', light: 'rgb(30, 32, 41)' };
+  for (const theme of ['dark', 'light'] as const) {
     await page.evaluate((th) => (document.documentElement.dataset.theme = th), theme);
-    await expect(item(page, 'Docker').locator('.yn a, .yn .pk').first()).toHaveCSS('color', 'rgb(232, 232, 240)');
+    await expect(item(page, 'Docker').locator('.yn a, .yn .pk').first()).toHaveCSS('color', ink[theme]);
   }
 });
 
@@ -80,7 +82,8 @@ test('chips come from the referenced projects, then This site; All is pressed', 
   await page.goto('/uses');
   const group = page.getByRole('group', { name: t.uses_filter_aria });
   await expect(group.getByRole('button')).toHaveText([
-    t.uses_filter_all, 'COMENI', 'PAARTA & PAASTA', 'Braidworks', t.uses_this_site,
+    // grep tokens: the projects' slugs; the accessible names stay the titles
+    t.uses_filter_all, 'comeni', 'paarta-paasta', 'braidworks', t.uses_this_site,
   ]);
   await expect(chip(page, t.uses_filter_all)).toHaveAttribute('aria-pressed', 'true');
 });

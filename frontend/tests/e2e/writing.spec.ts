@@ -26,7 +26,7 @@ test('index: CMS prompt, title and lede, rows grouped under tag vYEAR headers', 
   await expect(page.locator('.t-lede')).toHaveText(t.writing_lede);
   await expect(rows(page)).toHaveCount(posts.length);
   await expect(page.locator('.write-year-h')).toHaveText([`${t.writing_year_tag} v2026`, `${t.writing_year_tag} v2025`]);
-  await expect(page).toHaveTitle(t.writing_meta_title);
+  await expect(page).toHaveTitle(t.site_title_template.replace('{title}', t.writing_meta_title));
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.writing_meta_description);
   expect(await noHScroll(page)).toBeLessThanOrEqual(0);
 });
@@ -81,15 +81,17 @@ test('the Now aside and topics come from the CMS; the feed link is there', async
   await expect(page.locator('.write-aside')).toContainText(new RegExp(`${t.writing_topics}: .*pipelines`));
 });
 
-test('the featured essay card quotes the post (desktop) and links to it', async ({ page }, info) => {
+test('the featured essay card shows its image (desktop) and links to it', async ({ page }, info) => {
   await page.goto('/blog');
   const card = page.locator('.feat-card');
   await expect(card).toHaveAttribute('href', `/blog/${FIRST}`);
   await expect(card).toContainText(posts[0].title);
-  if (info.project.name === 'phone') await expect(card.locator('.feat-quote')).toBeHidden();
+  // The post has an image, so the card frames it in a window; the pull
+  // quote is the fallback for posts without one.
+  if (info.project.name === 'phone') await expect(card.locator('.feat-img')).toBeHidden();
   else {
-    await expect(card.locator('.feat-quote')).toContainText('The product is not a screenshot of a graph.');
-    await expect(card.locator('.feat-quote')).toContainText(t.writing_featured_label);
+    await expect(card.locator('.feat-img .win img')).toBeVisible();
+    await expect(card.locator('.feat-quote')).toHaveCount(0);
   }
 });
 

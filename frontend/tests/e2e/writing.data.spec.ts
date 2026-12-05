@@ -57,6 +57,6 @@ test('a post without a kind, date line or notes still renders; a long title does
 test('a filter that matches nothing says so and links back to all', async ({ page, baseURL }) => {
   await open(page, baseURL, 'edge', '/blog?kind=til');
   await expect(page.locator('.write-empty .prompt')).toHaveText(t.writing_empty_kind.replace('{kind}', t.writing_kind_til));
-  await page.getByRole('link', { name: t.writing_filter_all }).click();
+  await page.locator('.write-empty').getByRole('button', { name: t.writing_filter_all }).click();
   await expect(page.locator('.wrow')).toHaveCount(1);
 });

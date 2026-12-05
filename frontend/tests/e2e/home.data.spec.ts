@@ -108,6 +108,7 @@ test('the page title and description come from the CMS text', async ({ page, bas
   await expect(page).toHaveTitle('FIXTURE-SITE-TITLE');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'FIXTURE-SITE-DESCRIPTION');
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'FIXTURE-SITE-DESCRIPTION');
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'FIXTURE-SITE-TITLE');
-  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', 'FIXTURE-SITE-TITLE');
+  // link previews use preview_title, not the terminal tab title
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'FIXTURE-PREVIEW-TITLE');
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', 'FIXTURE-PREVIEW-TITLE');
 });

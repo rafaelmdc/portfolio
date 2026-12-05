@@ -22,7 +22,7 @@ test('index lists every project with the CMS count and title', async ({ page }) 
   // the flagship has its own plate, the rest are the grid
   await expect(page.locator('.work-plate h2')).toHaveText('COMENI');
   await expect(cards(page)).toHaveCount(projects.length - 1);
-  await expect(page).toHaveTitle(site.text.work_meta_title);
+  await expect(page).toHaveTitle(site.text.site_title_template.replace('{title}', site.text.work_meta_title));
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', site.text.work_meta_description);
 });
 
@@ -122,7 +122,7 @@ test('code block shows its caption as a figure line (not on phones)', async ({ p
   else await expect(cap).toBeVisible();
 });
 
-test('case study header: front matter beside the title, cd .. at the top', async ({ page }, info) => {
+test('case study header: a tmux window, README pane beside the figure, cd .. at the top', async ({ page }, info) => {
   await page.goto('/portfolio/comeni');
   await expect(page.locator('h1')).toHaveText('COMENI');
   const front = page.locator('.case-front');
@@ -131,11 +131,15 @@ test('case study header: front matter beside the title, cd .. at the top', async
   await expect(front).toContainText('product and technical lead');
   await expect(front.locator('.planned')).toContainText('k8s');
   await expect(front.locator('.planned')).toContainText('batch');
+  await expect(front.locator('.planned .fm-planned')).toHaveText(site.text.case_planned);
+  await expect(page.locator('.case-win .case-tab.on')).toContainText(site.text.case_tab_readme);
   if (info.project.name === 'desktop') {
-    // to the right of the title on desktop
+    // README pane (title + front matter) on the left, the figure pane on the right
     const h = (await page.locator('h1').boundingBox())!;
     const f = (await front.boundingBox())!;
-    expect(f.x).toBeGreaterThan(h.x + h.width / 2);
+    const fig = (await page.locator('.case-hero').boundingBox())!;
+    expect(f.y).toBeGreaterThan(h.y);
+    expect(fig.x).toBeGreaterThan(f.x + f.width - 1);
   }
   // back link sits in the header, before the page content
   const back = page.locator('.case-head').getByRole('link', { name: /cd \.\./ });
