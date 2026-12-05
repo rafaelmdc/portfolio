@@ -254,7 +254,7 @@
     "genome_track_research": "research",
     "genome_track_awards": "awards",
     "genome_track_projects": "projects",
-    "genome_select": "hover a feature · click to pin it",
+    "genome_select": "hover a feature · click to pin it · ←→ to walk",
     "genome_open": "open",
     "genome_present": "present",
     "genome_phone_label": "career",
@@ -528,7 +528,10 @@
     "palette_title": "fzf",
     "skip_link": "Skip to content",
     "error_404_cmd": "cd {path}",
-    "error_404_err": "bash: cd: {path}: No such file or directory"
+    "error_404_err": "bash: cd: {path}: No such file or directory",
+    "case_tab_readme": "README.md",
+    "case_tab_figure": "figure",
+    "nav_search": "find"
   },
   "history": [
     {

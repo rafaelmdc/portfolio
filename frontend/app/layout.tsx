@@ -10,6 +10,7 @@ import Rails from "@/components/chrome/Rails";
 import Dock from "@/components/chrome/Dock";
 import BootScreen from "@/components/chrome/BootScreen";
 import IntroGate from "@/components/chrome/IntroGate";
+import ThemeSync from "@/components/chrome/ThemeSync";
 import { introScript } from "@/lib/intro";
 import { getSiteBundle } from "@/lib/api";
 import { textOf } from "@/lib/text-defaults";
@@ -122,6 +123,7 @@ export default async function RootLayout({
         <Rails />
         <BootScreen text={text} />
         <IntroGate />
+        <ThemeSync />
         <PhoneBar text={text} />
         <Dock text={text} />
         <CommandPalette text={text} />

@@ -371,11 +371,14 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--panel-2); border-top: 1px solid var(--panel-dot); font: 600 12px var(--mono);
   }
-  .mbar a {
+  .mbar a, .mbar-find {
     position: relative; flex: 1; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 2px; color: var(--panel-muted);
   }
   .mbar a > b, .mbar a > span:not(.mbar-mark) { position: relative; z-index: 1; }
+  .mbar-find { padding: 0; background: none; border: 0; border-left: 1px solid var(--panel-line); font: inherit; cursor: pointer; }
+  .mbar-find b { font-size: 15px; color: var(--primary); }
+  .mbar-find:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
   .mbar a[aria-current="page"] { color: var(--panel-deep); }
   .mbar a[aria-current="page"] b { color: var(--panel-deep); }
   .mbar a[aria-current="page"] .mbar-mark { display: block; position: absolute; inset: 0; background: var(--nA); }
@@ -902,22 +905,20 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .work-grid > .card:last-child:nth-child(3n + 1) > .prev.readme { flex: 0 0 30%; margin-top: 0; border-top: 0; border-left: 1px solid var(--border); }
 
 /* case study */
-.case-head { padding-block: 72px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 28px 56px; align-items: end; }
+.case-head { padding-block: 56px 22px; }
 .case-intro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .case-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; }
 .case-back { font: 500 13px var(--mono); color: var(--muted); }
 .case-back:hover { color: var(--primary); }
-.case-front { margin: 0; padding: 14px 18px; border: 1px solid var(--border); background: var(--surface); font: 500 13px/1.55 var(--mono); display: flex; flex-direction: column; gap: 6px; }
-.case-front::before, .case-front::after { content: "---"; color: var(--muted); }
+.case-front { margin: 6px 0 0; padding-top: 18px; border-top: 1px dashed var(--panel-line); font: 500 13.5px/1.55 var(--mono); display: flex; flex-direction: column; gap: 7px; }
 .case-front > div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 12px; }
 .case-front dt { color: var(--primary); text-transform: lowercase; }
 .case-front dt::after { content: ":"; }
-.case-front dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-.case-front .planned dd { color: var(--muted); }
-.case-front .planned dd::after { content: " …"; }
+.case-front dd { margin: 0; color: var(--panel-ink); overflow-wrap: anywhere; }
+.case-front .planned dd { color: var(--panel-muted); }
 
 .case-head .prompt:hover { color: var(--primary); }
-.case-title { font-size: clamp(40px, 5.2vw, 68px); }
+.case-title { font-size: clamp(38px, 4.4vw, 60px); }
 .case-lede { font-size: clamp(19px, 1.8vw, 23px); max-width: 44ch; }
 .case-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .case-badges .badge span:last-child { background: var(--sky); color: var(--ink); }
@@ -928,8 +929,21 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .case-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 4px; }
 .case-meta b { color: var(--ink); font-weight: 500; }
 .case-fig { padding-bottom: 20px; }
-.case-fig figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.case-hero { position: relative; overflow: hidden; background: var(--panel-deep); border: 1px solid var(--border); box-shadow: var(--shadow); padding: clamp(14px, 2.4vw, 36px); }
+/* The header as one tmux window: README pane | figure pane. */
+.case-tabs { display: flex; align-items: stretch; background: var(--panel-2); border-bottom: 1px solid var(--panel-line); font: 500 12.5px var(--mono); }
+.case-tabs > span { padding: 8px 14px; white-space: nowrap; }
+.case-sess { background: var(--primary); color: var(--panel-deep); font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
+.case-tab { color: var(--panel-soft); }
+.case-tab.on { background: var(--nA); color: var(--panel-deep); font-weight: 700; }
+.case-tabs-r { margin-left: auto; color: var(--panel-muted); }
+.case-panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.case-pane { min-width: 0; padding: clamp(24px, 3vw, 38px); }
+.case-intro.case-pane { justify-content: center; border-right: 1px solid var(--panel-line); }
+.case-intro .case-title { color: var(--panel-ink); }
+.case-intro .case-lede { color: var(--panel-soft); }
+.case-figure { margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.case-figure figcaption { color: var(--panel-muted); }
+.case-hero { position: relative; overflow: hidden; background: var(--panel-deep); border: 1px solid var(--panel-line); }
 .case-hero video { display: block; width: 100%; height: auto; }
 .case-hero img { object-fit: contain; }
 .case-chip {
@@ -939,17 +953,17 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .case-facts { padding-block: 40px 20px; }
 /* problem → built → result as a three-stage pipeline. `.home .card` sets
    flex-column, so the grid needs the same specificity plus one. */
-.home .card.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; counter-reset: stage; }
-.trio-col { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 24px 26px 26px; border-top: 3px solid var(--stage, var(--primary)); counter-increment: stage; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.trio-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 22px 28px 24px; }
+.trio-col:first-child { padding-left: 0; }
+.trio-col:last-child { padding-right: 0; }
+.trio-col + .trio-col { border-left: 1px solid var(--border); }
 .trio-col:nth-child(1) { --stage: var(--nC); }
 .trio-col:nth-child(2) { --stage: var(--nA); }
 .trio-col:nth-child(3) { --stage: var(--nG); }
-.trio-col + .trio-col { border-left: 1px solid var(--border); }
-/* the arrow from one stage to the next, sitting on the divider */
-.trio-col + .trio-col::before { content: "→"; position: absolute; left: -0.62em; top: 22px; padding: 2px 0; background: var(--surface); color: var(--muted); font: 500 15px var(--mono); }
-.trio-label { color: var(--stage); font-weight: 600; }
-.trio-label::before { content: counter(stage, decimal-leading-zero) " · "; color: var(--muted); font-weight: 500; }
-.trio .rich { font-size: 16px; line-height: 1.6; color: var(--soft); }
+.trio-label { color: var(--stage); font-size: 13px; text-transform: lowercase; }
+.trio-col:not(:last-child) .trio-label::after { content: " →"; }
+.trio .rich { font-size: 15.5px; line-height: 1.7; color: var(--soft); }
 .trio .rich p { margin: 0; }
 .case-body { padding-block: 56px 20px; }
 .prose { color: var(--soft); }
@@ -988,10 +1002,9 @@ a.card:hover .prev.readme::after { opacity: 1; }
 
 @container (max-width: 980px) {
   .home .work-plate { grid-template-columns: minmax(0, 1fr); }
-  .home .card.trio { grid-template-columns: minmax(0, 1fr); }
-  .trio-col { border-top: 0; border-left: 3px solid var(--stage, var(--primary)); padding: 18px 20px; }
-  .trio-col + .trio-col { border-left: 3px solid var(--stage); border-top: 1px solid var(--border); }
-  .trio-col + .trio-col::before { content: none; }
+  .trio { grid-template-columns: minmax(0, 1fr); }
+  .trio-col, .trio-col:first-child, .trio-col:last-child { padding: 18px 0; }
+  .trio-col + .trio-col { border-left: 0; border-top: 1px solid var(--border); }
 }
 @container (max-width: 900px) {
   .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1258,7 +1271,13 @@ button.cite { cursor: pointer; }
 
 
 @container (max-width: 900px) {
-  .case-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .case-panes { grid-template-columns: minmax(0, 1fr); }
+  .case-intro.case-pane { border-right: 0; border-bottom: 1px solid var(--panel-line); }
+}
+@container (max-width: 640px) {
+  .case-fig.wrap { padding-inline: 0; }
+  .case-win { border-inline: 0; }
+  .case-tabs .case-tab:not(.on), .case-tabs-r { display: none; }
 }
 
 /* ---------------- audit round: finder, 404, a11y, touch ---------------- */
@@ -1308,7 +1327,6 @@ html:has(.pagebar) .tmux .progress,
 html:has(.pagebar) .dock-pct { display: none; }
 
 /* Case front matter: a planned value gets a small tag, not an ellipsis. */
-.case-front .planned dd::after { content: none; }
 .fm-planned { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px dashed var(--border); color: var(--muted); font-size: 11.5px; line-height: 1.6; vertical-align: 1px; }
 
 /* Phone: the hero caption's cards open below the caption, full width. */

@@ -139,6 +139,11 @@ export function PhoneBar({ text }: { text: SiteText }) {
           <span>{l.label}</span>
         </Link>
       ))}
+      <button type="button" className="mbar-find" onClick={openPalette} aria-label={text.palette_open_aria}>
+        <span className="mbar-mark" aria-hidden="true" />
+        <b aria-hidden="true">/</b>
+        <span aria-hidden="true">{text.nav_search}</span>
+      </button>
     </nav>
   );
 }

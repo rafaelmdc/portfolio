@@ -50,59 +50,70 @@ export default function ProjectView({
   return (
     <main className="home case">
       <header className="wrap case-head">
-        <div className="case-intro">
-          <p className="case-nav">
-            <Link href="/portfolio" className="case-back">[ {t.case_back} ]</Link>
-            <Link href="/portfolio" className="prompt">
-              {fill(t.case_cmd, { slug })}
-            </Link>
-          </p>
-          <Typed as="h1" className="t-hero case-title" text={project.title} />
-          {project.subtitle ? <p className="t-lede case-lede">{project.subtitle}</p> : null}
-        </div>
-        {front.length ? (
-          // README front matter: every fact about the project in one key: value list.
-          <dl className="case-front">
-            {front.map(([k, v, planned], i) => (
-              <div key={`${k}-${i}`} className={planned ? "planned" : undefined}>
-                <dt>{k}</dt>
-                <dd>
-                  {v}
-                  {planned && t.case_planned ? <span className="fm-planned">{t.case_planned}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        <p className="case-nav">
+          <Link href="/portfolio" className="case-back">[ {t.case_back} ]</Link>
+          <Link href="/portfolio" className="prompt">
+            {fill(t.case_cmd, { slug })}
+          </Link>
+        </p>
       </header>
 
-      <section className="wrap w-mid case-fig">
-        <figure>
-          <ViewTransition name={`cover-${slug}`}>
-            <div className="case-hero">
-              {video?.url ? (
-                <CoverVideo src={video.url} mime={video.mime} poster={cover?.url} label={cover?.alt || project.title} />
-              ) : (
-                <AsciiImage
-                  src={cover?.url}
-                  lqip={project.cover_lqip?.url}
-                  alt={cover?.alt || project.title}
-                  width={cover?.width || 1600}
-                  height={cover?.height || 1000}
-                />
-              )}
-              {video?.url && project.cover_video_label ? (
-                <span className="case-chip">▶ {project.cover_video_label}</span>
+      {/* The README and the cover side by side, as two panes of one tmux window. */}
+      <section className="wrap case-fig">
+        <div className="win case-win">
+          <div className="case-tabs" aria-hidden="true">
+            <span className="case-sess">{slug}</span>
+            <span className="case-tab on">0:{t.case_tab_readme}*</span>
+            <span className="case-tab">1:{t.case_tab_figure}</span>
+            {project.status ? <span className="case-tabs-r">{project.status}</span> : null}
+          </div>
+          <div className="case-panes">
+            <div className="case-pane case-intro">
+              <Typed as="h1" className="t-hero case-title" text={project.title} />
+              {project.subtitle ? <p className="t-lede case-lede">{project.subtitle}</p> : null}
+              {front.length ? (
+                // README front matter: every fact about the project in one key: value list.
+                <dl className="case-front">
+                  {front.map(([k, v, planned], i) => (
+                    <div key={`${k}-${i}`} className={planned ? "planned" : undefined}>
+                      <dt>{k}</dt>
+                      <dd>
+                        {v}
+                        {planned && t.case_planned ? <span className="fm-planned">{t.case_planned}</span> : null}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               ) : null}
             </div>
-          </ViewTransition>
-          {project.card_caption ? <figcaption className="meta">{project.card_caption}</figcaption> : null}
-        </figure>
+            <figure className="case-pane case-figure">
+              <ViewTransition name={`cover-${slug}`}>
+                <div className="case-hero">
+                  {video?.url ? (
+                    <CoverVideo src={video.url} mime={video.mime} poster={cover?.url} label={cover?.alt || project.title} />
+                  ) : (
+                    <AsciiImage
+                      src={cover?.url}
+                      lqip={project.cover_lqip?.url}
+                      alt={cover?.alt || project.title}
+                      width={cover?.width || 1600}
+                      height={cover?.height || 1000}
+                    />
+                  )}
+                  {video?.url && project.cover_video_label ? (
+                    <span className="case-chip">▶ {project.cover_video_label}</span>
+                  ) : null}
+                </div>
+              </ViewTransition>
+              {project.card_caption ? <figcaption className="meta">{project.card_caption}</figcaption> : null}
+            </figure>
+          </div>
+        </div>
       </section>
 
       {facts ? (
         <section className="wrap case-facts">
-          <div className="trio card">
+          <div className="trio">
             <Fact label={t.case_problem} html={project.problem} />
             <Fact label={t.case_built} html={project.approach} />
             <Fact label={t.case_outcome} html={project.outcome} />
