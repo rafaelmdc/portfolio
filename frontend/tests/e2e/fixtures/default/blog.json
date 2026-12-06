@@ -199,7 +199,16 @@
     "hero_lqip": null,
     "hero_caption": "",
     "featured": false,
-    "body": [],
+    "body": [
+      {
+        "type": "paragraph",
+        "id": "p-polyq-intro",
+        "value": {
+          "text": "<p>Choose how to handle interruptions before comparing repeat counts.</p>",
+          "alignment": "left"
+        }
+      }
+    ],
     "kind": "til",
     "notes": [],
     "related_project": null

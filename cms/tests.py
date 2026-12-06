@@ -178,6 +178,19 @@ class TerminalFieldsTests(WagtailPageTestCase):
             section["inner"][0]["value"]["caption"], "Fig. 2 · contracts become edges"
         )
 
+    def test_project_features_are_available_to_the_frontend(self):
+        features = {
+            "title": "Features",
+            "items": [
+                {"title": "Inspect decisions", "description": "Open the saved decision history."},
+                {"title": "Export a pipeline", "description": "Download Nextflow source."},
+            ],
+        }
+        project = self.project(body=[("features", features)])
+        block, = self.api(project)["body"]
+        self.assertEqual(block["type"], "features")
+        self.assertEqual(block["value"], features)
+
     def test_content_sync_round_trips_new_fields(self):
         video = make_doc("loop.mp4")
         project = self.project(

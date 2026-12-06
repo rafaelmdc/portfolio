@@ -156,6 +156,38 @@ test('case hero plays the loop, muted, with the image as poster and the label', 
   await expect(page.locator('.case-hero')).toContainText('0:40 · building RNA-seq counts');
 });
 
+test('case study body and links align with the summary', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const summary = page.locator('.case-facts');
+  await expect(summary).toBeVisible();
+  const bounds = (await summary.boundingBox())!;
+  for (const selector of ['.case-body', '.case-end']) {
+    const section = page.locator(selector);
+    await expect(section).toBeVisible();
+    const box = (await section.boundingBox())!;
+    expect(box.x).toBeCloseTo(bounds.x);
+    expect(box.width).toBeCloseTo(bounds.width);
+  }
+});
+
+test('project features display as two columns on desktop and stack on phones', async ({ page }, info) => {
+  await page.goto('/portfolio/comeni');
+  const features = page.getByRole('region', { name: 'Features' });
+  const items = features.getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText('Open the saved decision history.');
+  await expect(items.last()).toContainText('Download Nextflow source.');
+  const first = (await items.first().boundingBox())!;
+  const second = (await items.last().boundingBox())!;
+  if (info.project.name === 'phone') {
+    expect(second.x).toBeCloseTo(first.x);
+    expect(second.y).toBeGreaterThan(first.y);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.y).toBeCloseTo(first.y);
+  }
+});
+
 test('case hero falls back without video', async ({ page }) => {
   await page.goto('/portfolio/cladewright');
   await expect(page.locator('.case-hero video')).toHaveCount(0);
