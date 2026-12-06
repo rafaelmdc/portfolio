@@ -13,7 +13,7 @@
     "test:visual": "PW_VISUAL=1 playwright test --grep @visual --project=desktop --project=phone"
   },
   "dependencies": {
-    "next": "16.2.11",
+    "next": "16.4.5",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
