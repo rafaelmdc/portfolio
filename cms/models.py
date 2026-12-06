@@ -438,6 +438,27 @@ class BodyStream(blocks.StreamBlock):
         required = False
 
 
+class FeatureItemBlock(blocks.StructBlock):
+    title = blocks.CharBlock(max_length=80)
+    description = blocks.TextBlock(rows=3, max_length=280)
+
+    class Meta:
+        label = "Feature"
+
+
+class FeaturesBlock(blocks.StructBlock):
+    title = blocks.CharBlock(max_length=80, default="Features")
+    items = blocks.ListBlock(FeatureItemBlock(), min_num=1)
+
+    class Meta:
+        icon = "list-ul"
+        label = "Features"
+
+
+class ProjectBodyStream(BodyStream):
+    features = FeaturesBlock()
+
+
 # =============================================================================
 # Blog
 # =============================================================================
@@ -802,9 +823,8 @@ class PortfolioProjectPage(HeadlessMixin, Page):
 
     tags = ClusterTaggableManager(through=PortfolioPageTag, blank=True)
 
-    # ✅ Upgraded: same body capabilities as BlogPage
     body = StreamField(
-        BodyStream(),
+        ProjectBodyStream(),
         blank=True,
         use_json_field=True,
     )

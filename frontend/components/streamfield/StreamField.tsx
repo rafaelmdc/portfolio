@@ -164,6 +164,24 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       const h = b.value === "lg" ? "h-16" : b.value === "sm" ? "h-4" : "h-9";
       return <div className={h} />;
     }
+    case "features": {
+      const items = (v.items as { title: string; description: string }[]) || [];
+      if (!items.length) return null;
+      const headingId = `h-${b.id}`;
+      return (
+        <section className="project-features" aria-labelledby={headingId}>
+          <h2 id={headingId}>{v.title as string}</h2>
+          <ul className="project-feature-grid" role="list">
+            {items.map((item, index) => (
+              <li key={index}>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
     case "gallery": {
       const images = (v.images as ImageRendition[]) || [];
       return (

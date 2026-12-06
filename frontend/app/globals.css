@@ -978,6 +978,19 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .prose figure { margin: 2em 0; }
 .code-fig > div { margin-bottom: 10px; }
 .case-body .code-fig figcaption { margin-top: 0; }
+.project-features { margin-block: 36px; }
+.project-feature-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
+  margin: 0; padding: 0; list-style: none;
+  border: 1px solid var(--border); background: var(--border);
+}
+.project-feature-grid li { padding: clamp(16px, 2.8vw, 28px); background: var(--surface); overflow-wrap: anywhere; }
+.project-feature-grid li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.project-feature-grid h3 { margin: 0 0 6px; color: var(--primary); font-size: 16px; }
+.prose .project-feature-grid p { margin: 0; font-size: 14px; line-height: 1.65; }
+@container (max-width: 640px) {
+  .project-feature-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* technical section toggle */
 .case-body .tech, .tech { overflow: hidden; margin-block: 28px; }

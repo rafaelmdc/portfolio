@@ -59,6 +59,17 @@
     "github_url": "https://github.com/example/comeni",
     "body": [
       {
+        "type": "features",
+        "id": "b-features",
+        "value": {
+          "title": "Features",
+          "items": [
+            { "title": "Inspect decisions", "description": "Open the saved decision history." },
+            { "title": "Export a pipeline", "description": "Download Nextflow source." }
+          ]
+        }
+      },
+      {
         "type": "paragraph",
         "id": "b-intro",
         "value": {

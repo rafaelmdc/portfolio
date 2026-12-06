@@ -170,6 +170,24 @@ test('case study body and links align with the summary', async ({ page }) => {
   }
 });
 
+test('project features display as two columns on desktop and stack on phones', async ({ page }, info) => {
+  await page.goto('/portfolio/comeni');
+  const features = page.getByRole('region', { name: 'Features' });
+  const items = features.getByRole('listitem');
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText('Open the saved decision history.');
+  await expect(items.last()).toContainText('Download Nextflow source.');
+  const first = (await items.first().boundingBox())!;
+  const second = (await items.last().boundingBox())!;
+  if (info.project.name === 'phone') {
+    expect(second.x).toBeCloseTo(first.x);
+    expect(second.y).toBeGreaterThan(first.y);
+  } else {
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.y).toBeCloseTo(first.y);
+  }
+});
+
 test('case hero falls back without video', async ({ page }) => {
   await page.goto('/portfolio/cladewright');
   await expect(page.locator('.case-hero video')).toHaveCount(0);
