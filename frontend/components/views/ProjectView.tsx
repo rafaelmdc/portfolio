@@ -122,7 +122,7 @@ export default function ProjectView({
       ) : null}
 
       {project.body.length > 0 ? (
-        <section className="wrap w-narrow case-body">
+        <section className="wrap case-body">
           <article className="prose">
             <StreamField blocks={project.body} text={t} />
           </article>
@@ -130,7 +130,7 @@ export default function ProjectView({
       ) : null}
 
       {project.github_url || project.external_url ? (
-      <section className="wrap w-narrow case-end">
+      <section className="wrap case-end">
         <div className="case-cmds">
           {project.github_url ? (
             <a className="btn" href={project.github_url} target="_blank" rel="noopener noreferrer">

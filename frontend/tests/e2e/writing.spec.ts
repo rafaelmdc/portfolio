@@ -172,6 +172,17 @@ test('phone shows the footnotes section, desktop shows sidenotes', async ({ page
   }
 });
 
+test('a post without sidenotes fills the article grid', async ({ page }) => {
+  await page.goto('/blog/counting-polyq-tracts-without-fooling-yourself');
+  await expect(page.locator('.post-notes')).toHaveCount(0);
+  const article = page.locator('.post-body');
+  await expect(article).toBeVisible();
+  const grid = (await page.locator('.post-main .doc').boundingBox())!;
+  const box = (await article.boundingBox())!;
+  expect(box.x).toBeCloseTo(grid.x);
+  expect(box.width).toBeCloseTo(grid.width);
+});
+
 test('hovering or focusing a reference lights its note', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'sidenote highlight is a desktop feature');
   await page.goto(`/blog/${FIRST}`);

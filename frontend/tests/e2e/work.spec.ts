@@ -156,6 +156,20 @@ test('case hero plays the loop, muted, with the image as poster and the label', 
   await expect(page.locator('.case-hero')).toContainText('0:40 · building RNA-seq counts');
 });
 
+test('case study body and links align with the summary', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const summary = page.locator('.case-facts');
+  await expect(summary).toBeVisible();
+  const bounds = (await summary.boundingBox())!;
+  for (const selector of ['.case-body', '.case-end']) {
+    const section = page.locator(selector);
+    await expect(section).toBeVisible();
+    const box = (await section.boundingBox())!;
+    expect(box.x).toBeCloseTo(bounds.x);
+    expect(box.width).toBeCloseTo(bounds.width);
+  }
+});
+
 test('case hero falls back without video', async ({ page }) => {
   await page.goto('/portfolio/cladewright');
   await expect(page.locator('.case-hero video')).toHaveCount(0);

@@ -1096,6 +1096,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .post-main { padding-bottom: 56px; }
 .post-body { max-width: 800px; }
+.post-body:only-child { grid-column: 1 / -1; max-width: none; }
 .post-hero { margin: 0 0 2em; }
 .post-hero > .ascii-img { border: 1px solid var(--border); }
 .doc > .post-notes { display: flex; flex-direction: column; gap: 26px; padding-top: 120px; }
