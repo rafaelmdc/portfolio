@@ -14,6 +14,7 @@ from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
+    TIMELINE_ORDERING,
     Education, Experience, Publication,
     Grant, Award, Language, Skill, SkillGroup, UsesCategory,
 )
@@ -26,7 +27,7 @@ class ExperienceViewSet(SnippetViewSet):
     menu_label = "Experience"
     list_display = ("role", "company", "start_year", "end_year", "order")
     search_fields = ("role", "company", "blurb")
-    ordering = ("-start_year", "-start_month", "order")
+    ordering = TIMELINE_ORDERING
 
 
 class EducationViewSet(SnippetViewSet):
@@ -35,7 +36,7 @@ class EducationViewSet(SnippetViewSet):
     menu_label = "Education"
     list_display = ("title", "institution", "start_year", "end_year", "order")
     search_fields = ("title", "institution", "blurb")
-    ordering = ("-start_year", "-start_month", "order")
+    ordering = TIMELINE_ORDERING
 
 
 class PublicationViewSet(SnippetViewSet):
@@ -72,7 +73,7 @@ class GrantViewSet(SnippetViewSet):
     menu_label = "Grants"
     list_display = ("title", "funder", "role", "amount", "start_year", "end_year", "order")
     search_fields = ("title", "funder", "description")
-    ordering = ("-start_year", "order")
+    ordering = TIMELINE_ORDERING
 
 
 class AwardViewSet(SnippetViewSet):

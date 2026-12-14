@@ -21,12 +21,13 @@ from django.utils import timezone
 from wagtail.documents import get_document_model
 
 from .models import (
+    TIMELINE_ORDERING,
     Education, Experience, Skill, Publication, Grant, Award, Language,
     SiteContent, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
 
 # Newest first, as on the site; Order only breaks ties.
-TIMELINE_ORDER = ("-start_year", "-start_month", "order", "id")
+TIMELINE_ORDER = TIMELINE_ORDERING
 
 logger = logging.getLogger(__name__)
 

@@ -11,6 +11,12 @@ describe("work filters", () => {
   it("orders chips by count, ties by first appearance, and skips blanks", () => {
     expect(categoryChips(list)).toEqual(["genomes", "tools", "outreach"]);
   });
+  it("follows the CMS's dragged category order when the API sends it", () => {
+    const q = (slug: string, category: string, category_order: number) =>
+      ({ ...p(slug, category), category_order }) as unknown as ProjectListItem;
+    const ordered = [q("a", "Genomes", 2), q("b", "Tools", 0), q("e", "Genomes", 2), q("f", "Outreach", 1)];
+    expect(categoryChips(ordered)).toEqual(["tools", "outreach", "genomes"]);
+  });
   it("normalises the category", () => {
     expect(catKey(" Genomes ")).toBe("genomes");
     expect(catKey(undefined)).toBe("");

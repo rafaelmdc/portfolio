@@ -301,6 +301,21 @@ class BundleImportLengthTests(TestCase):
             load_bundle(data)
         self.assertFalse(PortfolioProjectPage.objects.exists())  # nothing half-imported
 
+    def test_long_category_names_the_page_and_field(self):
+        from wagtail.models import Page
+
+        from cms.content_bundle import load_bundle
+        from cms.models import PortfolioIndexPage, PortfolioProjectPage
+
+        Page.get_first_root_node().add_child(instance=PortfolioIndexPage(title="Work", slug="work-c"))
+        data = self._zip({
+            "a-ok": {"type": "portfolio", "title": "A", "slug": "a-ok", "category": "Tools"},
+            "b-long": {"type": "portfolio", "title": "B", "slug": "b-long", "category": "y" * 45},
+        })
+        with self.assertRaisesMessage(ValueError, "pages/portfolio/b-long.json: 'category' is 45 characters; the limit is 40"):
+            load_bundle(data)
+        self.assertFalse(PortfolioProjectPage.objects.exists())
+
 
 class WagtailSetupTests(WagtailPageTestCase):
     """Fifth audit, against Wagtail's own guidance."""
@@ -479,7 +494,19 @@ class LinkBlockTests(WagtailPageTestCase):
         post = self.blog_index.add_child(instance=BlogPage(title="P", slug="p-link", body=[
             ("button", {"text": "Go", "page": proj, "url": "", "variant": "primary"})]))
         data = page_to_dict(post, "blog")
-        self.assertEqual(data["body"][0]["value"]["page"], {"slug": "comeni"})
+        self.assertEqual(data["body"][0]["value"]["page"],
+                         {"slug": "comeni", "type": "cms.portfolioprojectpage"})
+
+    def test_a_page_link_finds_the_right_page_when_two_share_a_slug(self):
+        from cms.content_sync import RefResolver
+
+        twin = self.blog_index.add_child(instance=BlogPage(title="Twin", slug="comeni",
+                                                           date=datetime.date(2024, 1, 1)))
+        proj = self.project()  # made after the post, so a slug alone finds the post
+        resolve = RefResolver("import", warn=lambda m: None).page
+        self.assertEqual(resolve({"slug": "comeni", "type": "cms.portfolioprojectpage"}), proj.pk)
+        self.assertEqual(resolve({"slug": "comeni", "type": "cms.blogpage"}), twin.pk)
+        self.assertEqual(resolve({"slug": "comeni"}), twin.pk)  # older bundles: first by slug
 
 
 class CategoryAndTechTests(WagtailPageTestCase):
@@ -505,6 +532,20 @@ class CategoryAndTechTests(WagtailPageTestCase):
         item = UsesItem.objects.create(category=cat, name="Python", sort_order=0)
         UsesItem.projects.through.objects.create(usesitem=item, portfolioprojectpage=proj)
         self.assertEqual(proj.tech_list, ["Python", "Celery"])  # no duplicate python
+
+    def test_reimporting_fewer_tech_names_drops_their_chips(self):
+        from main.models import UsesCategory, UsesItem
+
+        cat = UsesCategory.objects.create(heading="Tools")
+        UsesItem.objects.create(category=cat, name="Python", sort_order=0)
+        UsesItem.objects.create(category=cat, name="Docker", sort_order=1)
+        proj = self.project(slug="re-imp", title="R")
+        for stack, chips in [("Python, Docker, Rust", ["Python", "Docker", "Rust"]),
+                             ("Python", ["Python"])]:
+            upsert_page({"type": "portfolio", "title": "R", "slug": "re-imp", "tech_stack": stack},
+                        publish=True, warn=lambda m: None)
+            proj.refresh_from_db()
+            self.assertEqual(proj.tech_list, chips)
 
 
 class ProjectMigrationTests(TransactionTestCase):

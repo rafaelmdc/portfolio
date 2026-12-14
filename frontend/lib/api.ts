@@ -64,7 +64,7 @@ const BLOG_DETAIL_FIELDS =
   "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project,seo_title,search_description";
 const PROJECT_FIELDS =
   "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names," +
-  "kind,category,status,flagship,end_date,card_caption";
+  "kind,category,category_order,status,flagship,end_date,card_caption";
 const PROJECT_DETAIL_FIELDS =
   "subtitle,date,result_metric,tech_list,problem,approach,outcome," +
   "cover_image,cover_lqip,external_url,github_url,tag_names,body," +

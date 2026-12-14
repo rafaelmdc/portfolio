@@ -205,6 +205,8 @@ export type ProjectListItem = {
   tag_names: string[];
   kind?: string;
   category?: string;
+  /** The category's place in the CMS's dragged order (null: no category). */
+  category_order?: number | null;
   status?: string;
   flagship?: boolean;
   end_date?: string | null;

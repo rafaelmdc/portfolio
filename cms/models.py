@@ -783,18 +783,29 @@ class ProjectCategory(DragOrder):
 
 
 def link_tech_to_uses(page, names):
-    """Link `page` to the /uses items named in `names` (case ignored). Returns
-    the names with no /uses item, in order."""
+    """Make `page`'s /uses links exactly the /uses items named in `names`
+    (case ignored): a name dropped from a re-imported bundle drops its chip.
+    Returns the names with no /uses item, in order."""
+    from main import revalidate
     from main.models import UsesItem
 
     through = UsesItem.projects.through
-    left = []
+    left, wanted = [], set()
     for name in names:
         item = UsesItem.objects.filter(name__iexact=name).order_by("id").first()
         if item is None:
             left.append(name)
         else:
-            through.objects.get_or_create(usesitem_id=item.pk, portfolioprojectpage_id=page.pk)
+            wanted.add(item.pk)
+    current = set(through.objects.filter(portfolioprojectpage_id=page.pk)
+                  .values_list("usesitem_id", flat=True))
+    if wanted != current:
+        through.objects.filter(portfolioprojectpage_id=page.pk).exclude(usesitem_id__in=wanted).delete()
+        through.objects.bulk_create([through(usesitem_id=pk, portfolioprojectpage_id=page.pk)
+                                     for pk in wanted - current])
+        # These rows change /uses and the live chips at once (they are not
+        # part of the page's draft), so the site refreshes like any edit.
+        revalidate.schedule()
     return left
 
 
@@ -995,6 +1006,12 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
         return [t.name for t in self.tags.all()]
 
     @property
+    def category_order(self):
+        """Where the category sits in Settings → Project categories, so /work
+        shows its chips in the order they were dragged into."""
+        return self.category.order if self.category_id else None
+
+    @property
     def tech_list(self):
         """The tech chips: the /uses items that list this project, in /uses
         order, then Other tech."""
@@ -1016,6 +1033,7 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
         APIField("end_date"),
         APIField("kind"),
         APIField("category", serializer=_CategoryField()),
+        APIField("category_order"),
         APIField("status"),
         APIField("status_note"),
         APIField("role"),

@@ -1,6 +1,15 @@
 # main/models.py
 from django import forms
 from django.db import models
+
+# Newest first, as on the site: a year with no month sorts after its dated
+# entries (the site reads it as January; Postgres would put NULL first).
+TIMELINE_ORDERING = [
+    models.F("start_year").desc(nulls_last=True),
+    models.F("start_month").desc(nulls_last=True),
+    "order",
+    "id",
+]
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 
@@ -166,7 +175,7 @@ class Education(SpanMixin, TieBreak):
     )
 
     class Meta:
-        ordering = ["-start_year", "-start_month", "order", "id"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Education"
         verbose_name_plural = "Education entries"
 
@@ -199,7 +208,7 @@ class Experience(SpanMixin, TieBreak, ClusterableModel):
     )
 
     class Meta:
-        ordering = ["-start_year", "-start_month", "order", "id"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Experience"
         verbose_name_plural = "Experience entries"
 
@@ -263,7 +272,7 @@ class Grant(SpanMixin, TieBreak):
         help_text="Set by the ORCID sync; it matches this entry on the next sync.")
 
     class Meta:
-        ordering = ["-start_year", "-start_month", "order", "id"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Grant"
         verbose_name_plural = "Grants"
 

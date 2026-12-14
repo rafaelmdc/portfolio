@@ -87,14 +87,25 @@ class RefResolver:
         return self._to_pk(self._documents, "document", value)
 
     def page(self, value):
-        """A page chooser in a block: {"slug": ...} in files, a pk in the DB."""
+        """A page chooser in a block: {"slug", "type"} in files, a pk in the
+        DB. Slugs are only unique among siblings (a post and a project can
+        share one), so the type picks between them; a file without it (older
+        bundles) takes the first page with that slug."""
         if value is None:
             return None
         if self.direction == "export":
-            page = Page.objects.filter(pk=value).first()
-            return {"slug": page.slug} if page else None
+            page = Page.objects.filter(pk=value).select_related("content_type").first()
+            if page is None:
+                return None
+            ct = page.content_type
+            return {"slug": page.slug, "type": f"{ct.app_label}.{ct.model}"}
         slug = value.get("slug") if isinstance(value, dict) else None
-        page = Page.objects.filter(slug=slug).order_by("pk").first() if slug else None
+        pages = Page.objects.filter(slug=slug).order_by("pk")
+        kind = value.get("type") if isinstance(value, dict) else None
+        if kind and "." in kind:
+            app_label, model = kind.lower().split(".", 1)
+            pages = pages.filter(content_type__app_label=app_label, content_type__model=model)
+        page = pages.first() if slug else None
         if slug and page is None:
             self.warn(f"page {slug!r} not found; the link imports empty")
         return page.pk if page else None
@@ -337,6 +348,17 @@ def validate_page_data(data):
             raise ValueError(
                 f"{key!r} is {len(value)} characters; the limit is {limit} "
                 f"(shorten it by {len(value) - limit})"
+            )
+    # The category is a link to a named category now, so the loop above
+    # can't see its length: check the name it would create.
+    if page_type == "portfolio" and isinstance(data.get("category"), str):
+        from cms.models import ProjectCategory
+
+        name, limit = data["category"].strip(), ProjectCategory._meta.get_field("name").max_length
+        if len(name) > limit:
+            raise ValueError(
+                f"'category' is {len(name)} characters; the limit is {limit} "
+                f"(shorten it by {len(name) - limit})"
             )
     return page_type
 

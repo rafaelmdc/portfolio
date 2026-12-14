@@ -9,15 +9,23 @@ export const kebab = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/
 /** `PAARTA_PAASTA`: the FASTA id of a project, from its slug. */
 export const fastaId = (p: ProjectListItem): string => p.meta.slug.replace(/-/g, "_").toUpperCase();
 
-/** Distinct categories, the most projects first (ties keep the list's order).
-    Projects without a category are in no chip: they only show under `--all`. */
+/** Distinct categories, in the order they are dragged into in the CMS
+    (Settings → Project categories); without that order, the most projects
+    first (ties keep the list's order). Projects without a category are in no
+    chip: they only show under `--all`. */
 export function categoryChips(projects: ProjectListItem[]): string[] {
   const count = new Map<string, number>();
+  const order = new Map<string, number>();
   for (const p of projects) {
     const k = catKey(p.category);
-    if (k) count.set(k, (count.get(k) ?? 0) + 1);
+    if (!k) continue;
+    count.set(k, (count.get(k) ?? 0) + 1);
+    if (typeof p.category_order === "number") order.set(k, p.category_order);
   }
-  return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const at = (k: string) => order.get(k) ?? Infinity;
+  return [...count.entries()]
+    .sort((a, b) => at(a[0]) - at(b[0]) || b[1] - a[1])
+    .map(([k]) => k);
 }
 
 /** The filter to apply for a `?category=` value: an unknown one means all (""). */

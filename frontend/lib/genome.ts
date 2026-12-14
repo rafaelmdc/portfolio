@@ -10,6 +10,9 @@ export type Feature = {
   info: string;
   start: number;
   end: number | null;
+  /** The year the label prints as the end: a span ending in December ends
+      at year + 1 on the axis but still reads "…–2022". */
+  endYear?: number;
   href?: string;
 };
 
@@ -155,6 +158,7 @@ export function buildTracks(
         info: dot(e.title, e.institution),
         start: yearMonth(e.start_year, e.start_month),
         end: e.end_year === null ? null : endOf(e.end_year, e.end_month),
+        endYear: e.end_year ?? undefined,
       })),
     },
     {
@@ -165,6 +169,7 @@ export function buildTracks(
         info: dot(e.role, e.company),
         start: yearMonth(e.start_year, e.start_month),
         end: e.end_year === null ? null : endOf(e.end_year, e.end_month),
+        endYear: e.end_year ?? undefined,
       })),
     },
     {
@@ -194,6 +199,6 @@ export const spanLabel = (f: Feature, present: string = TEXT_DEFAULTS.genome_pre
   const a = Math.floor(f.start);
   if (f.end === f.start) return String(a);
   if (f.end == null) return `${a}–${present}`;
-  const b = Math.floor(f.end);
+  const b = Math.max(f.endYear ?? Math.floor(f.end), a);
   return a === b ? String(a) : `${a}–${b}`;
 };
