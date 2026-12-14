@@ -30,7 +30,7 @@ from wagtail.models import Collection, Page, Site
 
 from cms.content_bundle import load_bundle
 from cms.models import (
-    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage,
+    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage, ProjectCategory,
 )
 from main.management.commands.seed_demo import seed_real_cv
 from main.models import (
@@ -149,15 +149,15 @@ POSTS = [
         notes=["A registry is a service; a pipeline is a recipe.", "Pin digests, not tags."],
         related="comeni",
         body=[
-            ("paragraph", {"text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>", "alignment": "left"}),
-            ("paragraph", {"text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>", "alignment": "left"}),
-            ("heading", {"text": "A pipeline is a set of decisions", "level": "h2"}),
-            ("paragraph", {"text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>"}),
+            ("paragraph", {"text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>"}),
+            ("heading", {"text": "A pipeline is a set of decisions"}),
+            ("paragraph", {"text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>"}),
             ("code", {"title": "", "language": "text", "style": "terminal", "caption": "The same workflow, with every edge annotated by the rule that chose it.", "code": "$ jq '.steps[] | {tool, because}' decisions.json\n{ \"tool\": \"STAR_ALIGN\", \"because\": \"splice-aware aligner required\" }"}),
             ("callout", {"style": "info", "title": "", "text": "<p>A decision record does not need to be clever. A small JSON file next to main.nf is enough.[^1]</p>"}),
-            ("heading", {"text": "What outlive means in practice", "level": "h2"}),
-            ("paragraph", {"text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2]</p>", "alignment": "left"}),
-            ("quote", "The product is not a screenshot of a graph."),
+            ("heading", {"text": "What outlive means in practice"}),
+            ("paragraph", {"text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2]</p>"}),
+            ("quote", {"text": "The product is not a screenshot of a graph."}),
         ],
     ),
     dict(
@@ -168,7 +168,7 @@ POSTS = [
         tags=["microbiome", "16S"],
         notes=["Cohort metadata was missing in 11 of 33 studies."],
         body=[
-            ("paragraph", {"text": "<p>Reprocessing public 16S cohorts is mostly a metadata exercise. The sequences are fine; the sample sheets are where studies diverge.[^1]</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>Reprocessing public 16S cohorts is mostly a metadata exercise. The sequences are fine; the sample sheets are where studies diverge.[^1]</p>"}),
         ],
     ),
     dict(
@@ -178,7 +178,7 @@ POSTS = [
         intro="A til on polyQ tracts.", card="post-polyq.png",
         tags=["polyQ", "repeats"], notes=[],
         body=[
-            ("paragraph", {"text": "<p>A run of glutamines is not one tract if a single interrupting residue splits it. Decide the interruption rule first, then count.</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>A run of glutamines is not one tract if a single interrupting residue splits it. Decide the interruption rule first, then count.</p>"}),
         ],
     ),
 ]
@@ -333,7 +333,7 @@ class Command(BaseCommand):
     def design_fields(self, spec):
         """Values for the new design fields, as model kwargs."""
         return dict(
-            kind=spec["kind"], category=spec["category"],
+            kind=spec["kind"], category=ProjectCategory.named(spec["category"]),
             status=spec.get("status", ""), status_note=spec.get("status_note", ""),
             role=spec.get("role", ""), card_caption=spec.get("card_caption", ""),
             end_date=spec["end_date"],
@@ -371,7 +371,7 @@ class Command(BaseCommand):
                 page = page.get_latest_revision_as_object()
             values = dict(
                 subtitle=spec["subtitle"], date=spec["date"],
-                tech_stack=spec["tech"], result_metric=spec.get("result_metric", ""),
+                other_tech=spec["tech"], result_metric=spec.get("result_metric", ""),
                 github_url=spec.get("github_url", ""),
                 problem=f"<p>{spec['problem']}</p>",
                 approach=f"<p>{spec['approach']}</p>",
@@ -408,18 +408,18 @@ class Command(BaseCommand):
 
     def comeni_body(self):
         return [
-            ("paragraph", {"text": "<p>I lead the product and technical design.</p>", "alignment": "left"}),
-            ("section", {"background": "none", "title": "The architecture",
+            ("paragraph", {"text": "<p>I lead the product and technical design.</p>"}),
+            ("section", {"title": "The architecture",
                          "summary": "Mendel, Wiener and the registry, for readers who want the internals.",
                          "collapsed": True, "inner": [
-                ("paragraph", {"text": "<p>I split construction from execution.</p>", "alignment": "left"}),
+                ("paragraph", {"text": "<p>I split construction from execution.</p>"}),
                 ("code", {"title": "", "language": "bash", "style": "terminal",
                           "caption": "Fig. 2 · contracts become edges",
                           "code": "comeni resolve goals/rnaseq-counts.yaml --registry ./registry"}),
             ]}),
-            ("section", {"background": "none", "title": "Current status", "summary": "",
+            ("section", {"title": "Current status", "summary": "",
                          "collapsed": False, "inner": [
-                ("paragraph", {"text": "<p>COMENI is alpha, pre-MVP software.</p>", "alignment": "left"}),
+                ("paragraph", {"text": "<p>COMENI is alpha, pre-MVP software.</p>"}),
             ]}),
         ]
 

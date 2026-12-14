@@ -239,7 +239,7 @@ class SiteTextTests(TestCase):
 
         user = get_user_model().objects.create_superuser("a", "a@example.com", "pw")
         self.client.force_login(user)
-        url = "/cms/settings/main/sitetext/"
+        url = "/cms/site-text/"
         res = self.client.get(url, follow=True)
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "home_work_title")
@@ -515,7 +515,7 @@ class SkillGroupsMigrationTests(TransactionTestCase):
 
     def tearDown(self):
         executor = MigrationExecutor(connection)
-        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"])
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] in ("main", "cms")])
 
     def test_existing_skills_keep_their_group(self):
         old = self._migrate(self.before)
@@ -728,7 +728,7 @@ class AdminUsabilityTests(TestCase):
         self.project = self.work.add_child(instance=PortfolioProjectPage(title="P", slug="p-u"))
         self.post = self.blog.add_child(instance=BlogPage(
             title="Post", slug="post-u", date=datetime.date(2026, 1, 1),
-            body=[("paragraph", {"text": "<p>" + "word " * 660 + "</p>", "alignment": "left"})],
+            body=[("paragraph", {"text": "<p>" + "word " * 660 + "</p>"})],
         ))
 
     def test_every_editor_loads(self):
@@ -736,7 +736,7 @@ class AdminUsabilityTests(TestCase):
             res = self.client.get(f"/cms/pages/{page.pk}/edit/")
             self.assertEqual(res.status_code, 200, page)
             self.assertNotContains(res, "show_in_menus")
-        for url in ("/cms/settings/main/sitecontent/", "/cms/settings/main/sitetext/",
+        for url in ("/cms/settings/main/sitecontent/", "/cms/site-text/",
                     "/cms/snippets/main/award/add/", "/cms/snippets/main/language/add/"):
             self.assertEqual(self.client.get(url, follow=True).status_code, 200, url)
 
@@ -876,7 +876,7 @@ class DragOrderMigrationTests(TransactionTestCase):
 
     def tearDown(self):
         executor = MigrationExecutor(connection)
-        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"])
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] in ("main", "cms")])
 
     def test_ties_get_distinct_numbers_in_the_same_order(self):
         old = self._migrate([("main", "0050_third_audit")])
@@ -896,3 +896,43 @@ class DragOrderMigrationTests(TransactionTestCase):
         self.assertEqual([(g.slug, g.order) for g in Group.objects.order_by("order")], [("comp", 0), ("bio", 1)])
         self.assertEqual([(s.name, s.order) for s in Skill.objects.order_by("order")],
                          [("Python", 0), ("R", 1), ("PCR", 2)])
+
+
+class SiteTextHistoryTests(TestCase):
+    """Fifth audit: Site text keeps every save in History and can't be deleted."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.client.force_login(get_user_model().objects.create_superuser("h", "h@example.org", "pw"))
+
+    def test_a_save_is_kept_in_history_and_delete_is_refused(self):
+        from django.urls import reverse
+        from wagtail.admin.panels import get_edit_handler
+        from wagtail.test.utils.form_data import nested_form_data, streamfield
+
+        from main.models import SiteText
+
+        st = SiteText.load()
+        edit = reverse("wagtailsnippets_main_sitetext:edit", args=[st.pk])
+        self.assertRedirects(self.client.get("/cms/site-text/"), edit)
+
+        form = get_edit_handler(SiteText).get_form_class()(instance=st)
+        data = {}
+        for name, field in form.fields.items():
+            value = form.initial.get(name, field.initial)
+            if name == "history":
+                continue
+            data[name] = "" if value is None else value
+        data.update(nested_form_data({"history": streamfield([])}))
+        data["hero_eyebrow"] = "Changed"
+        res = self.client.post(edit, data)
+        self.assertEqual(res.status_code, 302, res.content.decode()[:1500] if res.status_code != 302 else "")
+        st.refresh_from_db()
+        self.assertEqual(st.hero_eyebrow, "Changed")
+        self.assertEqual(st.revisions.count(), 1)
+        self.assertEqual(self.client.get(
+            reverse("wagtailsnippets_main_sitetext:history", args=[st.pk])).status_code, 200)
+        self.assertNotEqual(self.client.get(
+            reverse("wagtailsnippets_main_sitetext:delete", args=[st.pk])).status_code, 200)
+        self.assertNotEqual(self.client.get(reverse("wagtailsnippets_main_sitetext:add")).status_code, 200)

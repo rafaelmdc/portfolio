@@ -44,7 +44,7 @@ def refresh_frontend_on_change(sender, raw=False, update_fields=None, **kwargs):
         return
     if sender is SiteContent and update_fields and set(update_fields) <= {"cv_document", "cv_generated_at"}:
         return  # the CV rebuild bookkeeping, nothing on the page changed
-    if sender in _SITE_MODELS or sender is get_image_model():
+    if sender in _SITE_MODELS or sender is get_image_model() or sender._meta.label == "cms.ProjectCategory":
         revalidate.schedule()
 
 

@@ -143,8 +143,8 @@ class Command(BaseCommand):
         proj.subtitle = "A web atlas for exploring homorepeats, codon usage and taxonomy across annotated genomes."
         proj.github_url = "https://github.com/rafaelmdc"
         proj.body = [
-            ("paragraph", {"text": "<p>A web atlas platform for exploring homorepeats, codon usage, taxonomy, provenance, and repeat-length statistics across annotated genomes, powered by pipeline infrastructure.</p>", "alignment": "left"}),
-            ("image", {"image": img, "caption": "Atlas overview", "alignment": "wide", "style": "plain", "width_pct": 100, "radius": "lg", "shadow": "sm", "aspect": "auto"}),
+            ("paragraph", {"text": "<p>A web atlas platform for exploring homorepeats, codon usage, taxonomy, provenance, and repeat-length statistics across annotated genomes, powered by pipeline infrastructure.</p>"}),
+            ("image", {"image": img, "caption": "Atlas overview", "size": "column"}),
         ]
         rev = proj.save_revision()
         rev.publish()
@@ -165,20 +165,19 @@ class Command(BaseCommand):
             reading_time_minutes=4,
             featured=True,
             body=[
-                ("heading", {"level": "h2", "text": "Headings and text"}),
-                ("paragraph", {"text": "<p>This paragraph has <b>bold</b>, <i>italic</i> and a <a href='https://example.com'>link</a>, plus a list:</p><ul><li>One</li><li>Two</li></ul>", "alignment": "left"}),
-                ("quote", "Curiosity leads the way."),
+                ("heading", {"text": "Headings and text"}),
+                ("paragraph", {"text": "<p>This paragraph has <b>bold</b>, <i>italic</i> and a <a href='https://example.com'>link</a>, plus a list:</p><ul><li>One</li><li>Two</li></ul>"}),
+                ("quote", {"text": "Curiosity leads the way."}),
                 ("callout", {"style": "tip", "title": "Tip", "text": "<p>Callouts highlight asides.</p>"}),
                 ("code", {"title": "pipeline.py", "language": "python", "style": "terminal", "code": "def detect_polyq(seq):\n    return seq.count('Q')"}),
-                ("image", {"image": img, "caption": "An inline image", "alignment": "center", "style": "plain", "width_pct": 80, "radius": "lg", "shadow": "sm", "aspect": "auto"}),
-                ("gallery", {"title": "Gallery", "width_pct": 100, "autoplay": True, "images": [img, img]}),
-                ("embed", {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "caption": "A video", "width": "md", "align": "center", "style": "card"}),
+                ("image", {"image": img, "caption": "An inline image", "size": "small"}),
+                ("gallery", {"images": [img, img]}),
+                ("embed", {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "caption": "A video"}),
                 ("button", {"text": "Read the paper", "url": "https://example.com", "variant": "primary"}),
                 ("divider", None),
-                ("spacer", "md"),
-                ("section", {"background": "soft", "inner": [
-                    ("heading", {"level": "h3", "text": "Nested section"}),
-                    ("paragraph", {"text": "<p>Blocks can nest inside a section.</p>", "alignment": "left"}),
+                ("section", {"inner": [
+                    ("heading", {"text": "Nested section"}),
+                    ("paragraph", {"text": "<p>Blocks can nest inside a section.</p>"}),
                 ]}),
                 ("pdfs", {"title": "Downloads", "description": "Supporting files", "documents": [
                     {"document": doc, "label": "Poster", "note": "IJUP 2025", "open_in_new": True},

@@ -72,6 +72,14 @@ def upload(request):
 
 
 @require_admin_access
+def site_text(request):
+    """The Site text menu item: open the one Site text record (made if new)."""
+    from main.models import SiteText
+
+    return redirect(reverse("wagtailsnippets_main_sitetext:edit", args=[SiteText.load().pk]))
+
+
+@require_admin_access
 def find_text(request):
     """Type a word you see on the site; get the Site text / Profile field that
     holds it, with a link to its tab."""
@@ -84,7 +92,7 @@ def find_text(request):
     results = []
     if q:
         # The per-record URL: the bare one redirects and drops ?focus=.
-        base = reverse("wagtailsettings:edit", args=["main", "sitetext", SiteText.load().pk])
+        base = reverse("wagtailsnippets_main_sitetext:edit", args=[SiteText.load().pk])
         for tab, section, name, label, value in search(q):
             results.append({
                 "where": f"Site text → {tab} → {section}", "label": label, "value": value,

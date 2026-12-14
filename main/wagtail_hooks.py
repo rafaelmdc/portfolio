@@ -8,6 +8,8 @@ django-admin config.
 # Skills, skill groups, languages and /uses categories are ordered by dragging
 # rows in their listing (the models' sort_order_field), not by typing a number.
 from wagtail.admin.ui.tables import BooleanColumn
+from wagtail.permission_policies import ModelPermissionPolicy
+from wagtail.permissions import register_permission_policy
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
@@ -15,6 +17,7 @@ from .models import (
     Education, Experience, Publication,
     Grant, Award, Language, Skill, SkillGroup, UsesCategory,
 )
+from .site_text import SiteText
 
 
 class ExperienceViewSet(SnippetViewSet):
@@ -122,3 +125,33 @@ class UsesCategoryViewSet(SnippetViewSet):
 
 
 register_snippet(UsesCategoryViewSet)
+
+
+class SingleRecordPolicy(ModelPermissionPolicy):
+    """One record that is edited, never added, copied or deleted: deleting
+    Site text would reset every word of the site to its default."""
+
+    def user_has_permission(self, user, action):
+        if action in ("add", "delete"):
+            return False
+        return super().user_has_permission(user, action)
+
+    def user_has_permission_for_instance(self, user, action, instance):
+        if action == "delete":
+            return False
+        return super().user_has_permission_for_instance(user, action, instance)
+
+
+register_permission_policy(SiteText, SingleRecordPolicy(SiteText))
+
+
+class SiteTextViewSet(SnippetViewSet):
+    """Site text, with History: the menu item opens the one record."""
+
+    model = SiteText
+    icon = "pilcrow"
+    add_to_admin_menu = False  # the "Site text" menu item (cms) opens it
+    copy_view_enabled = False
+
+
+register_snippet(SiteTextViewSet)

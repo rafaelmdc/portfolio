@@ -14,7 +14,9 @@ from decimal import Decimal
 from django.db import models
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
-from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from django.contrib.contenttypes.fields import GenericRelation
+from wagtail.contrib.settings.models import BaseGenericSetting
+from wagtail.models import RevisionMixin
 from wagtail.fields import StreamField
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
@@ -658,9 +660,17 @@ def _panels(groups):
     ]
 
 
-@register_setting
-class SiteText(BaseGenericSetting):
-    """The public site's words. Settings → Site text."""
+class SiteText(RevisionMixin, BaseGenericSetting):
+    """The public site's words: one record, edited from the Site text menu
+    item. Not a registered setting but a snippet with revisions, so every save
+    is kept in History and an earlier version can be restored (Wagtail
+    settings keep no history). BaseGenericSetting still gives load()."""
+
+    _revisions = GenericRelation("wagtailcore.Revision", related_query_name="sitetext")
+
+    @property
+    def revisions(self):
+        return self._revisions
 
     # One field per row of TEXT (blank allowed: a blank field shows nothing).
     locals().update({name: _field(d, m) for name, d, m in TEXT})

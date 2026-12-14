@@ -12,7 +12,11 @@ from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.ui.components import Component
 
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet
+
 from cms import admin_views
+from cms.models import ProjectCategory
 
 
 def _setting_url(model_name):
@@ -26,6 +30,7 @@ def register_content_bundle_urls():
         path("content-bundle/download/", admin_views.download, name="content_bundle_download"),
         path("content-bundle/upload/", admin_views.upload, name="content_bundle_upload"),
         path("find-text/", admin_views.find_text, name="find_text"),
+        path("site-text/", admin_views.site_text, name="site_text"),
     ]
 
 
@@ -46,7 +51,7 @@ def register_profile_menu_item():
 
 @hooks.register("register_admin_menu_item")
 def register_site_text_menu_item():
-    return MenuItem("Site text", _setting_url("sitetext"), icon_name="pilcrow", order=160)
+    return MenuItem("Site text", reverse("site_text"), icon_name="pilcrow", order=160)
 
 
 @hooks.register("register_admin_menu_item")
@@ -56,15 +61,17 @@ def register_find_text_menu_item():
 
 @hooks.register("construct_settings_menu")
 def hide_moved_settings(request, menu_items):
-    """Profile and Site text are top-level items; keep them out of Settings."""
-    moved = (_setting_url("sitecontent"), _setting_url("sitetext"))
+    """Profile is a top-level item; keep it out of Settings."""
+    moved = (_setting_url("sitecontent"),)
     menu_items[:] = [i for i in menu_items if i.url not in moved]
 
 
 @hooks.register("construct_main_menu")
 def hide_unused_menus(request, menu_items):
     """Reports (locked pages, aging pages, …) mean nothing on a one-person site."""
-    menu_items[:] = [i for i in menu_items if i.name != "reports"]
+    # (and "Snippets": every snippet has its own menu item; Site text is
+    # opened from its own.)
+    menu_items[:] = [i for i in menu_items if i.name not in ("reports", "snippets")]
 
 
 class ShortcutsPanel(Component):
@@ -98,7 +105,7 @@ class ShortcutsPanel(Component):
         if key == "profile":
             return _setting_url("sitecontent")
         if key == "site_text":
-            return _setting_url("sitetext")
+            return reverse("site_text")
         if key == "find_text":
             return reverse("find_text")
         if key == "site":
@@ -205,3 +212,17 @@ def compact_checkbox_lists():
 .w-field--checkbox_select_multiple [data-field-input] > div > div { break-inside: avoid; }
 .inline-item-name { font-weight: 400; }
 </style>""")
+
+
+class ProjectCategoryViewSet(SnippetViewSet):
+    """The /work filter chips: a fixed list, ordered by dragging."""
+
+    model = ProjectCategory
+    icon = "tag"
+    menu_label = "Project categories"
+    add_to_settings_menu = True
+    list_display = ("name",)
+    ordering = "order"
+
+
+register_snippet(ProjectCategoryViewSet)

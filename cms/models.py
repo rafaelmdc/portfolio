@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import re
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -28,6 +29,8 @@ from wagtail.models import Page, PageManager
 from wagtail.search import index
 
 from wagtail_headless_preview.models import HeadlessMixin, HeadlessServeMixin
+
+from main.models import DragOrder
 from wagtail.documents.blocks import DocumentChooserBlock
 
 VIDEO_EXTENSIONS = {".mp4", ".webm"}
@@ -99,44 +102,38 @@ class PrettyEmbedBlock(blocks.StructBlock):
         label = "Embed"
 
 
+def _link_url(page, url):
+    """A block link: the chosen page's address on the site, else the typed URL."""
+    if page is not None:
+        return page.specific.url or ""
+    return url or ""
+
+
+def _one_link(value, page_key, url_key, required):
+    """Raise unless the block links to a page or a URL, not both."""
+    page, url = value.get(page_key), value.get(url_key)
+    if page and url:
+        raise blocks.StructBlockValidationError(
+            {url_key: ValidationError("Choose a page or type a URL, not both.")})
+    if required and not (page or url):
+        raise blocks.StructBlockValidationError(
+            {url_key: ValidationError("Choose a page or type a URL.")})
+
+
 class PrettyImageBlock(blocks.StructBlock):
-    """An image with caption, placement, width and corner radius."""
+    """An image with a caption. The site sets the look (corners, spacing);
+    the editor only says how big it is."""
 
     image = ImageChooserBlock(required=True)
     caption = blocks.TextBlock(required=False, rows=4)
-
-    alignment = blocks.ChoiceBlock(
-        choices=[
-            ("center", "Center"),
-            ("wide", "Wide"),
-            ("full", "Full width"),
-            ("left", "Left (wrap)"),
-            ("right", "Right (wrap)"),
-        ],
-        default="center",
-        required=True,
+    size = blocks.ChoiceBlock(
+        choices=[("column", "Column width"), ("small", "Small (centred)")],
+        default="column",
+        help_text="Small suits a screenshot or diagram that looks blown up at full width.",
     )
-
-    width_pct = blocks.IntegerBlock(
-        required=False,
-        default=100,
-        min_value=20,
-        max_value=100,
-        help_text="Width as % of content column (20–100). Ignored for Full/Wide alignment.",
-    )
-
-    radius = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("none", "None"),
-            ("sm", "Small"),
-            ("md", "Medium"),
-            ("lg", "Large"),
-        ],
-        default="lg",
-    )
-
-    link_url = blocks.URLBlock(required=False, help_text="Optional: make image clickable.")
+    link_page = blocks.PageChooserBlock(
+        required=False, help_text="Optional: make the image open one of your pages…")
+    link_url = blocks.URLBlock(required=False, help_text="…or any web address.")
     open_in_new = blocks.BooleanBlock(required=False, default=False)
     alt_override = blocks.CharBlock(
         required=False, max_length=160,
@@ -149,11 +146,18 @@ class PrettyImageBlock(blocks.StructBlock):
                   "(a mood shot, a divider): it then gets empty alt text.",
     )
 
+    def clean(self, value):
+        value = super().clean(value)
+        _one_link(value, "link_page", "link_url", required=False)
+        return value
+
     def get_api_representation(self, value, context=None):
         rep = super().get_api_representation(value, context)
         rep["image"] = _image_api_rep(value.get("image"), value.get("alt_override"))
         if rep["image"] and value.get("decorative"):
             rep["image"]["alt"] = ""
+        rep["link_url"] = _link_url(value.get("link_page"), value.get("link_url"))
+        rep.pop("link_page", None)
         return rep
 
     class Meta:
@@ -171,33 +175,36 @@ class SiteRichTextBlock(blocks.RichTextBlock):
 
 
 class HeadingBlock(blocks.StructBlock):
-    level = blocks.ChoiceBlock(
-        choices=[("h2", "H2"), ("h3", "H3"), ("h4", "H4")],
-        default="h2",
-    )
+    """A heading. Its level is set by where it sits: a main heading in the
+    body, a sub-heading inside a section, so the outline never skips a level."""
+
     text = blocks.CharBlock()
 
     class Meta:
         icon = "title"
+        label = "Heading"
 
 
 class AlignedParagraphBlock(blocks.StructBlock):
+    # (Kept as a struct, with the old class name, so stored data and the API
+    # keep their shape: {"text": "<p>…</p>"}.)
     text = SiteRichTextBlock(
-        features=["bold", "italic", "link", "ol", "ul", "hr", "blockquote", "code"],
-    )
-    alignment = blocks.ChoiceBlock(
-        choices=[
-            ("justify", "Justified"),
-            ("left", "Left"),
-            ("center", "Center"),
-            ("right", "Right"),
-        ],
-        default="justify",
+        features=["bold", "italic", "link", "ol", "ul", "hr", "code"],
     )
 
     class Meta:
         icon = "doc-full"
         label = "Paragraph"
+
+
+class QuoteBlock(blocks.StructBlock):
+    text = blocks.TextBlock(rows=3)
+    attribution = blocks.CharBlock(
+        required=False, max_length=120, help_text="Optional: who said it, or where it's from.")
+
+    class Meta:
+        icon = "openquote"
+        label = "Quote"
 
 
 class CalloutBlock(blocks.StructBlock):
@@ -231,11 +238,7 @@ class CodeBlock(blocks.StructBlock):
         default="text",
     )
     style = blocks.ChoiceBlock(
-        choices=[
-            ("default", "Default"),
-            ("card", "Card (elevated)"),
-            ("terminal", "Terminal"),
-        ],
+        choices=[("default", "Default"), ("terminal", "Terminal (dark)")],
         default="default",
         required=False,
     )
@@ -251,11 +254,24 @@ class CodeBlock(blocks.StructBlock):
 
 class ButtonBlock(blocks.StructBlock):
     text = blocks.CharBlock(required=True, max_length=80)
-    url = blocks.URLBlock(required=True)
+    page = blocks.PageChooserBlock(
+        required=False, help_text="One of your pages (the link follows it if its address changes)…")
+    url = blocks.URLBlock(required=False, help_text="…or any web address.")
     variant = blocks.ChoiceBlock(
         choices=[("primary", "Primary"), ("outline", "Outline"), ("link", "Link")],
         default="primary",
     )
+
+    def clean(self, value):
+        value = super().clean(value)
+        _one_link(value, "page", "url", required=True)
+        return value
+
+    def get_api_representation(self, value, context=None):
+        rep = super().get_api_representation(value, context)
+        rep["url"] = _link_url(value.get("page"), value.get("url"))
+        rep.pop("page", None)
+        return rep
 
     class Meta:
         icon = "link"
@@ -266,20 +282,6 @@ class DividerBlock(blocks.StaticBlock):
     class Meta:
         icon = "horizontalrule"
         label = "Divider"
-
-
-class SpacerBlock(blocks.ChoiceBlock):
-    def __init__(self, *args, **kwargs):
-        super().__init__(
-            choices=[("sm", "Small"), ("md", "Medium"), ("lg", "Large")],
-            default="md",
-            *args,
-            **kwargs,
-        )
-
-    class Meta:
-        icon = "arrows-up-down"
-        label = "Spacer"
 
 
 class GalleryBlock(blocks.StructBlock):
@@ -337,16 +339,17 @@ class PdfDownloadsBlock(blocks.StructBlock):
         label = "PDF downloads"
         
 class SectionInnerStream(blocks.StreamBlock):
+    """What a section holds: everything the body can, except another section."""
+
     heading = HeadingBlock()
     paragraph = AlignedParagraphBlock()
     image = PrettyImageBlock()
-    quote = blocks.BlockQuoteBlock(icon="openquote")
+    quote = QuoteBlock()
     embed = PrettyEmbedBlock()
     callout = CalloutBlock()
     code = CodeBlock()
     button = ButtonBlock()
     divider = DividerBlock()
-    spacer = SpacerBlock()
     gallery = GalleryBlock()
     pdfs = PdfDownloadsBlock()
 
@@ -356,13 +359,11 @@ class SectionInnerStream(blocks.StreamBlock):
 
 
 class SectionBlock(blocks.StructBlock):
-    background = blocks.ChoiceBlock(
-        choices=[("none", "None"), ("soft", "Soft"), ("contrast", "Contrast")],
-        default="none",
-    )
+    """A titled part of the write-up, optionally collapsed behind a Show
+    toggle (for the internals not every reader wants)."""
+
     title = blocks.CharBlock(
-        required=False, help_text="Optional: heading for a collapsible technical section."
-    )
+        required=False, help_text="Shown as the section's heading.")
     summary = blocks.CharBlock(
         required=False, help_text='Optional one-liner, e.g. "for readers who want the internals".'
     )
@@ -376,25 +377,11 @@ class SectionBlock(blocks.StructBlock):
         label = "Section"
         label_format = "{title}"
 
-class BodyStream(blocks.StreamBlock):
-    """
-    Canonical body block set used by BOTH BlogPage and PortfolioProjectPage.
-    This matches your BlogPage set + your newer blocks.
-    """
 
-    heading = HeadingBlock()
-    paragraph = AlignedParagraphBlock()
-    image = PrettyImageBlock()
-    quote = blocks.BlockQuoteBlock(icon="openquote")
-    embed = PrettyEmbedBlock()
-    callout = CalloutBlock()
-    code = CodeBlock()
-    button = ButtonBlock()
-    divider = DividerBlock()
-    spacer = SpacerBlock()
-    gallery = GalleryBlock()
+class BodyStream(SectionInnerStream):
+    """The body of posts and projects: the section blocks plus Section itself."""
+
     section = SectionBlock()
-    pdfs = PdfDownloadsBlock()
 
     class Meta:
         label = "Body content"
@@ -755,6 +742,66 @@ class _CoverVideoField(serializers.Field):
         return {"url": doc.file.url, "mime": VIDEO_MIME.get(ext, "")}
 
 
+TECH_SEPARATOR = re.compile(r"\s*[,·]\s*")
+
+
+def split_tech(text):
+    """ "Python, Docker · Postgres" -> ["Python", "Docker", "Postgres"]."""
+    return [t for t in TECH_SEPARATOR.split(text or "") if t]
+
+
+class ProjectCategory(DragOrder):
+    """A filter chip on /work (Genomes, Microbiome, Tools…). A fixed list, so
+    a typo can't make a new chip; ordered by dragging in its listing."""
+
+    name = models.CharField(max_length=40, unique=True)
+
+    panels = [FieldPanel("name")]
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "Project category"
+        verbose_name_plural = "Project categories"
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def named(cls, name):
+        """The category called `name` (case ignored), created if new; None for blank."""
+        name = (name or "").strip()
+        if not name:
+            return None
+        found = cls.objects.filter(name__iexact=name).first()
+        return found or cls.objects.create(name=name)
+
+
+def link_tech_to_uses(page, names):
+    """Link `page` to the /uses items named in `names` (case ignored). Returns
+    the names with no /uses item, in order."""
+    from main.models import UsesItem
+
+    through = UsesItem.projects.through
+    left = []
+    for name in names:
+        item = UsesItem.objects.filter(name__iexact=name).order_by("id").first()
+        if item is None:
+            left.append(name)
+        else:
+            through.objects.get_or_create(usesitem_id=item.pk, portfolioprojectpage_id=page.pk)
+    return left
+
+
+class _CategoryField(serializers.Field):
+    """category -> its name ("" for none), the string the frontend filters on."""
+
+    def get_attribute(self, instance):
+        return instance
+
+    def to_representation(self, page):
+        return page.category.name if page.category_id else ""
+
+
 class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
     def frontend_path(self):
         return f"/portfolio/{self.slug}"
@@ -781,8 +828,10 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
     kind = models.CharField(
         max_length=40, blank=True, help_text='Card label, e.g. "Pipelines and tools".'
     )
-    category = models.CharField(
-        max_length=40, blank=True, help_text="Work filter chip, e.g. Genomes, Microbiome, Tools, Outreach."
+    category = models.ForeignKey(
+        ProjectCategory, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        help_text="The filter chip on /work. Add or reorder categories under "
+                  "Settings → Project categories.",
     )
     status = models.CharField(max_length=20, blank=True, help_text="e.g. alpha, stable.")
     status_note = models.CharField(
@@ -826,10 +875,10 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
         blank=True,
         help_text='One-line headline result, e.g. "3.2× faster variant calls".',
     )
-    tech_stack = models.CharField(
-        max_length=300,
-        blank=True,
-        help_text="Comma-separated tech chips, e.g. Nextflow, Python, Postgres.",
+    other_tech = models.CharField(
+        "Other tech", max_length=300, blank=True,
+        help_text="The project's tech chips are the /uses items that list this project "
+                  "(edit under Uses). Add here, comma-separated, anything not on /uses.",
     )
 
     cover_image = models.ForeignKey(
@@ -889,7 +938,7 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
                 FieldPanel("role"),
                 FieldRowPanel([FieldPanel("status"), FieldPanel("status_note")]),
                 FieldPanel("result_metric"),
-                FieldPanel("tech_stack"),
+                FieldPanel("other_tech"),
                 FieldPanel("badges"),
             ],
             heading="Facts",
@@ -941,14 +990,26 @@ class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
 
     @property
     def tech_list(self):
-        return [t.strip() for t in self.tech_stack.split(",") if t.strip()]
+        """The tech chips: the /uses items that list this project, in /uses
+        order, then Other tech."""
+        from main.models import UsesItem
+
+        uses = []
+        if self.pk:
+            uses = list(
+                UsesItem.objects.filter(projects=self)
+                .order_by("category__order", "category_id", "sort_order", "id")
+                .values_list("name", flat=True)
+            )
+        seen = {u.casefold() for u in uses}
+        return uses + [t for t in split_tech(self.other_tech) if t.casefold() not in seen]
 
     api_fields = [
         APIField("subtitle"),
         APIField("date"),
         APIField("end_date"),
         APIField("kind"),
-        APIField("category"),
+        APIField("category", serializer=_CategoryField()),
         APIField("status"),
         APIField("status_note"),
         APIField("role"),

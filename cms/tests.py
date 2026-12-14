@@ -4,7 +4,9 @@ import tempfile
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.test import TestCase, override_settings
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TestCase, TransactionTestCase, override_settings
 
 from wagtail.documents import get_document_model
 from wagtail.models import Page, PageViewRestriction, Site
@@ -12,7 +14,7 @@ from wagtail.test.utils import WagtailPageTestCase
 
 from cms.content_sync import page_to_dict, upsert_page
 from cms.models import (
-    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage,
+    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage, ProjectCategory,
 )
 
 MEDIA = tempfile.mkdtemp(prefix="cms-tests-media-")
@@ -59,7 +61,7 @@ class TerminalFieldsTests(WagtailPageTestCase):
     def test_project_api_exposes_card_fields(self):
         video = make_doc("loop.mp4")
         p = self.project(
-            kind="Pipelines and tools", category="Tools", status="alpha",
+            kind="Pipelines and tools", category=ProjectCategory.named("Tools"), status="alpha",
             status_note="local construction works", role="product and technical lead",
             flagship=True, date=datetime.date(2025, 1, 5),
             end_date=datetime.date(2025, 9, 1), card_caption="Fig. repeat length",
@@ -161,7 +163,7 @@ class TerminalFieldsTests(WagtailPageTestCase):
     def test_section_and_code_block_new_values(self):
         p = self.project(body=[
             ("section", {
-                "background": "none", "title": "The architecture",
+                "title": "The architecture",
                 "summary": "for readers who want the internals", "collapsed": True,
                 "inner": [("code", {
                     "title": "", "language": "text", "style": "terminal",
@@ -194,7 +196,7 @@ class TerminalFieldsTests(WagtailPageTestCase):
     def test_content_sync_round_trips_new_fields(self):
         video = make_doc("loop.mp4")
         project = self.project(
-            kind="Tool", category="Tools", status="alpha", status_note="n",
+            kind="Tool", category=ProjectCategory.named("Tools"), status="alpha", status_note="n",
             role="lead", flagship=True, date=datetime.date(2025, 1, 5),
             end_date=datetime.date(2025, 9, 1), card_caption="cap",
             badges=[("badge", {"key": "k8s", "value": "batch", "planned": True})],
@@ -372,7 +374,7 @@ class FrontendURLTests(WagtailPageTestCase):
         proj = self.project()
         post = self.blog_index.add_child(instance=BlogPage(
             title="Hi", slug="hi",
-            body=[("paragraph", {"text": f'<p>See <a linktype="page" id="{proj.pk}">it</a></p>', "alignment": "left"})],
+            body=[("paragraph", {"text": f'<p>See <a linktype="page" id="{proj.pk}">it</a></p>'})],
         ))
         body = str(self.client.get(f"/api/v2/pages/{post.pk}/").json()["body"])
         self.assertIn('href="https://site.example/portfolio/comeni"', body)
@@ -385,3 +387,166 @@ class FrontendURLTests(WagtailPageTestCase):
         # The redirect's host is wagtail-headless-preview's SERVE_BASE_URL (read
         # at start-up); the path is the frontend route.
         self.assertTrue(res["Location"].endswith("/portfolio/comeni"), res["Location"])
+
+
+OLD_BODY = [
+    {"type": "paragraph", "value": {"text": "<p>Hi</p>", "alignment": "justify"}},
+    {"type": "heading", "value": {"text": "Part", "level": "h4"}},
+    {"type": "spacer", "value": "md"},
+    {"type": "quote", "value": "Said once."},
+    {"type": "image", "value": {"image": None, "caption": "a", "alignment": "wide",
+                                "width_pct": 100, "radius": "lg", "style": "frame", "shadow": "sm"}},
+    {"type": "image", "value": {"image": None, "alignment": "center", "width_pct": 62}},
+    {"type": "code", "value": {"code": "x", "style": "card", "language": "text"}},
+    {"type": "section", "value": {"background": "soft", "title": "S", "inner": [
+        {"type": "spacer", "value": "sm"},
+        {"type": "paragraph", "value": {"text": "<p>In</p>", "alignment": "left"}},
+    ]}},
+]
+
+
+class BlockUpgradeTests(TestCase):
+    """Fifth audit: old body blocks become the current ones, losing no words."""
+
+    def test_old_blocks_become_current_ones(self):
+        from cms.block_upgrade import upgrade_stream
+
+        new = upgrade_stream(OLD_BODY)
+        self.assertEqual([b["type"] for b in new],
+                         ["paragraph", "heading", "quote", "image", "image", "code", "section"])
+        self.assertEqual(new[0]["value"], {"text": "<p>Hi</p>"})
+        self.assertEqual(new[1]["value"], {"text": "Part"})
+        self.assertEqual(new[2]["value"], {"text": "Said once.", "attribution": ""})
+        self.assertEqual(new[3]["value"], {"image": None, "caption": "a", "size": "column"})
+        self.assertEqual(new[4]["value"]["size"], "small")
+        self.assertEqual(new[5]["value"]["style"], "default")
+        self.assertEqual(new[6]["value"], {"title": "S", "inner": [
+            {"type": "paragraph", "value": {"text": "<p>In</p>"}}]})
+        self.assertEqual(upgrade_stream(new), new)  # current data is left alone
+
+    def test_a_bundle_written_for_the_old_blocks_still_imports(self):
+        TerminalFieldsTests.setUp(self)
+        page, _ = upsert_page({
+            "type": "portfolio", "title": "Old", "slug": "old-bundle", "body": OLD_BODY,
+            "category": "Genomes", "tech_stack": "Python · Kubernetes",
+        }, True, lambda m: None)
+        page = PortfolioProjectPage.objects.get(pk=page.pk)
+        self.assertEqual([b.block_type for b in page.body][:3], ["paragraph", "heading", "quote"])
+        self.assertEqual(page.category.name, "Genomes")
+        self.assertEqual(page.tech_list, ["Python", "Kubernetes"])
+
+
+class LinkBlockTests(WagtailPageTestCase):
+    """Buttons and images can link one of your pages, not only a typed URL."""
+
+    setUp = TerminalFieldsTests.setUp
+    project = TerminalFieldsTests.project
+
+    def test_a_button_to_a_page_gets_its_site_address(self):
+        from cms.models import ButtonBlock
+
+        proj = self.project()
+        block = ButtonBlock()
+        rep = block.get_api_representation(block.to_python({"text": "See", "page": proj.pk}))
+        self.assertTrue(rep["url"].endswith("/portfolio/comeni"), rep["url"])
+        self.assertNotIn("page", rep)
+
+    def test_a_button_needs_exactly_one_target(self):
+        from wagtail.blocks import StructBlockValidationError
+
+        from cms.models import ButtonBlock
+
+        block = ButtonBlock()
+        with self.assertRaises(StructBlockValidationError):
+            block.clean(block.to_python({"text": "See"}))
+        with self.assertRaises(StructBlockValidationError):
+            block.clean(block.to_python({"text": "See", "page": self.portfolio.pk, "url": "https://x.org"}))
+
+    def test_an_exported_page_link_round_trips_by_slug(self):
+        proj = self.project()
+        post = self.blog_index.add_child(instance=BlogPage(title="P", slug="p-link", body=[
+            ("button", {"text": "Go", "page": proj, "url": "", "variant": "primary"})]))
+        data = page_to_dict(post, "blog")
+        self.assertEqual(data["body"][0]["value"]["page"], {"slug": "comeni"})
+
+
+class CategoryAndTechTests(WagtailPageTestCase):
+    """/work categories are a fixed list; tech chips come from /uses."""
+
+    setUp = TerminalFieldsTests.setUp
+    project = TerminalFieldsTests.project
+    api = TerminalFieldsTests.api
+
+    def test_the_api_sends_the_category_name(self):
+        from cms.models import ProjectCategory
+
+        proj = self.project(category=ProjectCategory.named("Genomes"))
+        self.assertEqual(self.api(proj)["category"], "Genomes")
+        self.assertEqual(ProjectCategory.named("genomes"), proj.category)  # case ignored
+        self.assertEqual(self.api(self.project(slug="none", title="N"))["category"], "")
+
+    def test_tech_chips_are_the_uses_items_then_other_tech(self):
+        from main.models import UsesCategory, UsesItem
+
+        proj = self.project(other_tech="Celery · python")
+        cat = UsesCategory.objects.create(heading="Lang")
+        item = UsesItem.objects.create(category=cat, name="Python", sort_order=0)
+        UsesItem.projects.through.objects.create(usesitem=item, portfolioprojectpage=proj)
+        self.assertEqual(proj.tech_list, ["Python", "Celery"])  # no duplicate python
+
+
+class ProjectMigrationTests(TransactionTestCase):
+    """0024-0026 move existing projects and their revisions to the new shape."""
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] in ("main", "cms")])
+
+    def test_blocks_category_and_tech_carry_over(self):
+        import json
+
+        from django.conf import settings
+        from wagtail.coreutils import get_supported_content_language_variant
+        from wagtail.models import Locale
+
+        Locale.objects.get_or_create(
+            language_code=get_supported_content_language_variant(settings.LANGUAGE_CODE))
+        root = Page.get_first_root_node() or Page.add_root(instance=Page(title="Root", slug="root-p"))
+        home = root.add_child(instance=HomePage(title="Home", slug="home-p"))
+        index = home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-p"))
+        proj = index.add_child(instance=PortfolioProjectPage(title="P", slug="p-p"))
+        proj.save_revision()
+
+        old = self._migrate([("cms", "0023_frontend_urls"), ("main", "0051_drag_order")])
+        OldProject = old.get_model("cms", "PortfolioProjectPage")
+        OldItem = old.get_model("main", "UsesItem")
+        OldCat = old.get_model("main", "UsesCategory")
+        Revision = old.get_model("wagtailcore", "Revision")
+        OldProject.objects.filter(pk=proj.pk).update(
+            body=json.dumps(OLD_BODY), category="Genomes", tech_stack="Python · Rust")
+        cat = OldCat.objects.create(heading="Lang", order=0)
+        OldItem.objects.create(category=cat, name="python", sort_order=0)
+        rev = Revision.objects.filter(object_id=str(proj.pk)).latest("pk")
+        rev.content = {**rev.content, "body": json.dumps(OLD_BODY), "category": "genomes",
+                       "tech_stack": "Rust"}
+        rev.save()
+
+        new = self._migrate([("cms", "0026_drop_category_text"), ("main", "0051_drag_order")])
+        Project = new.get_model("cms", "PortfolioProjectPage")
+        Category = new.get_model("cms", "ProjectCategory")
+        Item = new.get_model("main", "UsesItem")
+        p = Project.objects.get(pk=proj.pk)
+        self.assertEqual([b["type"] for b in p.body.raw_data][:3], ["paragraph", "heading", "quote"])
+        self.assertEqual(Category.objects.get(pk=p.category_id).name, "Genomes")
+        self.assertEqual(p.other_tech, "Rust")
+        self.assertEqual([x.pk for x in Item.objects.get(name="python").projects.all()], [proj.pk])
+        content = new.get_model("wagtailcore", "Revision").objects.get(pk=rev.pk).content
+        self.assertNotIn("spacer", content["body"])
+        self.assertEqual(content["category"], p.category_id)  # "genomes" joins "Genomes"
+        self.assertEqual(content["other_tech"], "Rust")
+        self.assertNotIn("tech_stack", content)
