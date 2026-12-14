@@ -5,33 +5,15 @@
     "about_intro_headline": "Hello",
     "about_intro_body": "I turn biological questions into reproducible code.",
     "about_quote": "",
-    "skills_title": "Skills",
-    "skills_lead": "",
     "hero_eyebrow": "bioinformatics",
     "hero_headline": "Biological questions, reproducible code",
     "hero_highlight": "reproducible code",
     "hero_cta_primary": "See work",
-    "hero_cta_secondary": "Read",
-    "about_focus": "Genomics"
-  },
-  "stats": {
-    "stat_focus": true,
-    "stat_repos": false,
-    "stat_stars": false,
-    "stat_language": false,
-    "stat_followers": false,
-    "stat_commits": false,
-    "stat_publications": false,
-    "stat_honors": true,
-    "stat_building": true,
-    "stat_projects": true,
-    "stat_status": true,
-    "stat_domain": true
+    "hero_cta_secondary": "Read"
   },
   "about_extra": {
     "building_since": 2019,
     "projects_count": 8,
-    "current_status": "MSc Bioinformatics",
     "primary_domain": "Genomics"
   },
   "images": {
@@ -183,10 +165,8 @@
       "level_display": "C1"
     }
   ],
-  "github": null,
   "orcid_id": "",
   "has_research": true,
-  "sections": [],
   "contact": {
     "email": "rafael@example.com",
     "linkedin_url": "https://linkedin.com/in/example",
@@ -195,8 +175,7 @@
     "role_title": "Bioinformatics student",
     "show_email": true,
     "show_github": true,
-    "show_linkedin": true,
-    "show_blog": true
+    "show_linkedin": true
   },
   "uses": {
     "intro": "",
@@ -541,7 +520,18 @@
     "error_404_err": "bash: cd: {path}: No such file or directory",
     "case_tab_readme": "README.md",
     "case_tab_figure": "figure",
-    "nav_search": "find"
+    "nav_search": "find",
+    "hero_eyebrow": "bioinformatics",
+    "hero_headline": "Biological questions, reproducible code",
+    "hero_highlight": "reproducible code",
+    "hero_cta_primary": "See work",
+    "hero_cta_secondary": "Read",
+    "about_title": "About",
+    "about_intro_headline": "Hello",
+    "about_lead": "Bioinformatics student.",
+    "about_intro_body": "I turn biological questions into reproducible code.",
+    "about_quote": "",
+    "uses_intro": ""
   },
   "history": [
     {

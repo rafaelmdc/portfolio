@@ -69,3 +69,36 @@ def upload(request):
     for w in result["warnings"]:
         messages.warning(request, w)
     return redirect(reverse("content_bundle_index"))
+
+
+@require_admin_access
+def find_text(request):
+    """Type a word you see on the site; get the Site text / Profile field that
+    holds it, with a link to its tab."""
+    from django.utils.text import slugify
+
+    from main.models import SiteContent
+    from main.site_text import find_text as search
+
+    q = request.GET.get("q", "").strip()
+    results = []
+    if q:
+        base = reverse("wagtailsettings:edit", args=["main", "sitetext"])
+        for tab, section, name, label, value in search(q):
+            results.append({
+                "where": f"Site text → {tab} → {section}", "label": label, "value": value,
+                "url": f"{base}#tab-{slugify(tab)}",
+            })
+        sc = SiteContent.objects.first()
+        if sc:
+            base = reverse("wagtailsettings:edit", args=["main", "sitecontent"])
+            for f in SiteContent._meta.concrete_fields:
+                if f.get_internal_type() not in ("CharField", "TextField", "EmailField", "URLField"):
+                    continue
+                if f.name in ("contact_headline", "contact_note"):  # deprecated, hidden
+                    continue
+                value = getattr(sc, f.name) or ""
+                if q.casefold() in f"{f.verbose_name} {value}".casefold():
+                    results.append({"where": "Profile", "label": f.verbose_name,
+                                    "value": value, "url": base})
+    return render(request, "cms/find_text.html", {"q": q, "results": results})

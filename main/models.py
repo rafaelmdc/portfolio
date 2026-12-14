@@ -254,12 +254,18 @@ class Grant(SpanMixin, models.Model):
 
 
 class Award(models.Model):
-    title       = models.CharField(max_length=300)
-    issuer      = models.CharField(max_length=200)
-    year        = models.PositiveIntegerField(null=True, blank=True)
-    description = models.TextField(blank=True)
-    url         = models.URLField(blank=True)
-    order       = models.PositiveIntegerField(default=0)
+    """Shown on About (awards.txt) and the CV; with a year, also a mark on the
+    Home genome browser's awards track."""
+
+    title       = models.CharField(max_length=300, help_text='e.g. "Best Poster Communication, IJUP".')
+    issuer      = models.CharField(max_length=200, help_text="Who gave it, e.g. University of Porto.")
+    year        = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Empty keeps it off the genome browser (it still shows on About and the CV).")
+    description = models.TextField(blank=True, help_text="One line under the title. Optional.")
+    url         = models.URLField(blank=True, help_text="Optional link to the award or announcement.")
+    order       = models.PositiveIntegerField(
+        default=0, help_text="Tie-break within a year; lower comes first.")
 
     class Meta:
         ordering = ["-year", "order", "id"]
@@ -280,9 +286,13 @@ class Award(models.Model):
 
 
 class Language(models.Model):
-    name       = models.CharField(max_length=80)
-    level      = models.CharField(max_length=20, choices=LANGUAGE_LEVEL_CHOICES, default="fluent")
-    order      = models.PositiveIntegerField(default=0)
+    """Spoken languages, listed on the CV PDF."""
+
+    name       = models.CharField(max_length=80, help_text='e.g. "Portuguese".')
+    level      = models.CharField(
+        max_length=20, choices=LANGUAGE_LEVEL_CHOICES, default="fluent",
+        help_text="Printed beside the name on the CV.")
+    order      = models.PositiveIntegerField(default=0, help_text="Lower comes first.")
 
     class Meta:
         ordering = ["order", "id"]
@@ -304,103 +314,58 @@ class Language(models.Model):
 #  migrated into SiteContent below; site_upload_to is kept for old migrations.)
 @register_setting
 class SiteContent(BaseGenericSetting):
-    """
-    Single global home for the editable copy + profile images that used to live
-    in the SiteCopy / SiteAsset key-value tables. Edited under Wagtail
-    Settings → Site content. Profile images are Wagtail images (renditions).
-    """
+    """Profile: who you are and what is true now (name, contact, photos, Now,
+    the neofetch card, the CV). Every *word* of the site lives in Site text.
+    Edited under Profile in the admin menu."""
 
-    about_title          = models.CharField(max_length=200, blank=True, default="About")
-    about_lead           = models.TextField(blank=True)
-    about_intro_headline = models.CharField(max_length=300, blank=True)
-    about_intro_body     = models.TextField(blank=True)
-    about_quote          = models.TextField(blank=True)
-    skills_title         = models.CharField(max_length=200, blank=True, default="Skills")
-    skills_lead          = models.TextField(blank=True)
-
-    # Personal / contact identity — feeds the CV PDF and the contact section.
+    # ---- Identity: feeds the hero, contact links, the CV PDF and JSON-LD ----
     full_name    = models.CharField(max_length=120, blank=True, default="Rafael Correia")
     role_title   = models.CharField(
         max_length=160, blank=True, default="Software Developer & Researcher",
-        help_text="Headline role, shown on the CV.",
+        help_text="Your role: the hero's first line and the CV headline.",
     )
     email        = models.EmailField(blank=True, default="rafaelmdcorreia@gmail.com")
     linkedin_url = models.URLField(
         blank=True,
         default="https://linkedin.com/in/rafael-alexandre-correia-2b8a33213",
     )
-
-    github_username      = models.CharField(
+    github_username = models.CharField(
         max_length=100, blank=True,
-        help_text="GitHub username, used to show live repo/stars stats.",
+        help_text="Links to your GitHub profile on the site and the CV.",
+    )
+    primary_domain = models.CharField(
+        max_length=120, blank=True,
+        help_text="Your main field, e.g. 'genomics · pipelines'. Only used in the "
+                  "search-engine data (what Google reads), not shown on the page.",
     )
 
-    # ---- Hero copy (all editable, with sensible defaults) ----
-    hero_eyebrow   = models.CharField(
-        max_length=200, blank=True, default="MSc Bioinformatics · biology ∩ data")
-    hero_headline  = models.CharField(
-        max_length=200, blank=True,
-        default="I turn biological questions into reproducible code.",
-        help_text="Leave blank to restore the default headline.")
-    hero_highlight = models.CharField(
-        max_length=100, blank=True, default="reproducible code.",
-        help_text="Part of the headline to highlight (must appear in the headline). Leave blank to restore the default.")
-    hero_cta_primary   = models.CharField(
-        max_length=60, blank=True, default="cd ~/work",
-        help_text="Leave blank to hide this button.")
-    hero_cta_secondary = models.CharField(
-        max_length=60, blank=True, default="cat cv.pdf",
-        help_text="Leave blank to hide this button.")
+    # ---- which contact links show ----
+    contact_show_email    = models.BooleanField(default=True, verbose_name="Show email")
+    contact_show_github   = models.BooleanField(default=True, verbose_name="Show GitHub")
+    contact_show_linkedin = models.BooleanField(default=True, verbose_name="Show LinkedIn")
 
-    # ---- Contact copy + which buttons show ----
-    # deprecated: moved to SiteText.home_contact_*; drop in a follow-up release
+    # deprecated: moved to SiteText (0047/0048); drop in a follow-up release
     contact_headline = models.CharField(
         max_length=200, blank=True,
         default="Let's turn biology into something runnable.")
     contact_note = models.CharField(
         max_length=200, blank=True,
         default="always happy to talk research, code, or collaboration")
-    contact_show_email    = models.BooleanField(default=True)
-    contact_show_github   = models.BooleanField(default=True)
-    contact_show_linkedin = models.BooleanField(default=True)
-    contact_show_blog     = models.BooleanField(default=True)
 
-    # ---- About "at a glance" stats — each row toggleable ----
-    about_focus = models.CharField(
-        max_length=120, blank=True, default="bioinformatics · genomics",
-        help_text="Value shown for the 'focus' row.")
-    stat_focus        = models.BooleanField(default=True, verbose_name="Show focus")
-    stat_repos        = models.BooleanField(default=False, verbose_name="Show public repos")
-    stat_stars        = models.BooleanField(default=True, verbose_name="Show total stars")
-    stat_language     = models.BooleanField(default=True, verbose_name="Show top language")
-    stat_followers    = models.BooleanField(default=False, verbose_name="Show followers")
-    stat_commits      = models.BooleanField(default=True, verbose_name="Show commits")
-    stat_publications = models.BooleanField(default=True, verbose_name="Show publications")
-    stat_honors       = models.BooleanField(default=False, verbose_name="Show honors")
-
-    # Extra at-a-glance rows
     building_since = models.PositiveSmallIntegerField(
         null=True, blank=True,
-        help_text="Year you started building/coding. Shown as a 'building since' row.")
-    current_status = models.CharField(
-        max_length=120, blank=True,
-        help_text="Short status line, e.g. 'MSc Bioinformatics @ NOVA'. Shown as 'currently'.")
-    primary_domain = models.CharField(
-        max_length=120, blank=True,
-        help_text="Your main field, e.g. 'genomics · pipelines'. Shown as 'domain'.")
-    stat_building     = models.BooleanField(default=True, verbose_name="Show 'building since'")
-    stat_projects     = models.BooleanField(default=True, verbose_name="Show projects shipped")
-    stat_status       = models.BooleanField(default=True, verbose_name="Show current status")
-    stat_domain       = models.BooleanField(default=False, verbose_name="Show primary domain")
+        help_text="Year you started coding. Shown as the neofetch card's Uptime row "
+                  "(\"coding since 2019\"). Empty hides the row.")
 
     # ---- CV PDF (auto-generated into a Wagtail Document, cached) ----
     CV_REFRESH_CHOICES = [("daily", "Daily"), ("weekly", "Weekly")]
     cv_enabled = models.BooleanField(
-        default=True, help_text="Show the 'Open CV' button on the site.",
+        default=True, help_text="Show the CV buttons on the site and serve /resume/pdf.",
     )
     cv_refresh = models.CharField(
         max_length=10, choices=CV_REFRESH_CHOICES, default="weekly",
-        help_text="How often the CV PDF is regenerated from your CMS data.",
+        help_text="How often the CV PDF is rebuilt from your CMS data (it is also "
+                  "rebuilt whenever you edit CV data).",
     )
     cv_document = models.ForeignKey(
         "wagtaildocs.Document", null=True, blank=True,
@@ -412,10 +377,12 @@ class SiteContent(BaseGenericSetting):
     about_profile = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+",
+        help_text="Portrait on the About page.",
     )
     home_profile = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+",
+        help_text="Portrait in the Home hero (also printed on the CV).",
     )
 
     # ---- Now and personality ----
@@ -423,11 +390,12 @@ class SiteContent(BaseGenericSetting):
     now = models.TextField(
         max_length=280, blank=True, help_text="What you are doing now. Empty hides the Now line."
     )
-    now_updated = models.DateField(null=True, blank=True)
+    now_updated = models.DateField(
+        null=True, blank=True, help_text="Shown beside Now on the blog, as the month it was true.")
     fortunes = StreamField(
         [("fact", blocks.TextBlock())],
         blank=True, use_json_field=True,
-        help_text="Short biology facts for the fortune box. Empty hides the box.",
+        help_text="Short biology facts for the fortune box on Home. Empty hides the box.",
     )
     neofetch = StreamField(
         [("row", NeofetchRowBlock())],
@@ -437,123 +405,66 @@ class SiteContent(BaseGenericSetting):
     )
 
     # ---- /uses page ----
-    uses_intro = models.CharField(
-        max_length=250, blank=True,
-        help_text="Short intro line for the /uses page.")
     # deprecated: /uses items moved to the UsesCategory / UsesItem snippets
     # (migration 0046 copied them); drop in a follow-up release.
     uses = StreamField(
         [("category", UsesCategoryBlock())],
         blank=True, use_json_field=True,
         help_text="Deprecated: edit /uses under the Uses menu.")
-    uses_updated = models.DateField(null=True, blank=True)
+    uses_updated = models.DateField(
+        null=True, blank=True, help_text="Shown on /uses as \"updated Dec 2026\".")
 
-    # Grouped into tabs to keep this (large) settings model manageable.
     identity_panels = [
         MultiFieldPanel(
             [
                 FieldPanel("full_name"),
                 FieldPanel("role_title"),
+                FieldPanel("location"),
                 FieldPanel("email"),
                 FieldPanel("linkedin_url"),
                 FieldPanel("github_username"),
-            ],
-            heading="Personal / contact",
-        ),
-        MultiFieldPanel(
-            [FieldPanel("about_profile"), FieldPanel("home_profile")],
-            heading="Profile images",
-        ),
-    ]
-
-    hero_panels = [
-        MultiFieldPanel(
-            [
-                FieldPanel("hero_eyebrow"),
-                FieldPanel("hero_headline"),
-                FieldPanel("hero_highlight"),
-                FieldPanel("hero_cta_primary"),
-                FieldPanel("hero_cta_secondary"),
-            ],
-            heading="Hero copy",
-        ),
-    ]
-
-    about_panels = [
-        MultiFieldPanel(
-            [
-                FieldPanel("about_title"),
-                FieldPanel("about_lead"),
-                FieldPanel("about_intro_headline"),
-                FieldPanel("about_intro_body"),
-                FieldPanel("about_quote"),
-            ],
-            heading="About copy",
-        ),
-        MultiFieldPanel(
-            [FieldPanel("neofetch")],
-            heading="Neofetch card",
-            help_text="The key/value card beside the portrait on the About page. Your rows "
-                      "come first; Uptime (from 'Building since' below) and Projects (the "
-                      "number of live project pages) are added after them automatically.",
-        ),
-        MultiFieldPanel(
-            [
-                FieldPanel("about_focus"),
-                FieldPanel("stat_focus"),
-                FieldPanel("stat_repos"),
-                FieldPanel("stat_stars"),
-                FieldPanel("stat_language"),
-                FieldPanel("stat_followers"),
-                FieldPanel("stat_commits"),
-                FieldPanel("stat_publications"),
-                FieldPanel("stat_honors"),
-                FieldPanel("building_since"),
-                FieldPanel("stat_building"),
-                FieldPanel("stat_projects"),
-                FieldPanel("current_status"),
-                FieldPanel("stat_status"),
                 FieldPanel("primary_domain"),
-                FieldPanel("stat_domain"),
             ],
-            heading="About — at-a-glance stats",
+            heading="Who you are",
         ),
-        MultiFieldPanel(
-            [FieldPanel("skills_title"), FieldPanel("skills_lead")],
-            heading="Skills copy",
-        ),
-    ]
-
-    contact_panels = [
         MultiFieldPanel(
             [
                 FieldPanel("contact_show_email"),
                 FieldPanel("contact_show_github"),
                 FieldPanel("contact_show_linkedin"),
-                FieldPanel("contact_show_blog"),
             ],
-            heading="Contact section",
+            heading="Contact links shown on the site",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("home_profile"), FieldPanel("about_profile")],
+            heading="Portraits",
         ),
     ]
 
-    personality_panels = [
+    now_panels = [
         MultiFieldPanel(
-            [
-                FieldPanel("location"),
-                FieldPanel("now"),
-                FieldPanel("now_updated"),
-                FieldPanel("fortunes"),
-            ],
-            heading="Now and personality",
+            [FieldPanel("now"), FieldPanel("now_updated")],
+            heading="Now",
+        ),
+        FieldPanel("fortunes"),
+    ]
+
+    about_panels = [
+        MultiFieldPanel(
+            [FieldPanel("neofetch"), FieldPanel("building_since")],
+            heading="Neofetch card",
+            help_text="The key/value card beside the portrait on the About page. Your rows "
+                      "come first; Uptime (from 'Building since') and Projects (the "
+                      "number of live project pages) are added after them automatically.",
         ),
     ]
 
     uses_panels = [
         MultiFieldPanel(
-            [FieldPanel("uses_intro"), FieldPanel("uses_updated")],
+            [FieldPanel("uses_updated")],
             heading="/uses page",
-            help_text="The tools themselves are edited under Uses in the main menu: "
-                      "one entry per category, with its items listed inside it.",
+            help_text="The tools are edited under Uses in the main menu; the page's "
+                      "words (title, intro) under Site text → Uses.",
         ),
     ]
 
@@ -565,23 +476,24 @@ class SiteContent(BaseGenericSetting):
                 FieldPanel("cv_document", read_only=True),
             ],
             heading="CV PDF",
+            help_text="The PDF is built from CV → Experience, Education, Publications, "
+                      "Skills, Grants, Awards and Languages, plus your name and portrait here.",
         ),
     ]
 
     edit_handler = TabbedInterface(
         [
             ObjectList(identity_panels, heading="Identity"),
-            ObjectList(hero_panels, heading="Hero"),
-            ObjectList(about_panels, heading="About & Skills"),
-            ObjectList(contact_panels, heading="Contact"),
-            ObjectList(personality_panels, heading="Now"),
+            ObjectList(now_panels, heading="Now"),
+            ObjectList(about_panels, heading="About"),
             ObjectList(uses_panels, heading="/uses"),
             ObjectList(cv_panels, heading="CV"),
         ]
     )
 
     class Meta:
-        verbose_name = "Site content"
+        verbose_name = "Profile"
+        verbose_name_plural = "Profile"
 
 
 class UsesCategory(ClusterableModel):

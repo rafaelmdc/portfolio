@@ -159,7 +159,7 @@ class SiteTextTests(TestCase):
             self.assertIn(name, text)
         self.assertEqual(text["location_lat"], 41.1579)
         self.assertEqual(text["location_lon"], -8.6291)
-        # Falls back to the location on Site content.
+        # Falls back to the location on Profile.
         self.assertEqual(text["location_label"], "Porto, PT")
 
     def test_site_tab_defaults_in_bundle(self):
@@ -195,12 +195,14 @@ class SiteTextTests(TestCase):
         self.assertEqual(bundle(self.client)["text"]["location_label"], "Home")
 
     def test_blank_hero_ctas_hide_buttons_but_headline_falls_back(self):
-        sc = SiteContent.load()
-        sc.hero_cta_primary = ""
-        sc.hero_cta_secondary = ""
-        sc.hero_headline = ""
-        sc.hero_highlight = ""
-        sc.save()
+        from main.models import SiteText
+
+        st = SiteText.load()
+        st.hero_cta_primary = ""
+        st.hero_cta_secondary = ""
+        st.hero_headline = ""
+        st.hero_highlight = ""
+        st.save()
         copy = bundle(self.client)["copy"]
         self.assertEqual(copy["hero_cta_primary"], "")
         self.assertEqual(copy["hero_cta_secondary"], "")
@@ -231,26 +233,6 @@ class SiteTextTests(TestCase):
         st.history = []
         st.save()
         self.assertEqual(bundle(self.client)["history"], [])
-
-    def test_hero_cta_migration_only_replaces_old_defaults(self):
-        import importlib
-
-        from django.apps import apps
-
-        mig = importlib.import_module("main.migrations.0026_hero_cta_commands")
-        sc = SiteContent.load()
-        sc.hero_cta_primary = "View selected work"
-        sc.hero_cta_secondary = "My own button"
-        sc.save()
-        mig.replace_old_defaults(apps, None)
-        sc.refresh_from_db()
-        self.assertEqual(sc.hero_cta_primary, "cd ~/work")
-        self.assertEqual(sc.hero_cta_secondary, "My own button")
-        sc.hero_cta_secondary = "Timeline & CV"
-        sc.save()
-        mig.replace_old_defaults(apps, None)
-        sc.refresh_from_db()
-        self.assertEqual(sc.hero_cta_secondary, "cat cv.pdf")
 
     def test_site_text_admin_form_renders_and_saves(self):
         from django.contrib.auth import get_user_model
@@ -314,7 +296,7 @@ class SiteTextTests(TestCase):
         self.assertEqual(set(text), set(DEFAULTS) | {"location_lat", "location_lon"})
         for key, default in DEFAULTS.items():
             if key == "location_label":
-                continue  # falls back to Site content's location
+                continue  # falls back to Profile's location
             self.assertEqual(text[key], default, key)
 
 
@@ -641,3 +623,143 @@ class UsesAdminTests(TestCase):
         self.assertEqual(list(cat.items.get(name="Neovim").projects.all()), [proj])
         self.assertEqual(bundle(self.client)["uses"]["categories"][0]["items"][0]["projects"],
                          [{"title": "P", "slug": "p-a"}])
+
+
+class ProfileWordsMigrationTests(TransactionTestCase):
+    """#55: 0047 moves the hero / About / uses words from Profile to Site text."""
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] in ("main", "cms")])
+
+    def test_words_move_as_they_were(self):
+        old = self._migrate([("main", "0046_uses_snippets")])
+        OldSC = old.get_model("main", "SiteContent")
+        OldSC.objects.all().delete()
+        old.get_model("main", "SiteText").objects.all().delete()
+        OldSC.objects.create(
+            hero_headline="My headline", hero_cta_primary="", about_quote="Q", uses_intro="U",
+        )
+        new = self._migrate([("main", "0047_profile_and_site_text")])
+        st = new.get_model("main", "SiteText").objects.get()
+        self.assertEqual(
+            (st.hero_headline, st.hero_cta_primary, st.about_quote, st.uses_intro),
+            ("My headline", "", "Q", "U"),
+        )
+
+
+class FrontendRevalidateTests(TestCase):
+    """#55: a save or publish asks the frontend to refresh, once per commit."""
+
+    def _saves(self, fn):
+        from unittest import mock
+
+        with mock.patch("main.revalidate.requests.post") as post, \
+                mock.patch("main.revalidate.threading.Thread") as thread:
+            thread.side_effect = lambda target, daemon: mock.Mock(start=target)
+            with self.captureOnCommitCallbacks(execute=True):
+                fn()
+            return post
+
+    def test_off_without_settings(self):
+        from django.test import override_settings
+
+        with override_settings(FRONTEND_REVALIDATE_URL="", REVALIDATE_SECRET=""):
+            post = self._saves(lambda: SkillGroup.objects.create(name="X"))
+        post.assert_not_called()
+
+    def test_one_post_per_transaction_with_the_secret(self):
+        from django.test import override_settings
+
+        def edit():
+            g = SkillGroup.objects.create(name="Lab")
+            Skill.objects.create(name="PCR", group=g)
+            Skill.objects.create(name="qPCR", group=g)
+
+        with override_settings(FRONTEND_REVALIDATE_URL="http://fe/api/revalidate", REVALIDATE_SECRET="s"):
+            post = self._saves(edit)
+        post.assert_called_once()
+        self.assertEqual(post.call_args.args[0], "http://fe/api/revalidate")
+        self.assertEqual(post.call_args.kwargs["headers"], {"x-revalidate-secret": "s"})
+
+    def test_publishing_a_page_refreshes(self):
+        from django.test import override_settings
+
+        home = HomePage.objects.first() or Page.get_first_root_node().add_child(
+            instance=HomePage(title="Home", slug="home-r")
+        )
+        index = home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-r"))
+        page = index.add_child(instance=PortfolioProjectPage(title="P", slug="p-r", live=False))
+        with override_settings(FRONTEND_REVALIDATE_URL="http://fe/x", REVALIDATE_SECRET="s"):
+            post = self._saves(lambda: page.save_revision().publish())
+        post.assert_called_once()
+
+
+class AdminUsabilityTests(TestCase):
+    """#55: every editor loads, the menus and dashboard point at the right
+    places, and Find text finds words of the site."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        from cms.models import BlogIndexPage, BlogPage
+
+        user = get_user_model().objects.create_superuser("adm", "a@example.org", "pw")
+        self.client.force_login(user)
+        from wagtail.models import Site
+
+        root = Site.objects.get(is_default_site=True).root_page  # inside the site, for the API
+        self.home = root.add_child(instance=HomePage(title="Home", slug="home-u"))
+        self.work = self.home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-u"))
+        self.blog = self.home.add_child(instance=BlogIndexPage(title="Blog", slug="blog-u"))
+        self.project = self.work.add_child(instance=PortfolioProjectPage(title="P", slug="p-u"))
+        self.post = self.blog.add_child(instance=BlogPage(
+            title="Post", slug="post-u", date=datetime.date(2026, 1, 1),
+            body=[("paragraph", {"text": "<p>" + "word " * 660 + "</p>", "alignment": "left"})],
+        ))
+
+    def test_every_editor_loads(self):
+        for page in (self.home, self.work, self.blog, self.project, self.post):
+            res = self.client.get(f"/cms/pages/{page.pk}/edit/")
+            self.assertEqual(res.status_code, 200, page)
+            self.assertNotContains(res, "show_in_menus")
+        for url in ("/cms/settings/main/sitecontent/", "/cms/settings/main/sitetext/",
+                    "/cms/snippets/main/award/add/", "/cms/snippets/main/language/add/"):
+            self.assertEqual(self.client.get(url, follow=True).status_code, 200, url)
+
+    def test_project_and_post_share_a_tab_layout(self):
+        for page in (self.project, self.post):
+            res = self.client.get(f"/cms/pages/{page.pk}/edit/").content.decode()
+            for tab in ("Content", "Header &amp; card", "Promote"):
+                self.assertIn(tab, res, (page, tab))
+
+    def test_dashboard_has_shortcuts_and_menus_are_trimmed(self):
+        res = self.client.get("/cms/", follow=True).content.decode()
+        self.assertIn("Edit the site", res)
+        self.assertIn(f"/cms/pages/add/cms/blogpage/{self.blog.pk}/", res)
+        self.assertIn("Find text", res)
+        self.assertIn('"Profile"', res)
+        self.assertNotIn('"Reports"', res)
+        self.assertNotIn("Wagtail upgrade available", res)
+
+    def test_find_text_finds_site_text_and_profile(self):
+        res = self.client.get("/cms/find-text/", {"q": "git log"}).content.decode()
+        self.assertIn("Site text → Writing", res)
+        self.assertIn("#tab-writing", res)
+        SiteContent.objects.update_or_create(id=SiteContent.load().id, defaults={"location": "Braga, PT"})
+        res = self.client.get("/cms/find-text/", {"q": "braga"}).content.decode()
+        self.assertIn("Profile", res)
+        self.assertIn("1 match ", res)
+
+    def test_reading_time_is_worked_out_when_empty(self):
+        url = f"/api/v2/pages/{self.post.pk}/?fields=reading_time_minutes"
+        rep = self.client.get(url).json()
+        self.assertEqual(rep["reading_time_minutes"], 3, rep)  # 660 words at 220 wpm
+        self.post.reading_time_minutes = 9
+        self.post.save_revision().publish()
+        self.assertEqual(self.client.get(url).json()["reading_time_minutes"], 9)

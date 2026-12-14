@@ -15,7 +15,9 @@ from taggit.models import TaggedItemBase
 from wagtail import blocks
 from wagtail.api import APIField
 from wagtail.images.api.fields import ImageRenditionField
-from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, ObjectList, TabbedInterface
+from wagtail.admin.panels import (
+    FieldPanel, FieldRowPanel, HelpPanel, MultiFieldPanel, ObjectList, TabbedInterface,
+)
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images import get_image_model_string
@@ -58,41 +60,10 @@ def _image_api_rep(image, alt_override=None):
 
 
 class PrettyEmbedBlock(blocks.StructBlock):
-    """Embed with presentation controls (matches your existing blog embed block)."""
+    """A YouTube / Vimeo (or other oEmbed) video, with an optional caption."""
 
     url = EmbedBlock(required=True)
     caption = blocks.TextBlock(required=False, rows=4)
-
-    width = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("sm", "Small"),
-            ("md", "Medium"),
-            ("lg", "Large"),
-            ("full", "Full width"),
-        ],
-        default="md",
-    )
-
-    align = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("center", "Center"),
-            ("left", "Left"),
-            ("right", "Right"),
-        ],
-        default="center",
-    )
-
-    style = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("plain", "Plain"),
-            ("card", "Card"),
-            ("soft", "Soft panel"),
-        ],
-        default="card",
-    )
 
     class Meta:
         icon = "media"
@@ -100,7 +71,7 @@ class PrettyEmbedBlock(blocks.StructBlock):
 
 
 class PrettyImageBlock(blocks.StructBlock):
-    """Image block with your presentation controls (used by both pages)."""
+    """An image with caption, placement, width and corner radius."""
 
     image = ImageChooserBlock(required=True)
     caption = blocks.TextBlock(required=False, rows=4)
@@ -115,17 +86,6 @@ class PrettyImageBlock(blocks.StructBlock):
         ],
         default="center",
         required=True,
-    )
-
-    style = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("plain", "Plain"),
-            ("card", "Card"),
-            ("soft", "Soft panel"),
-            ("frame", "Framed"),
-        ],
-        default="plain",
     )
 
     width_pct = blocks.IntegerBlock(
@@ -147,46 +107,17 @@ class PrettyImageBlock(blocks.StructBlock):
         default="lg",
     )
 
-    shadow = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("none", "None"),
-            ("sm", "Soft"),
-            ("md", "Medium"),
-        ],
-        default="sm",
-    )
-
-    aspect = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("auto", "Original"),
-            ("16x9", "16:9"),
-            ("4x3", "4:3"),
-            ("1x1", "1:1"),
-        ],
-        default="auto",
-        help_text="Optional crop/aspect (uses Wagtail renditions).",
-    )
-
     link_url = blocks.URLBlock(required=False, help_text="Optional: make image clickable.")
     open_in_new = blocks.BooleanBlock(required=False, default=False)
-    alt_override = blocks.CharBlock(required=False, max_length=160, help_text="Optional: override alt text.")
+    alt_override = blocks.CharBlock(
+        required=False, max_length=160,
+        help_text="Alt text for screen readers. Blank uses the image's own title.",
+    )
 
     def get_api_representation(self, value, context=None):
         rep = super().get_api_representation(value, context)
         rep["image"] = _image_api_rep(value.get("image"), value.get("alt_override"))
         return rep
-    caption_spacing = blocks.ChoiceBlock(
-        required=False,
-        choices=[
-            ("sm", "Small"),
-            ("md", "Medium"),
-            ("lg", "Large"),
-        ],
-        default="sm",
-        help_text="Space between the image and its caption.",
-    )
 
     class Meta:
         icon = "image"
@@ -306,19 +237,6 @@ class SpacerBlock(blocks.ChoiceBlock):
 
 
 class GalleryBlock(blocks.StructBlock):
-    title = blocks.CharBlock(required=False, max_length=120)
-    width_pct = blocks.IntegerBlock(
-        required=False,
-        default=100,
-        min_value=20,
-        max_value=100,
-        help_text="Width as % of content column (20–100).",
-    )
-    autoplay = blocks.BooleanBlock(
-        required=False,
-        default=True,
-        help_text="Auto-advance slides every 4 seconds.",
-    )
     images = blocks.ListBlock(ImageChooserBlock())
 
     def get_api_representation(self, value, context=None):
@@ -334,7 +252,6 @@ class PdfItemBlock(blocks.StructBlock):
     document = DocumentChooserBlock(required=True)
     label = blocks.CharBlock(required=False, max_length=60, help_text="Optional button label (e.g. Poster, PDF, Report)")
     note = blocks.CharBlock(required=False, max_length=120, help_text="Optional small text under the button")
-    open_in_new = blocks.BooleanBlock(required=False, default=True)
 
     class Meta:
         icon = "doc-full-inverse"
@@ -432,7 +349,6 @@ class BodyStream(blocks.StreamBlock):
     section = SectionBlock()
     pdfs = PdfDownloadsBlock()
 
-
     class Meta:
         label = "Body content"
         required = False
@@ -499,6 +415,41 @@ class _RelatedProjectField(serializers.Field):
         return {"title": project.title, "slug": project.slug, "card_thumb": thumb}
 
 
+# The site's menus are fixed in the frontend, so "Show in menus" does nothing:
+# the Promote tab keeps only what search engines and link previews use.
+PROMOTE_PANELS = [
+    MultiFieldPanel(
+        [FieldPanel("slug"), FieldPanel("seo_title"), FieldPanel("search_description")],
+        heading="For search engines and link previews",
+    ),
+]
+
+
+def _reading_minutes(stream, wpm=220):
+    """Minutes to read a StreamField's text: every word in its blocks (markup
+    stripped), at `wpm` words a minute, at least 1."""
+    from django.utils.html import strip_tags
+
+    skip = {"type", "id", "alignment", "language", "style", "variant", "level", "background",
+            "url", "link_url", "radius", "width_pct"}
+    words = 0
+
+    def walk(v):
+        nonlocal words
+        if isinstance(v, str):
+            words += len(strip_tags(v).split())
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                if k not in skip:
+                    walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+
+    walk(list(stream.raw_data))
+    return max(1, round(words / wpm))
+
+
 class BlogPageTag(TaggedItemBase):
     content_object = ParentalKey(
         "cms.BlogPage",
@@ -513,6 +464,12 @@ class BlogIndexPage(HeadlessServeMixin, Page):
     max_count = 1
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["cms.BlogPage"]
+
+    content_panels = Page.content_panels + [
+        HelpPanel(content="<p>This page only holds the posts. The words on /blog "
+                          "(title, intro, filters) are under <b>Site text → Writing</b>.</p>"),
+    ]
+    promote_panels = PROMOTE_PANELS
 
     def serve_preview(self, request, mode_name):
         return redirect(frontend_url("/blog"))
@@ -538,7 +495,7 @@ class BlogPage(HeadlessMixin, Page):
     reading_time_minutes = models.PositiveSmallIntegerField(
         blank=True,
         null=True,
-        help_text="Optional: show an estimated read time (minutes).",
+        help_text="Leave empty to work it out from the body (about 220 words a minute).",
     )
 
     hero_image = models.ForeignKey(
@@ -600,10 +557,8 @@ class BlogPage(HeadlessMixin, Page):
     content_panels = Page.content_panels + [
         MultiFieldPanel(
             [
-                FieldPanel("date"),
-                FieldPanel("featured"),
-                FieldPanel("kind"),
-                FieldPanel("reading_time_minutes"),
+                FieldRowPanel([FieldPanel("date"), FieldPanel("kind")]),
+                FieldRowPanel([FieldPanel("featured"), FieldPanel("reading_time_minutes")]),
                 FieldPanel("related_project"),
             ],
             heading="Post settings",
@@ -613,28 +568,33 @@ class BlogPage(HeadlessMixin, Page):
         FieldPanel("notes"),
     ]
 
-    metadata_panels = [
+    header_panels = [
         MultiFieldPanel(
-            [
-                FieldPanel("hero_image"),
-                FieldPanel("hero_caption"),
-                FieldPanel("card_image"),
-            ],
-            heading="Hero",
+            [FieldPanel("hero_image"), FieldPanel("hero_caption")],
+            heading="Header (top of the post)",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("card_image")],
+            heading="Card (the /blog list and Home)",
         ),
         FieldPanel("tags"),
     ]
 
-    promote_panels = Page.promote_panels
+    promote_panels = PROMOTE_PANELS
 
     edit_handler = TabbedInterface(
         [
             ObjectList(content_panels, heading="Content"),
-            ObjectList(metadata_panels, heading="Metadata"),
+            ObjectList(header_panels, heading="Header & card"),
             ObjectList(promote_panels, heading="Promote"),
             ObjectList(Page.settings_panels, heading="Settings"),
         ]
     )
+
+    @property
+    def reading_minutes(self):
+        """The typed reading time, else one worked out from the body."""
+        return self.reading_time_minutes or _reading_minutes(self.body)
 
     @property
     def tag_names(self):
@@ -647,7 +607,10 @@ class BlogPage(HeadlessMixin, Page):
         APIField("kind"),
         APIField("notes", serializer=_NotesField()),
         APIField("related_project", serializer=_RelatedProjectField()),
-        APIField("reading_time_minutes"),
+        APIField(
+            "reading_time_minutes",
+            serializer=serializers.IntegerField(source="reading_minutes", read_only=True),
+        ),
         APIField("hero_caption"),
         APIField("hero_image", serializer=ImageRenditionField("width-1200")),
         APIField("hero_thumb", serializer=ImageRenditionField("fill-600x400", source="hero_image")),
@@ -681,13 +644,11 @@ class PortfolioIndexPage(HeadlessServeMixin, Page):
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["cms.PortfolioProjectPage"]
 
-    intro = models.CharField(max_length=250, blank=True)
-
     content_panels = Page.content_panels + [
-        FieldPanel("intro"),
+        HelpPanel(content="<p>This page only holds the projects. The words on /work "
+                          "(title, intro, filters) are under <b>Site text → Work</b>.</p>"),
     ]
-
-    api_fields = [APIField("intro")]
+    promote_panels = PROMOTE_PANELS
 
     def serve_preview(self, request, mode_name):
         return redirect(frontend_url("/portfolio"))
@@ -740,7 +701,7 @@ class PortfolioProjectPage(HeadlessMixin, Page):
         null=True,
         blank=True,
         db_index=True,
-        help_text="Used to order projects and drive prev/next navigation. Also the start of the project bar.",
+        help_text="Also drives the previous / next project links.",
     )
     end_date = models.DateField(
         "End date",
@@ -856,46 +817,54 @@ class PortfolioProjectPage(HeadlessMixin, Page):
         ),
         MultiFieldPanel(
             [
-                FieldPanel("kind"),
-                FieldPanel("category"),
-                FieldPanel("status"),
-                FieldPanel("status_note"),
                 FieldPanel("role"),
-                FieldPanel("flagship"),
-                FieldPanel("card_caption"),
-                FieldPanel("badges"),
-            ],
-            heading="Card",
-        ),
-        FieldPanel("cover_image"),
-        FieldPanel("card_image"),
-        MultiFieldPanel(
-            [
-                FieldPanel("cover_video"),
-                FieldPanel("cover_video_label"),
-            ],
-            heading="Hero video",
-        ),
-        MultiFieldPanel(
-            [
+                FieldRowPanel([FieldPanel("status"), FieldPanel("status_note")]),
                 FieldPanel("result_metric"),
                 FieldPanel("tech_stack"),
-                FieldPanel("problem"),
-                FieldPanel("approach"),
-                FieldPanel("outcome"),
+                FieldPanel("badges"),
             ],
+            heading="Facts",
+            help_text="The key/value list at the top of the case study (status also "
+                      "shows on the project's card).",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("problem"), FieldPanel("approach"), FieldPanel("outcome")],
             heading="Case study",
         ),
         MultiFieldPanel(
-            [
-                FieldPanel("external_url"),
-                FieldPanel("github_url"),
-            ],
+            [FieldRowPanel([FieldPanel("github_url"), FieldPanel("external_url")])],
             heading="Links",
         ),
-        FieldPanel("tags"),
         FieldPanel("body"),
     ]
+
+    header_panels = [
+        MultiFieldPanel(
+            [FieldPanel("cover_image"), FieldPanel("cover_video"), FieldPanel("cover_video_label")],
+            heading="Header (top of the case study)",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("card_image"),
+                FieldPanel("card_caption"),
+                FieldRowPanel([FieldPanel("kind"), FieldPanel("category")]),
+                FieldPanel("flagship"),
+            ],
+            heading="Card (Work list and Home)",
+        ),
+        FieldPanel("tags"),
+    ]
+
+    promote_panels = PROMOTE_PANELS
+
+    edit_handler = TabbedInterface(
+        [
+            ObjectList(content_panels, heading="Content"),
+            ObjectList(header_panels, heading="Header & card"),
+            ObjectList(promote_panels, heading="Promote"),
+            ObjectList(Page.settings_panels, heading="Settings"),
+        ]
+    )
 
     @property
     def tag_names(self):
@@ -943,126 +912,21 @@ class PortfolioProjectPage(HeadlessMixin, Page):
 # Home
 # =============================================================================
 
-# ---------------------------------------------------------------------------
-# Home page sections — a CMS-controlled, reorderable list of homepage sections.
-#
-# Marker sections (about/skills/timeline/work/research/contact) draw their
-# content from the CV snippets / SiteBundle; the block only controls presence,
-# order and an optional heading override, and (unlike gallery/carousel) appears
-# in the navbar. Gallery and carousel carry their own content and stay out of
-# the nav.
-# ---------------------------------------------------------------------------
-
-
-class _MarkerSectionBlock(blocks.StructBlock):
-    """A content section whose data comes from the SiteBundle; the block just
-    toggles it on and optionally overrides its heading."""
-
-    title = blocks.CharBlock(
-        required=False,
-        max_length=120,
-        help_text="Optional heading override (defaults to the standard title).",
-    )
-
-
-class HomeGalleryImageBlock(blocks.StructBlock):
-    image = ImageChooserBlock(required=True)
-    caption = blocks.CharBlock(required=False, max_length=160)
-
-
-class HomeGalleryBlock(blocks.StructBlock):
-    title = blocks.CharBlock(required=False, max_length=120, default="Gallery")
-    intro = blocks.CharBlock(required=False, max_length=240)
-    items = blocks.ListBlock(HomeGalleryImageBlock())
-
-    def get_api_representation(self, value, context=None):
-        rep = super().get_api_representation(value, context)
-        rep["items"] = [
-            {"image": _image_api_rep(it.get("image")), "caption": it.get("caption") or ""}
-            for it in value.get("items") or []
-        ]
-        return rep
-
-    class Meta:
-        icon = "image"
-        label = "Gallery section"
-
-
-class HomeCarouselSlideBlock(blocks.StructBlock):
-    image = ImageChooserBlock(required=True)
-    caption = blocks.CharBlock(required=False, max_length=160)
-    link = blocks.URLBlock(required=False)
-
-
-class HomeCarouselBlock(blocks.StructBlock):
-    title = blocks.CharBlock(required=False, max_length=120)
-    intro = blocks.CharBlock(required=False, max_length=240)
-    autoplay = blocks.BooleanBlock(
-        required=False, default=True, help_text="Auto-advance every 5 seconds."
-    )
-    slides = blocks.ListBlock(HomeCarouselSlideBlock())
-
-    def get_api_representation(self, value, context=None):
-        rep = super().get_api_representation(value, context)
-        rep["slides"] = [
-            {
-                "image": _image_api_rep(s.get("image")),
-                "caption": s.get("caption") or "",
-                "link": s.get("link") or "",
-            }
-            for s in value.get("slides") or []
-        ]
-        return rep
-
-    class Meta:
-        icon = "image"
-        label = "Carousel section"
-
-
-class HomeSectionStream(blocks.StreamBlock):
-    about = _MarkerSectionBlock(icon="user", label="About")
-    skills = _MarkerSectionBlock(icon="cog", label="Skills")
-    timeline = _MarkerSectionBlock(icon="list-ul", label="Timeline")
-    work = _MarkerSectionBlock(icon="folder-open-inverse", label="Work / Projects")
-    research = _MarkerSectionBlock(icon="doc-full", label="Research / Publications")
-    contact = _MarkerSectionBlock(icon="mail", label="Contact")
-    gallery = HomeGalleryBlock()
-    carousel = HomeCarouselBlock()
-
-    class Meta:
-        block_counts = {
-            "about": {"max_num": 1},
-            "skills": {"max_num": 1},
-            "timeline": {"max_num": 1},
-            "work": {"max_num": 1},
-            "research": {"max_num": 1},
-            "contact": {"max_num": 1},
-        }
-
 
 class HomePage(HeadlessMixin, Page):
+    """The site root. Home is built from Profile, Site text, the CV data and
+    the projects and posts, so this page holds no content of its own."""
+
     max_count = 1
     subpage_types = ["cms.BlogIndexPage", "cms.PortfolioIndexPage"]
 
-    intro = models.CharField(
-        max_length=250,
-        blank=True,
-        help_text="Optional short intro text for the homepage",
-    )
-
-    sections = StreamField(
-        HomeSectionStream(),
-        use_json_field=True,
-        blank=True,
-        help_text=(
-            "The homepage sections, in order. Add/remove sections to control "
-            "what shows and the navbar; gallery and carousel stay out of the nav."
-        ),
-    )
-
     content_panels = Page.content_panels + [
-        FieldPanel("intro"),
-        FieldPanel("sections"),
+        HelpPanel(content=(
+            "<p>The home page has no content of its own. It is built from:</p><ul>"
+            "<li><b>Profile</b>: name, role, portrait, Now, fortunes</li>"
+            "<li><b>Site text → Home</b>: the headline, buttons and every label</li>"
+            "<li><b>CV</b>: the genome browser's education and experience</li>"
+            "<li>The <b>projects</b> and <b>posts</b> under this page</li></ul>"
+        )),
     ]
-
-    api_fields = [APIField("intro"), APIField("sections")]
+    promote_panels = PROMOTE_PANELS

@@ -15,7 +15,7 @@ from wagtail.models import Collection
 from wagtail.documents import get_document_model
 
 from main.models import (
-    SiteContent, Skill, SkillGroup, Education, Experience, ExperienceBullet,
+    SiteContent, SiteText, Skill, SkillGroup, Education, Experience, ExperienceBullet,
     Award, Language,
 )
 from cms.models import BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage
@@ -60,18 +60,18 @@ EXPERIENCE = [
 def seed_real_cv(write=print):
     """The owner's real CV data: site copy, skills, education, experience,
     awards and languages. Shared with `seed_dev`. Recreates the snippets."""
-    # ---- Site content / copy ----
+    # ---- Profile + the About words (Site text) ----
     sc = SiteContent.objects.first() or SiteContent()
-    sc.about_title = "About"
-    sc.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
-    sc.about_intro_headline = "Pipelines that connect biology with clean code."
-    sc.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
-    sc.about_quote = "At the intersection of biology and data, curiosity leads the way."
-    sc.skills_title = "Skills"
-    sc.skills_lead = "A mix of computational and wet-lab biology."
     sc.github_username = "rafaelmdc"
     sc.save()
-    write("· SiteContent updated")
+    st = SiteText.objects.first() or SiteText()
+    st.about_title = "About"
+    st.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
+    st.about_intro_headline = "Pipelines that connect biology with clean code."
+    st.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
+    st.about_quote = "At the intersection of biology and data, curiosity leads the way."
+    st.save()
+    write("· Profile and About text updated")
 
     # ---- Snippets ----
     Skill.objects.all().delete()

@@ -34,7 +34,8 @@ from cms.models import (
 )
 from main.management.commands.seed_demo import seed_real_cv
 from main.models import (
-    Award, Education, Experience, SiteContent, Skill, SkillGroup, UsesCategory, UsesItem,
+    Award, Education, Experience, SiteContent, SiteText, Skill, SkillGroup, UsesCategory,
+    UsesItem,
 )
 
 ASSETS = Path(__file__).resolve().parents[2] / "seed_assets"
@@ -283,14 +284,16 @@ class Command(BaseCommand):
         sc.now_updated = D(2026, 12, 1)
         sc.fortunes = [("fact", f) for f in FORTUNES]
         sc.neofetch = [("row", {"key": k, "value": v}) for k, v in NEOFETCH]
-        sc.uses_intro = "The tools I reach for."
         sc.uses_updated = D(2026, 12, 2)
         if not sc.about_profile_id:
             sc.about_profile = self.image("portrait.jpg", "Portrait")
         if not sc.home_profile_id:
             sc.home_profile = self.image("portrait.jpg", "Portrait")
         sc.save()
-        self.stdout.write("· SiteContent: location, now, fortunes, neofetch, portrait")
+        st = SiteText.objects.first() or SiteText()
+        st.uses_intro = "The tools I reach for."
+        st.save()
+        self.stdout.write("· Profile: location, now, fortunes, neofetch, portrait; uses intro")
 
     def seed_uses(self):
         by_slug = {p.slug: p for p in PortfolioProjectPage.objects.all()}

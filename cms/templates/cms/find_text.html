@@ -1,0 +1,38 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Find text{% endblock %}
+
+{% block content %}
+  {% include "wagtailadmin/shared/headers/slim_header.html" with title="Find text" icon="search" %}
+
+  <div class="nice-padding">
+    <p style="max-width: 50em;">
+      Type a word or phrase you see on the site to find the field that holds it.
+      Searches every Site text field (its label, current text and default) and Profile.
+    </p>
+    <form method="get" action="{% url 'find_text' %}" style="max-width: 40em; display: flex; gap: 1em;">
+      <input type="text" name="q" value="{{ q }}" placeholder="e.g. git log, Notes from the lab" aria-label="Text to find" autofocus>
+      <button type="submit" class="button">Find</button>
+    </form>
+
+    {% if q %}
+      <h2 style="margin-top: 1.5em;">{{ results|length }} match{{ results|length|pluralize:"es" }} for “{{ q }}”</h2>
+      {% if results %}
+        <table class="listing" style="max-width: 60em;">
+          <thead><tr><th>Where</th><th>Field</th><th>Current text</th><th></th></tr></thead>
+          <tbody>
+            {% for r in results %}
+              <tr>
+                <td>{{ r.where }}</td>
+                <td>{{ r.label|capfirst }}</td>
+                <td>{{ r.value|truncatechars:90|default:"(empty)" }}</td>
+                <td><a class="button button-small button-secondary" href="{{ r.url }}">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>Nothing matched. Words inside pages (posts, projects) are edited on the page itself; CV entries under CV.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

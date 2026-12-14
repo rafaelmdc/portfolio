@@ -26,33 +26,15 @@ export type SiteBundle = {
     about_intro_headline: string;
     about_intro_body: string;
     about_quote: string;
-    skills_title: string;
-    skills_lead: string;
     hero_eyebrow: string;
     hero_headline: string;
     hero_highlight: string;
     hero_cta_primary: string;
     hero_cta_secondary: string;
-    about_focus: string;
-  };
-  stats: {
-    stat_focus: boolean;
-    stat_repos: boolean;
-    stat_stars: boolean;
-    stat_language: boolean;
-    stat_followers: boolean;
-    stat_commits: boolean;
-    stat_publications: boolean;
-    stat_honors: boolean;
-    stat_building: boolean;
-    stat_projects: boolean;
-    stat_status: boolean;
-    stat_domain: boolean;
   };
   about_extra: {
     building_since: number | null;
     projects_count: number;
-    current_status: string;
     primary_domain: string;
   };
   images: {
@@ -73,10 +55,8 @@ export type SiteBundle = {
   grants: Grant[];
   awards: Award[];
   languages: { name: string; level: string; level_display: string }[];
-  github: GithubStats | null;
   orcid_id: string;
   has_research: boolean;
-  sections: HomeSection[];
   contact: {
     email: string;
     linkedin_url: string;
@@ -86,7 +66,6 @@ export type SiteBundle = {
     show_email: boolean;
     show_github: boolean;
     show_linkedin: boolean;
-    show_blog: boolean;
   };
   uses: Uses;
   location?: string;
@@ -108,37 +87,6 @@ export type Uses = {
   intro: string;
   updated?: string | null;
   categories: UsesCategory[];
-};
-
-/* CMS-controlled homepage sections (ordered). Marker sections only carry an
-   optional title override; gallery/carousel carry their own content. */
-export type HomeSectionType =
-  | "about"
-  | "skills"
-  | "timeline"
-  | "work"
-  | "research"
-  | "contact"
-  | "gallery"
-  | "carousel";
-
-export type GalleryItem = { image: ImageRendition | null; caption: string };
-export type CarouselSlide = {
-  image: ImageRendition | null;
-  caption: string;
-  link: string;
-};
-
-export type HomeSection = {
-  id: string;
-  type: HomeSectionType;
-  value: {
-    title?: string;
-    intro?: string;
-    autoplay?: boolean;
-    items?: GalleryItem[];
-    slides?: CarouselSlide[];
-  };
 };
 
 export type Education = {
@@ -201,15 +149,6 @@ export type Award = {
   year: number | null;
   description: string;
   url: string;
-};
-
-export type GithubStats = {
-  username: string;
-  public_repos: number | null;
-  followers: number | null;
-  total_stars: number;
-  top_language: string | null;
-  total_commits: number | null;
 };
 
 /* ---- Wagtail pages API ---- */
