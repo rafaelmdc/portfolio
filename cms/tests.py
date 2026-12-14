@@ -343,3 +343,45 @@ class WagtailSetupTests(WagtailPageTestCase):
         call_command("run_scheduler", once=True)
         page.refresh_from_db()
         self.assertTrue(page.live)
+
+
+@override_settings(FRONTEND_BASE_URL="https://site.example")
+class FrontendURLTests(WagtailPageTestCase):
+    """Wagtail's page URLs are the public site's: "View live", internal links
+    in rich text and the headless redirect all land on a real page."""
+
+    setUp = TerminalFieldsTests.setUp
+    project = TerminalFieldsTests.project
+
+    def test_page_urls_are_the_frontend_routes(self):
+        proj = self.project()
+        post = self.blog_index.add_child(instance=BlogPage(title="Hi", slug="hi"))
+        self.assertEqual(proj.url, "https://site.example/portfolio/comeni")
+        self.assertEqual(post.full_url, "https://site.example/blog/hi")
+        self.assertEqual(self.blog_index.url, "https://site.example/blog")
+        self.assertEqual(self.portfolio.url, "https://site.example/portfolio")
+
+    def test_an_internal_link_in_rich_text_points_at_the_site(self):
+        from wagtail.rich_text import expand_db_html
+
+        proj = self.project()
+        html = expand_db_html(f'<a linktype="page" id="{proj.pk}">COMENI</a>')
+        self.assertEqual(html, '<a href="https://site.example/portfolio/comeni">COMENI</a>')
+
+    def test_the_api_body_carries_working_internal_links(self):
+        proj = self.project()
+        post = self.blog_index.add_child(instance=BlogPage(
+            title="Hi", slug="hi",
+            body=[("paragraph", {"text": f'<p>See <a linktype="page" id="{proj.pk}">it</a></p>', "alignment": "left"})],
+        ))
+        body = str(self.client.get(f"/api/v2/pages/{post.pk}/").json()["body"])
+        self.assertIn('href="https://site.example/portfolio/comeni"', body)
+        self.assertNotIn("linktype", body)
+
+    def test_view_live_redirect_goes_to_the_frontend_route(self):
+        proj = self.project()
+        res = self.client.get(proj.url_path.replace(self.portfolio.get_parent().url_path, "/", 1))
+        self.assertEqual(res.status_code, 302)
+        # The redirect's host is wagtail-headless-preview's SERVE_BASE_URL (read
+        # at start-up); the path is the frontend route.
+        self.assertTrue(res["Location"].endswith("/portfolio/comeni"), res["Location"])

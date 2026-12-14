@@ -10,10 +10,11 @@ from django.shortcuts import redirect
 
 from modelcluster.fields import ParentalKey
 from rest_framework import serializers
-from modelcluster.tags import ClusterTaggableManager
+from modelcluster.contrib.taggit import ClusterTaggableManager
 from taggit.models import TaggedItemBase
 
 from wagtail import blocks
+from wagtail.rich_text import expand_db_html
 from wagtail.api import APIField
 from wagtail.images.api.fields import ImageRenditionField
 from wagtail.admin.panels import (
@@ -37,6 +38,33 @@ def frontend_url(path: str = "/") -> str:
     """Absolute URL on the public Next.js frontend (for headless redirects)."""
     base = getattr(settings, "FRONTEND_BASE_URL", "http://localhost:8000").rstrip("/")
     return base + path
+
+
+class FrontendURL:
+    """A page's URL is where the Next.js site shows it, not its place in the
+    Wagtail tree (/writing/<slug>/ in the tree is /blog/<slug> on the site).
+    Wagtail builds every page link from these: "View live", internal links in
+    rich text, the sitemap, the API's html_url and the headless redirect."""
+
+    def frontend_path(self) -> str:
+        raise NotImplementedError
+
+    def get_url_parts(self, request=None):
+        parts = super().get_url_parts(request)
+        if parts is None:  # not under a Site root
+            return None
+        return parts[0], frontend_url(""), self.frontend_path()
+
+    def get_url(self, request=None, current_site=None):
+        # Always absolute: the admin runs on another host than the site.
+        return self.get_full_url(request)
+
+    def get_full_url(self, request=None):
+        parts = self.get_url_parts(request)
+        return None if parts is None else parts[1] + parts[2]
+
+    url = property(get_url)
+    full_url = property(get_full_url)
 
 
 # =============================================================================
@@ -133,6 +161,15 @@ class PrettyImageBlock(blocks.StructBlock):
         label = "Image"
 
 
+class SiteRichTextBlock(blocks.RichTextBlock):
+    """Rich text for the API with its internal links already resolved. Wagtail
+    stores a page or document link as <a linktype="page" id="12">, which means
+    nothing to the frontend; expanded, it is a real href (FrontendURL)."""
+
+    def get_api_representation(self, value, context=None):
+        return expand_db_html(value.source) if value else ""
+
+
 class HeadingBlock(blocks.StructBlock):
     level = blocks.ChoiceBlock(
         choices=[("h2", "H2"), ("h3", "H3"), ("h4", "H4")],
@@ -145,7 +182,7 @@ class HeadingBlock(blocks.StructBlock):
 
 
 class AlignedParagraphBlock(blocks.StructBlock):
-    text = blocks.RichTextBlock(
+    text = SiteRichTextBlock(
         features=["bold", "italic", "link", "ol", "ul", "hr", "blockquote", "code"],
     )
     alignment = blocks.ChoiceBlock(
@@ -169,7 +206,7 @@ class CalloutBlock(blocks.StructBlock):
         default="info",
     )
     title = blocks.CharBlock(required=False)
-    text = blocks.RichTextBlock(features=["bold", "italic", "link", "ol", "ul"])
+    text = SiteRichTextBlock(features=["bold", "italic", "link", "ol", "ul"])
 
     class Meta:
         icon = "placeholder"
@@ -468,7 +505,10 @@ class BlogPageTag(TaggedItemBase):
     )
 
 
-class BlogIndexPage(HeadlessServeMixin, Page):
+class BlogIndexPage(FrontendURL, HeadlessServeMixin, Page):
+    def frontend_path(self):
+        return "/blog"
+
     # Headless: the blog list lives on the Next.js frontend. The backend page is
     # just a container; both serve and preview redirect there (no Django render).
     max_count = 1
@@ -486,7 +526,10 @@ class BlogIndexPage(HeadlessServeMixin, Page):
         return redirect(frontend_url("/blog"))
 
 
-class BlogPage(HeadlessMixin, Page):
+class BlogPage(FrontendURL, HeadlessMixin, Page):
+    def frontend_path(self):
+        return f"/blog/{self.slug}"
+
     objects = PageManager()
 
     # Posts live only under the blog index and hold no pages of their own.
@@ -655,7 +698,10 @@ class PortfolioPageTag(TaggedItemBase):
     )
 
 
-class PortfolioIndexPage(HeadlessServeMixin, Page):
+class PortfolioIndexPage(FrontendURL, HeadlessServeMixin, Page):
+    def frontend_path(self):
+        return "/portfolio"
+
     # Headless: the project list lives on the Next.js frontend. Both serve and
     # preview redirect there (no Django render).
     max_count = 1
@@ -709,7 +755,10 @@ class _CoverVideoField(serializers.Field):
         return {"url": doc.file.url, "mime": VIDEO_MIME.get(ext, "")}
 
 
-class PortfolioProjectPage(HeadlessMixin, Page):
+class PortfolioProjectPage(FrontendURL, HeadlessMixin, Page):
+    def frontend_path(self):
+        return f"/portfolio/{self.slug}"
+
     parent_page_types = ["cms.PortfolioIndexPage"]
     subpage_types = []
     page_description = "A project on /work, with its card, links and write-up."
@@ -933,9 +982,12 @@ class PortfolioProjectPage(HeadlessMixin, Page):
 # =============================================================================
 
 
-class HomePage(HeadlessMixin, Page):
+class HomePage(FrontendURL, HeadlessMixin, Page):
     """The site root. Home is built from Profile, Site text, the CV data and
     the projects and posts, so this page holds no content of its own."""
+
+    def frontend_path(self):
+        return "/"
 
     max_count = 1
     parent_page_types = ["wagtailcore.Page"]
