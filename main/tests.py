@@ -8,7 +8,9 @@ from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page
 
 from cms.models import HomePage, PortfolioIndexPage, PortfolioProjectPage
-from main.models import Education, Experience, SiteContent, Skill, SkillGroup
+from main.models import (
+    Education, Experience, SiteContent, Skill, SkillGroup, UsesCategory, UsesItem,
+)
 
 
 def bundle(client):
@@ -101,16 +103,13 @@ class BundleTests(TestCase):
         )
         sc = SiteContent.load()
         sc.uses_updated = datetime.date(2026, 12, 2)
-        sc.uses = [
-            ("category", {"heading": "Editor", "items": [
-                {"name": "Neovim", "detail": "", "url": "",
-                 "projects": [live, draft], "this_site": True},
-                {"name": "Plain", "detail": "", "url": "",
-                 "projects": [], "this_site": False},
-            ]}),
-            ("category", {"heading": "Empty", "items": []}),
-        ]
         sc.save()
+        editor = UsesCategory.objects.create(heading="Editor", order=0)
+        UsesCategory.objects.create(heading="Empty", order=1)
+        neovim = UsesItem.objects.create(category=editor, name="Neovim", this_site=True, sort_order=0)
+        neovim.projects.set([live, draft])
+        neovim.save()  # a ParentalManyToManyField writes on save
+        UsesItem.objects.create(category=editor, name="Plain", sort_order=1)
         uses = bundle(self.client)["uses"]
         self.assertEqual(uses["updated"], "2026-12-02")
         first, second = uses["categories"]
@@ -133,13 +132,12 @@ class BundleTests(TestCase):
         b = index.add_child(instance=PortfolioProjectPage(title="B", slug="b-q"))
 
         def queries(n):
-            sc = SiteContent.load()
-            sc.uses = [("category", {"heading": "Tools", "items": [
-                {"name": f"tool {i}", "detail": "", "url": "", "projects": [a, b],
-                 "this_site": False}
-                for i in range(n)
-            ]})]
-            sc.save()
+            UsesCategory.objects.all().delete()
+            cat = UsesCategory.objects.create(heading="Tools")
+            for i in range(n):
+                item = UsesItem(category=cat, name=f"tool {i}", sort_order=i)
+                item.projects = [a, b]
+                item.save()
             with CaptureQueriesContext(connection) as ctx:
                 uses = bundle(self.client)["uses"]
             self.assertEqual(len(uses["categories"][0]["items"]), n)
@@ -415,7 +413,9 @@ class SeedDevTests(TestCase):
         self.assertEqual(PortfolioIndexPage.objects.count(), 1)
         sc = SiteContent.objects.get()
         self.assertTrue(sc.now)
-        self.assertEqual(len(sc.uses), 4)
+        self.assertEqual(UsesCategory.objects.count(), 4)
+        self.assertTrue(UsesItem.objects.filter(this_site=True).exists())
+        self.assertTrue(UsesItem.objects.filter(projects__slug="comeni").exists())
         self.assertEqual(Skill.objects.filter(group__slug="biology").count(), 4)
 
     def test_refuses_without_debug(self):
@@ -555,3 +555,89 @@ class SkillGroupTests(TestCase):
         self.assertEqual(lab.slug, "lab-techniques")
         self.assertIn({"key": "lab-techniques-2", "name": "Lab techniques", "color": "blue"}, data["skill_groups"])
         self.assertEqual(data["skills"][0]["group"], "lab-techniques")
+
+
+class UsesMigrationTests(TransactionTestCase):
+    """#51: 0046 copies the /uses StreamField into UsesCategory / UsesItem rows."""
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] in ("main", "cms")])
+
+    def test_categories_items_and_projects_are_copied_in_order(self):
+        from django.conf import settings
+        from wagtail.coreutils import get_supported_content_language_variant
+        from wagtail.models import Locale
+
+        # Another TransactionTestCase may have flushed Wagtail's initial data.
+        Locale.objects.get_or_create(
+            language_code=get_supported_content_language_variant(settings.LANGUAGE_CODE)
+        )
+        root = Page.get_first_root_node() or Page.add_root(instance=Page(title="Root", slug="root-m"))
+        home = root.add_child(instance=HomePage(title="Home", slug="home-m"))
+        index = home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-m"))
+        proj = index.add_child(instance=PortfolioProjectPage(title="P", slug="p-m"))
+
+        old = self._migrate([("main", "0045_skill_groups_cleanup")])
+        OldSC = old.get_model("main", "SiteContent")
+        OldSC.objects.all().delete()
+        sc = OldSC.objects.create()
+        sc.uses = [
+            ("category", {"heading": "Editor", "items": [
+                {"name": "Neovim", "detail": "text", "url": "https://neovim.io",
+                 "projects": [proj], "this_site": True},
+                {"name": "Plain", "detail": "", "url": "", "projects": [], "this_site": False},
+            ]}),
+            ("category", {"heading": "Web", "items": []}),
+        ]
+        sc.save()
+
+        new = self._migrate([("main", "0046_uses_snippets")])
+        Cat = new.get_model("main", "UsesCategory")
+        cats = list(Cat.objects.order_by("order"))
+        self.assertEqual([c.heading for c in cats], ["Editor", "Web"])
+        items = list(cats[0].items.order_by("sort_order"))
+        self.assertEqual([i.name for i in items], ["Neovim", "Plain"])
+        self.assertEqual((items[0].detail, items[0].url, items[0].this_site), ("text", "https://neovim.io", True))
+        self.assertEqual([p.pk for p in items[0].projects.all()], [proj.pk])
+
+
+class UsesAdminTests(TestCase):
+    """#51: a category and its items (with projects) save from one admin form."""
+
+    def test_create_category_with_items_in_the_admin(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        from wagtail.test.utils.form_data import inline_formset, nested_form_data
+
+        home = HomePage.objects.first() or Page.get_first_root_node().add_child(
+            instance=HomePage(title="Home", slug="home-a")
+        )
+        index = home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-a"))
+        proj = index.add_child(instance=PortfolioProjectPage(title="P", slug="p-a"))
+        user = get_user_model().objects.create_superuser("admin", "a@example.org", "pw")
+        self.client.force_login(user)
+
+        url = reverse("wagtailsnippets_main_usescategory:add")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        data = nested_form_data({
+            "heading": "Editor",
+            "order": 0,
+            "items": inline_formset([
+                {"name": "Neovim", "detail": "", "url": "", "this_site": "on"},
+                {"name": "Docker", "detail": "Containers", "url": ""},
+            ]),
+        })
+        data["items-0-projects"] = [str(proj.pk)]  # a multi-value field, not a nested list
+        res = self.client.post(url, data)
+        self.assertEqual(res.status_code, 302, res.content.decode()[:3000] if res.status_code != 302 else "")
+        cat = UsesCategory.objects.get(heading="Editor")
+        self.assertEqual([i.name for i in cat.items.order_by("sort_order")], ["Neovim", "Docker"])
+        self.assertEqual(list(cat.items.get(name="Neovim").projects.all()), [proj])
+        self.assertEqual(bundle(self.client)["uses"]["categories"][0]["items"][0]["projects"],
+                         [{"title": "P", "slug": "p-a"}])

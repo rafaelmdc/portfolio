@@ -10,7 +10,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
     Education, Experience, Publication,
-    Grant, Award, Language, Skill, SkillGroup,
+    Grant, Award, Language, Skill, SkillGroup, UsesCategory,
 )
 
 
@@ -103,3 +103,18 @@ class CVViewSetGroup(SnippetViewSetGroup):
 
 
 register_snippet(CVViewSetGroup)
+
+
+class UsesCategoryViewSet(SnippetViewSet):
+    """/uses: one entry per category, its items edited inline (drag to reorder)."""
+
+    model = UsesCategory
+    icon = "cogs"
+    menu_label = "Uses"
+    menu_order = 210
+    add_to_admin_menu = True
+    list_display = ("heading", "item_count", "order")
+    ordering = ("order", "heading")
+
+
+register_snippet(UsesCategoryViewSet)

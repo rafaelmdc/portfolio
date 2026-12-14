@@ -33,7 +33,9 @@ from cms.models import (
     BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage,
 )
 from main.management.commands.seed_demo import seed_real_cv
-from main.models import Award, Education, Experience, SiteContent, Skill, SkillGroup
+from main.models import (
+    Award, Education, Experience, SiteContent, Skill, SkillGroup, UsesCategory, UsesItem,
+)
 
 ASSETS = Path(__file__).resolve().parents[2] / "seed_assets"
 DEFAULT_BUNDLE = "/app/content-bundle.zip"
@@ -291,18 +293,16 @@ class Command(BaseCommand):
         self.stdout.write("· SiteContent: location, now, fortunes, neofetch, portrait")
 
     def seed_uses(self):
-        sc = SiteContent.objects.first()
         by_slug = {p.slug: p for p in PortfolioProjectPage.objects.all()}
-        sc.uses = [
-            ("category", {"heading": heading, "items": [
-                {"name": n, "detail": d, "url": u,
-                 "projects": [by_slug[s] for s in slugs if s in by_slug],
-                 "this_site": site}
-                for n, d, u, slugs, site in items]})
-            for heading, items in USES
-        ]
-        sc.save()
-        self.stdout.write("· SiteContent: /uses")
+        UsesCategory.objects.all().delete()
+        for order, (heading, items) in enumerate(USES):
+            cat = UsesCategory(heading=heading, order=order)
+            for i, (n, d, u, slugs, site) in enumerate(items):
+                item = UsesItem(name=n, detail=d, url=u, this_site=site, sort_order=i)
+                item.projects = [by_slug[s] for s in slugs if s in by_slug]
+                cat.items.add(item)
+            cat.save()
+        self.stdout.write("· Uses: categories and items")
 
     # -- pages ----------------------------------------------------------
     def publish(self, page):

@@ -17,7 +17,7 @@ import requests
 from wagtail.rich_text import expand_db_html
 
 from .models import (
-    SiteContent, SiteText, Skill, SkillGroup, Education, Experience, Publication,
+    SiteContent, SiteText, Skill, SkillGroup, UsesCategory, UsesItem, Education, Experience, Publication,
     Grant, Award, Language, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
 
@@ -133,46 +133,38 @@ def _live_projects_count():
     return PortfolioProjectPage.objects.live().public().count()
 
 
-def _uses(sc):
-    """Serialise the /uses StreamField into clean category/item objects. Each
-    item lists its published, public projects as {title, slug}: one query for
-    all of them, however many items name projects."""
-    if not sc or not sc.uses:
-        return []
+def _uses():
+    """The /uses categories in order, each with its items in order. Each item
+    lists its published, public projects as {title, slug}: a fixed number of
+    queries, however many items name projects."""
+    from django.db.models import Prefetch
+
     from cms.models import PortfolioProjectPage
 
-    categories = [b.value for b in sc.uses if b.block_type == "category"]
-    pks = {
-        p.pk
-        for v in categories
-        for it in v.get("items", [])
-        for p in (it.get("projects") or [])
-        if p is not None
-    }
-    live = PortfolioProjectPage.objects.live().public().in_bulk(pks) if pks else {}
-
-    def projects(it):
-        return [
-            {"title": live[p.pk].title, "slug": live[p.pk].slug}
-            for p in (it.get("projects") or [])
-            if p is not None and p.pk in live
-        ]
-
+    live = PortfolioProjectPage.objects.live().public().only("id", "title", "slug")
+    cats = UsesCategory.objects.prefetch_related(
+        Prefetch(
+            "items",
+            queryset=UsesItem.objects.order_by("sort_order", "id").prefetch_related(
+                Prefetch("projects", queryset=live)
+            ),
+        )
+    )
     return [
         {
-            "heading": str(v.get("heading", "")),
+            "heading": c.heading,
             "items": [
                 {
-                    "name": str(it.get("name", "")),
-                    "detail": str(it.get("detail", "")),
-                    "url": str(it.get("url", "")),
-                    "projects": projects(it),
-                    "this_site": bool(it.get("this_site", False)),
+                    "name": it.name,
+                    "detail": it.detail,
+                    "url": it.url,
+                    "projects": [{"title": p.title, "slug": p.slug} for p in it.projects.all()],
+                    "this_site": it.this_site,
                 }
-                for it in v.get("items", [])
+                for it in c.items.all()
             ],
         }
-        for v in categories
+        for c in cats
     ]
 
 
@@ -303,7 +295,7 @@ class SiteBundleView(APIView):
             },
             "uses": {
                 "intro": (sc.uses_intro if sc else "") or "",
-                "categories": _uses(sc),
+                "categories": _uses(),
                 "updated": sc.uses_updated.isoformat() if sc and sc.uses_updated else None,
             },
             "location": (sc.location if sc else "Porto, PT") or "",

@@ -1,4 +1,5 @@
 # main/models.py
+from django import forms
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
@@ -7,7 +8,7 @@ import os, uuid
 from .validators import validate_image_file
 
 from modelcluster.models import ClusterableModel
-from modelcluster.fields import ParentalKey
+from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from wagtail import blocks
 from wagtail.blocks import PageChooserBlock
 from wagtail.admin.panels import (
@@ -20,6 +21,7 @@ from wagtail.admin.panels import (
 )
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
+from wagtail.models import Orderable
 
 
 class UsesItemBlock(blocks.StructBlock):
@@ -438,10 +440,12 @@ class SiteContent(BaseGenericSetting):
     uses_intro = models.CharField(
         max_length=250, blank=True,
         help_text="Short intro line for the /uses page.")
+    # deprecated: /uses items moved to the UsesCategory / UsesItem snippets
+    # (migration 0046 copied them); drop in a follow-up release.
     uses = StreamField(
         [("category", UsesCategoryBlock())],
         blank=True, use_json_field=True,
-        help_text="Tools/gear grouped by category, shown on /uses.")
+        help_text="Deprecated: edit /uses under the Uses menu.")
     uses_updated = models.DateField(null=True, blank=True)
 
     # Grouped into tabs to keep this (large) settings model manageable.
@@ -546,8 +550,10 @@ class SiteContent(BaseGenericSetting):
 
     uses_panels = [
         MultiFieldPanel(
-            [FieldPanel("uses_intro"), FieldPanel("uses_updated"), FieldPanel("uses")],
+            [FieldPanel("uses_intro"), FieldPanel("uses_updated")],
             heading="/uses page",
+            help_text="The tools themselves are edited under Uses in the main menu: "
+                      "one entry per category, with its items listed inside it.",
         ),
     ]
 
@@ -576,6 +582,53 @@ class SiteContent(BaseGenericSetting):
 
     class Meta:
         verbose_name = "Site content"
+
+
+class UsesCategory(ClusterableModel):
+    """A section of the /uses page (Editor, Pipelines, ...) with its items inline."""
+
+    heading = models.CharField(max_length=80, help_text="e.g. Editor, Bioinformatics, Homelab.")
+    order = models.PositiveIntegerField(default=0, db_index=True)
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name = "Uses category"
+        verbose_name_plural = "Uses categories"
+
+    def __str__(self):
+        return self.heading
+
+    def item_count(self):
+        return self.items.count()
+
+    item_count.short_description = "Items"
+
+    panels = [
+        FieldRowPanel([FieldPanel("heading"), FieldPanel("order")]),
+        InlinePanel("items", heading="Items", label="Item"),
+    ]
+
+
+class UsesItem(Orderable, ClusterableModel):
+    category = ParentalKey(UsesCategory, on_delete=models.CASCADE, related_name="items")
+    name = models.CharField(max_length=120, help_text="Tool / app / piece of gear.")
+    detail = models.CharField(max_length=200, blank=True, help_text="Optional short note.")
+    url = models.URLField(blank=True, help_text="Optional link.")
+    projects = ParentalManyToManyField(
+        "cms.PortfolioProjectPage", blank=True, related_name="+",
+        help_text="Projects that use this item (the filter chips on /uses).",
+    )
+    this_site = models.BooleanField(default=False, help_text="Used to build this site.")
+
+    panels = [
+        FieldRowPanel([FieldPanel("name"), FieldPanel("detail")]),
+        FieldPanel("url"),
+        FieldPanel("projects", widget=forms.CheckboxSelectMultiple),
+        FieldPanel("this_site"),
+    ]
+
+    def __str__(self):
+        return self.name
 
 
 PUB_TYPE_CHOICES = [
