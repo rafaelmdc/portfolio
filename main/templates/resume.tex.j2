@@ -369,7 +369,7 @@
 <% for exp in experiences %>
 \cventrystart%
   {<< exp.role|e >>}%
-  {<< exp.start_year >>--<< exp.end_year if exp.end_year else 'Present' >><% if exp.location %>\\\textit{<< exp.location|e >>}<% endif %>}%
+  {<< exp.start_label >>--<< exp.end_label if exp.end_year else 'Present' >><% if exp.location %>\\\textit{<< exp.location|e >>}<% endif %>}%
   {<< exp.company|e >>}%
 
 <% if exp.blurb %>
@@ -398,7 +398,7 @@
 <% for edu in educations %>
 \cventrystart%
   {<< edu.title|e >>}%
-  {<< edu.start_year >>--<< edu.end_year if edu.end_year else 'Present' >><% if edu.location %>\\\textit{<< edu.location|e >>}<% endif %>}%
+  {<< edu.start_label >>--<< edu.end_label if edu.end_year else 'Present' >><% if edu.location %>\\\textit{<< edu.location|e >>}<% endif %>}%
   {<< edu.institution|e >>}%
 
 <% if edu.blurb %>
@@ -418,7 +418,7 @@
 <% for g in grants %>
 \cventrystart%
   {<< g.title|e >>}%
-  {<% if g.start_year %><< g.start_year >><% if g.end_year %>--<< g.end_year >><% endif %><% endif %>}%
+  {<% if g.start_year %><< g.start_label >><% if g.end_year %>--<< g.end_label >><% endif %><% endif %>}%
   {<< g.funder|e >><% if g.role %> · << g.role|e >><% endif %><% if g.amount %> · << g.amount|e >><% endif %>}%
 
 <% if g.description %>

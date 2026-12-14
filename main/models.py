@@ -12,6 +12,7 @@ from wagtail import blocks
 from wagtail.blocks import PageChooserBlock
 from wagtail.admin.panels import (
     FieldPanel,
+    FieldRowPanel,
     MultiFieldPanel,
     InlinePanel,
     ObjectList,
@@ -72,12 +73,56 @@ class Timestamped(models.Model):
 
 
 # ---------- CV sections ----------
-class Education(models.Model):
+MONTH_CHOICES = [
+    (1, "Jan"), (2, "Feb"), (3, "Mar"), (4, "Apr"), (5, "May"), (6, "Jun"),
+    (7, "Jul"), (8, "Aug"), (9, "Sep"), (10, "Oct"), (11, "Nov"), (12, "Dec"),
+]
+
+
+def _month_field(which):
+    return models.PositiveSmallIntegerField(
+        null=True, blank=True, choices=MONTH_CHOICES,
+        help_text=f"Optional. Leave empty to show the {which} year only.",
+    )
+
+
+class SpanMixin:
+    """Start/end as display strings: "Mar 2022", or "2022" when no month is set."""
+
+    @staticmethod
+    def _fmt(year, month):
+        if not year:
+            return ""
+        return f"{MONTH_CHOICES[month - 1][1]} {year}" if month else str(year)
+
+    @property
+    def start_label(self):
+        return self._fmt(self.start_year, self.start_month)
+
+    @property
+    def end_label(self):
+        return self._fmt(self.end_year, self.end_month)
+
+
+def _span_panel():
+    return MultiFieldPanel(
+        [
+            FieldRowPanel([FieldPanel("start_month"), FieldPanel("start_year")]),
+            FieldRowPanel([FieldPanel("end_month"), FieldPanel("end_year")]),
+        ],
+        heading="Dates",
+        help_text="Months are optional. An empty end year means ongoing (shown as Present).",
+    )
+
+
+class Education(SpanMixin, models.Model):
     title = models.CharField(max_length=200)
     institution = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
     start_year = models.PositiveIntegerField()
+    start_month = _month_field("start")
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
+    end_month = _month_field("end")
     blurb = models.TextField(blank=True)
     short_label = models.CharField(
         max_length=40, blank=True,
@@ -86,7 +131,7 @@ class Education(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "-start_year"]
+        ordering = ["order", "-start_year", "-start_month"]
         verbose_name = "Education"
         verbose_name_plural = "Education entries"
 
@@ -97,22 +142,21 @@ class Education(models.Model):
         FieldPanel("title"),
         FieldPanel("institution"),
         FieldPanel("location"),
-        MultiFieldPanel(
-            [FieldPanel("start_year"), FieldPanel("end_year")],
-            heading="Years",
-        ),
+        _span_panel(),
         FieldPanel("blurb"),
         FieldPanel("short_label"),
         FieldPanel("order"),
     ]
 
 
-class Experience(ClusterableModel):
+class Experience(SpanMixin, ClusterableModel):
     role = models.CharField(max_length=200)
     company = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
     start_year = models.PositiveIntegerField()
+    start_month = _month_field("start")
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
+    end_month = _month_field("end")
     blurb = models.TextField(blank=True)
     short_label = models.CharField(
         max_length=40, blank=True,
@@ -121,7 +165,7 @@ class Experience(ClusterableModel):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "-start_year"]
+        ordering = ["order", "-start_year", "-start_month"]
         verbose_name = "Experience"
         verbose_name_plural = "Experience entries"
 
@@ -132,10 +176,7 @@ class Experience(ClusterableModel):
         FieldPanel("role"),
         FieldPanel("company"),
         FieldPanel("location"),
-        MultiFieldPanel(
-            [FieldPanel("start_year"), FieldPanel("end_year")],
-            heading="Years",
-        ),
+        _span_panel(),
         FieldPanel("blurb"),
         InlinePanel("bullets", heading="Bullet points", label="Bullet"),
         FieldPanel("short_label"),
@@ -168,20 +209,22 @@ LANGUAGE_LEVEL_CHOICES = [
 ]
 
 
-class Grant(models.Model):
+class Grant(SpanMixin, models.Model):
     title          = models.CharField(max_length=300)
     funder         = models.CharField(max_length=200)
     role           = models.CharField(max_length=100, blank=True, help_text="e.g. Principal Investigator, Co-Investigator.")
     amount         = models.CharField(max_length=60, blank=True, help_text="e.g. €50,000")
     start_year     = models.PositiveIntegerField(null=True, blank=True)
+    start_month    = _month_field("start")
     end_year       = models.PositiveIntegerField(null=True, blank=True)
+    end_month      = _month_field("end")
     description    = models.TextField(blank=True)
     url            = models.URLField(blank=True)
     orcid_put_code = models.CharField(max_length=50, blank=True, db_index=True)
     order          = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["-start_year", "order", "id"]
+        ordering = ["-start_year", "-start_month", "order", "id"]
         verbose_name = "Grant"
         verbose_name_plural = "Grants"
 
@@ -195,11 +238,10 @@ class Grant(models.Model):
                 FieldPanel("funder"),
                 FieldPanel("role"),
                 FieldPanel("amount"),
-                FieldPanel("start_year"),
-                FieldPanel("end_year"),
             ],
             heading="Grant",
         ),
+        _span_panel(),
         MultiFieldPanel(
             [FieldPanel("description"), FieldPanel("url")],
             heading="Details",

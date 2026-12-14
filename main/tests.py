@@ -42,6 +42,21 @@ class BundleTests(TestCase):
             [("Python", "computational"), ("PCR", "biology")],
         )
 
+    def test_timeline_months_in_bundle_and_labels(self):
+        """#54: optional months travel through the API and the CV labels."""
+        x = Experience.objects.create(
+            company="i3S", role="Student", start_year=2020, start_month=3,
+            end_year=2022, end_month=7,
+        )
+        Education.objects.create(title="BSc", institution="UP", start_year=2018)
+        data = bundle(self.client)
+        self.assertEqual(
+            (data["experience"][0]["start_month"], data["experience"][0]["end_month"]), (3, 7)
+        )
+        self.assertIsNone(data["education"][0]["start_month"])
+        self.assertEqual((x.start_label, x.end_label), ("Mar 2020", "Jul 2022"))
+        self.assertEqual(Education.objects.get().start_label, "2018")
+
     def test_bundle_now_fortunes_neofetch(self):
         data = bundle(self.client)  # no SiteContent row at all
         self.assertIsNone(data["now"])

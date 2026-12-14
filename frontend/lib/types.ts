@@ -145,6 +145,8 @@ export type Education = {
   location: string;
   start_year: number;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   blurb: string;
   short_label?: string;
 };
@@ -155,6 +157,8 @@ export type Experience = {
   location: string;
   start_year: number;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   blurb: string;
   bullets: string[];
   short_label?: string;
@@ -183,6 +187,8 @@ export type Grant = {
   amount: string;
   start_year: number | null;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   description: string;
   url: string;
 };

@@ -91,7 +91,8 @@ def github_stats(username, ttl=GITHUB_CACHE_TTL):
 def _education(e):
     return {
         "title": e.title, "institution": e.institution, "location": e.location,
-        "start_year": e.start_year, "end_year": e.end_year, "blurb": e.blurb,
+        "start_year": e.start_year, "end_year": e.end_year,
+        "start_month": e.start_month, "end_month": e.end_month, "blurb": e.blurb,
         "short_label": e.short_label or e.title,
     }
 
@@ -99,7 +100,8 @@ def _education(e):
 def _experience(x):
     return {
         "role": x.role, "company": x.company, "location": x.location,
-        "start_year": x.start_year, "end_year": x.end_year, "blurb": x.blurb,
+        "start_year": x.start_year, "end_year": x.end_year,
+        "start_month": x.start_month, "end_month": x.end_month, "blurb": x.blurb,
         "bullets": [b.text for b in x.bullets.all()],
         "short_label": x.short_label or x.company,
     }
@@ -252,6 +254,7 @@ class SiteBundleView(APIView):
             "grants": [
                 {"title": g.title, "funder": g.funder, "role": g.role, "amount": g.amount,
                  "start_year": g.start_year, "end_year": g.end_year,
+                 "start_month": g.start_month, "end_month": g.end_month,
                  "description": g.description, "url": g.url}
                 for g in Grant.objects.all()
             ],

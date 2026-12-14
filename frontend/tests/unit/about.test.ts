@@ -17,8 +17,23 @@ describe("about helpers", () => {
   });
 
   it("labels years from the CMS template, with the Present word when ongoing", () => {
-    expect(yearsLabel(2025, null, t)).toBe("2025 — Present");
-    expect(yearsLabel(2022, 2025, t)).toBe("2022 — 2025");
+    expect(yearsLabel(e(2025, null), t)).toBe("2025 — Present");
+    expect(yearsLabel(e(2022, 2025), t)).toBe("2022 — 2025");
+  });
+
+  it("adds the month name when a month is set (#54)", () => {
+    expect(yearsLabel({ start_year: 2022, start_month: 3, end_year: 2025, end_month: 6 }, t)).toBe("Mar 2022 — Jun 2025");
+    expect(yearsLabel({ start_year: 2024, start_month: 9, end_year: null }, t)).toBe("Sep 2024 — Present");
+    expect(yearsLabel({ start_year: 2020, end_year: 2021, end_month: 1 }, t)).toBe("2020 — Jan 2021");
+  });
+
+  it("sorts by month inside a year", () => {
+    const out = sortTimeline([
+      { start_year: 2025, start_month: 2, end_year: 2025, name: "feb" },
+      { start_year: 2025, start_month: 10, end_year: 2025, name: "oct" },
+      { start_year: 2025, end_year: 2025, name: "none" },
+    ]);
+    expect(out.map((x) => x.name)).toEqual(["oct", "feb", "none"]);
   });
 
   it("groups skills; an unknown or missing group counts as computational; empty groups are dropped", () => {

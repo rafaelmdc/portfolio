@@ -50,13 +50,13 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
 
   const experience: Entry[] = sortTimeline(bundle.experience).map((x) => ({
     title: x.role,
-    years: yearsLabel(x.start_year, x.end_year, t),
+    years: yearsLabel(x, t),
     place: [x.company, x.location].filter(Boolean).join(" · "),
     text: x.blurb,
   }));
   const education: Entry[] = sortTimeline(bundle.education).map((x) => ({
     title: x.title,
-    years: yearsLabel(x.start_year, x.end_year, t),
+    years: yearsLabel(x, t),
     place: [x.institution, x.location].filter(Boolean).join(" · "),
     text: x.blurb,
   }));
