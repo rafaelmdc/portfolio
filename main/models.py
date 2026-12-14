@@ -430,7 +430,8 @@ class SiteContent(BaseGenericSetting):
     neofetch = StreamField(
         [("row", NeofetchRowBlock())],
         blank=True, use_json_field=True,
-        help_text="Neofetch rows. Uptime and Projects are computed automatically.",
+        help_text='Rows for the About page neofetch card, e.g. "OS: Fedora", '
+                  '"Shell: fish", "Editor: Neovim". Uptime and Projects are added automatically.',
     )
 
     # ---- /uses page ----
@@ -486,6 +487,13 @@ class SiteContent(BaseGenericSetting):
             heading="About copy",
         ),
         MultiFieldPanel(
+            [FieldPanel("neofetch")],
+            heading="Neofetch card",
+            help_text="The key/value card beside the portrait on the About page. Your rows "
+                      "come first; Uptime (from 'Building since' below) and Projects (the "
+                      "number of live project pages) are added after them automatically.",
+        ),
+        MultiFieldPanel(
             [
                 FieldPanel("about_focus"),
                 FieldPanel("stat_focus"),
@@ -531,7 +539,6 @@ class SiteContent(BaseGenericSetting):
                 FieldPanel("now"),
                 FieldPanel("now_updated"),
                 FieldPanel("fortunes"),
-                FieldPanel("neofetch"),
             ],
             heading="Now and personality",
         ),
