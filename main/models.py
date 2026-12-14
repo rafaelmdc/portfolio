@@ -529,7 +529,7 @@ class UsesItem(Orderable, ClusterableModel):
     category = ParentalKey(UsesCategory, on_delete=models.CASCADE, related_name="items")
     name = models.CharField(max_length=120, help_text="Tool / app / piece of gear.")
     detail = models.CharField(max_length=200, blank=True, help_text="Optional short note.")
-    url = models.URLField(blank=True, help_text="Optional link.")
+    url = models.URLField("URL", blank=True, help_text="Optional link.")
     projects = ParentalManyToManyField(
         "cms.PortfolioProjectPage", blank=True, related_name="+",
         help_text="Projects that use this item (the filter chips on /uses).",

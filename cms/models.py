@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 import os
 
 from django.conf import settings
@@ -480,7 +481,9 @@ class BlogIndexPage(HeadlessServeMixin, Page):
 class BlogPage(HeadlessMixin, Page):
     objects = PageManager()
 
-    date = models.DateField("Post date", db_index=True)
+    date = models.DateField(
+        "Post date", db_index=True, default=datetime.date.today,
+        help_text="Orders the posts; new posts start on today.")
     intro = models.CharField(max_length=250, blank=True)
 
     featured = models.BooleanField(

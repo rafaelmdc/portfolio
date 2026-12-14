@@ -98,6 +98,9 @@ WAGTAIL_ENABLE_UPDATE_CHECK = False
 WAGTAILAPI_LIMIT_MAX = 100
 WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAIL_BASE_URL", "http://localhost:3000")
 
+# The image form labels Description as the alt text the site uses.
+WAGTAILIMAGES_IMAGE_FORM_BASE = "cms.forms.ImageForm"
+
 # Open PDFs (e.g. the generated CV) inline in the browser instead of downloading.
 WAGTAILDOCS_INLINE_CONTENT_TYPES = ["application/pdf"]
 

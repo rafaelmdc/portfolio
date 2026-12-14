@@ -798,6 +798,20 @@ class SecondAuditTests(TestCase):
         ctx = _resume_context(None)
         self.assertEqual([x.company for x in ctx["experiences"]], ["New", "Old"])
 
+    def test_image_form_calls_description_the_alt_text(self):
+        from django.contrib.auth import get_user_model
+        from wagtail.images import get_image_model
+        from wagtail.images.tests.utils import get_test_image_file
+
+        self.client.force_login(get_user_model().objects.create_superuser("i", "i@example.org", "pw"))
+        img = get_image_model().objects.create(title="x", file=get_test_image_file())
+        self.assertContains(self.client.get(f"/cms/images/{img.pk}/"), "Alt text (description)")
+
+    def test_new_post_starts_on_today(self):
+        from cms.models import BlogPage
+
+        self.assertEqual(BlogPage().date, datetime.date.today())
+
     def test_publication_sync_fields_are_read_only(self):
         from django.contrib.auth import get_user_model
 
