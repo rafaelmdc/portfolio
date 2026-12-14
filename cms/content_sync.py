@@ -292,6 +292,20 @@ def validate_page_data(data):
             raise ValueError(f"missing required field {key!r}")
     if page_type == "blog" and not data.get("date"):
         raise ValueError("blog posts require a 'date' (YYYY-MM-DD)")
+    # Text longer than its database column would crash the save with a raw
+    # database error; say which field and by how much instead.
+    model = page_models()[page_type][0]
+    for key, value in data.items():
+        try:
+            field = model._meta.get_field(key)
+        except Exception:
+            continue
+        limit = getattr(field, "max_length", None)
+        if limit and isinstance(value, str) and len(value) > limit:
+            raise ValueError(
+                f"{key!r} is {len(value)} characters; the limit is {limit} "
+                f"(shorten it by {len(value) - limit})"
+            )
     return page_type
 
 

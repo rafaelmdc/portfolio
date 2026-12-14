@@ -4,7 +4,7 @@ import tempfile
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.test import override_settings
+from django.test import TestCase, override_settings
 
 from wagtail.documents import get_document_model
 from wagtail.models import Page, PageViewRestriction, Site
@@ -267,3 +267,34 @@ class FrontendFieldListTests(WagtailPageTestCase):
             self.assertGreater(len(fields.split(",")), 5, name)
             res = self.client.get(f"/api/v2/pages/?type={page_type}&fields={fields}")
             self.assertEqual(res.status_code, 200, f"{name}: {res.content[:200]}")
+
+
+class BundleImportLengthTests(TestCase):
+    """A too-long field in a bundle is a readable error, raised before any
+    page is imported (it used to crash mid-import with a database error)."""
+
+    def _zip(self, pages):
+        import io
+        import json
+        import zipfile
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for name, data in pages.items():
+                z.writestr(f"pages/portfolio/{name}.json", json.dumps(data))
+        return buf.getvalue()
+
+    def test_long_subtitle_names_the_page_and_field(self):
+        from wagtail.models import Page
+
+        from cms.content_bundle import load_bundle
+        from cms.models import PortfolioIndexPage, PortfolioProjectPage
+
+        Page.get_first_root_node().add_child(instance=PortfolioIndexPage(title="Work", slug="work-l"))
+        data = self._zip({
+            "a-ok": {"type": "portfolio", "title": "A", "slug": "a-ok"},
+            "b-long": {"type": "portfolio", "title": "B", "slug": "b-long", "subtitle": "x" * 185},
+        })
+        with self.assertRaisesMessage(ValueError, "pages/portfolio/b-long.json: 'subtitle' is 185 characters; the limit is 160"):
+            load_bundle(data)
+        self.assertFalse(PortfolioProjectPage.objects.exists())  # nothing half-imported
