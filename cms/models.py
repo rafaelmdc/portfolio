@@ -15,7 +15,7 @@ from taggit.models import TaggedItemBase
 from wagtail import blocks
 from wagtail.api import APIField
 from wagtail.images.api.fields import ImageRenditionField
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
+from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images import get_image_model_string
@@ -736,15 +736,16 @@ class PortfolioProjectPage(HeadlessMixin, Page):
     subtitle = models.CharField(max_length=160, blank=True)
 
     date = models.DateField(
-        "Project date",
+        "Start date",
         null=True,
         blank=True,
         db_index=True,
         help_text="Used to order projects and drive prev/next navigation. Also the start of the project bar.",
     )
     end_date = models.DateField(
+        "End date",
         null=True, blank=True,
-        help_text="End of the project bar on the genome browser. Empty = ongoing.",
+        help_text="Empty = still running (the bar reaches today).",
     )
 
     kind = models.CharField(
@@ -846,7 +847,13 @@ class PortfolioProjectPage(HeadlessMixin, Page):
 
     content_panels = Page.content_panels + [
         FieldPanel("subtitle"),
-        FieldPanel("date"),
+        MultiFieldPanel(
+            [FieldRowPanel([FieldPanel("date"), FieldPanel("end_date")])],
+            heading="Dates",
+            help_text="Start and end of the project. They order the Work list and draw "
+                      "the project's bar on the Home genome browser. Leave the end empty "
+                      "only while the project is still running.",
+        ),
         MultiFieldPanel(
             [
                 FieldPanel("kind"),
@@ -855,7 +862,6 @@ class PortfolioProjectPage(HeadlessMixin, Page):
                 FieldPanel("status_note"),
                 FieldPanel("role"),
                 FieldPanel("flagship"),
-                FieldPanel("end_date"),
                 FieldPanel("card_caption"),
                 FieldPanel("badges"),
             ],
