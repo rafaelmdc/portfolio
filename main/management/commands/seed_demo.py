@@ -15,7 +15,7 @@ from wagtail.models import Collection
 from wagtail.documents import get_document_model
 
 from main.models import (
-    SiteContent, Skill, Education, Experience, ExperienceBullet,
+    SiteContent, Skill, SkillGroup, Education, Experience, ExperienceBullet,
     Award, Language,
 )
 from cms.models import BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage
@@ -75,8 +75,9 @@ def seed_real_cv(write=print):
 
     # ---- Snippets ----
     Skill.objects.all().delete()
+    comp = SkillGroup.computational()
     for i, (name, desc) in enumerate(SKILLS):
-        Skill.objects.create(name=name, description=desc, order=i, active=True)
+        Skill.objects.create(name=name, description=desc, order=i, active=True, group=comp)
 
     Education.objects.all().delete()
     for i, (title, inst, loc, sy, ey) in enumerate(EDUCATION):

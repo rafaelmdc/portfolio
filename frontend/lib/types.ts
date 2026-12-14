@@ -59,11 +59,13 @@ export type SiteBundle = {
     about_profile: ImageRendition | null;
     home_profile: ImageRendition | null;
   };
+  /** CMS skill groups, in display order (absent on an older API). */
+  skill_groups?: { key: string; name: string; color: string }[];
   skills: {
     name: string;
     description: string;
     icon: string;
-    group?: string; // computational | biology
+    group?: string; // a skill_groups key
   }[];
   education: Education[];
   experience: Experience[];

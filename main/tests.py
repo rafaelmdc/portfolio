@@ -8,7 +8,7 @@ from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page
 
 from cms.models import HomePage, PortfolioIndexPage, PortfolioProjectPage
-from main.models import Education, Experience, SiteContent, Skill
+from main.models import Education, Experience, SiteContent, Skill, SkillGroup
 
 
 def bundle(client):
@@ -28,8 +28,8 @@ class BundleTests(TestCase):
         Experience.objects.create(
             company="Other lab", role="Intern", start_year=2022, short_label="lab", order=1,
         )
-        Skill.objects.create(name="Python")
-        Skill.objects.create(name="PCR", group="biology", order=1)
+        Skill.objects.create(name="Python", group=SkillGroup.computational())
+        Skill.objects.create(name="PCR", group=SkillGroup.biology(), order=1)
         data = bundle(self.client)
         self.assertEqual(
             [e["short_label"] for e in data["education"]], ["BSc Biology", "MSc Bioinf"]
@@ -416,7 +416,7 @@ class SeedDevTests(TestCase):
         sc = SiteContent.objects.get()
         self.assertTrue(sc.now)
         self.assertEqual(len(sc.uses), 4)
-        self.assertEqual(Skill.objects.filter(group="biology").count(), 4)
+        self.assertEqual(Skill.objects.filter(group__slug="biology").count(), 4)
 
     def test_refuses_without_debug(self):
         from django.core.management import call_command
@@ -510,3 +510,48 @@ class RetuneSiteTextDefaultsTests(TestCase):
         self.assertEqual(row.genome_caption, "")
         self.assertEqual(row.nav_write, "blog")
         self.assertEqual(row.uses_filter_all, "every package")
+
+
+class SkillGroupsMigrationTests(TransactionTestCase):
+    """#52: 0044/0045 turn the two fixed choices into SkillGroup rows, keeping
+    every skill in its group and a renamed About label as the group name."""
+
+    before = [("main", "0043_neofetch_help")]
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"])
+
+    def test_existing_skills_keep_their_group(self):
+        old = self._migrate(self.before)
+        OldSkill = old.get_model("main", "Skill")
+        OldText = old.get_model("main", "SiteText")
+        OldSkill.objects.all().delete()
+        OldText.objects.all().delete()
+        OldText.objects.create(about_group_biology="Wet lab")
+        OldSkill.objects.create(name="Python", group="computational")
+        OldSkill.objects.create(name="PCR", group="biology")
+
+        new = self._migrate([("main", "0045_skill_groups_cleanup")])
+        Skill = new.get_model("main", "Skill")
+        groups = {s.name: (s.group.slug, s.group.name) for s in Skill.objects.select_related("group")}
+        self.assertEqual(groups, {
+            "Python": ("computational", "Computational"),
+            "PCR": ("biology", "Wet lab"),
+        })
+
+
+class SkillGroupTests(TestCase):
+    def test_custom_group_in_bundle_with_a_slug_from_its_name(self):
+        lab = SkillGroup.objects.create(name="Lab techniques", color="amber", order=5)
+        SkillGroup.objects.create(name="Lab techniques")  # a clash gets a suffix
+        Skill.objects.create(name="Western blot", group=lab)
+        data = bundle(self.client)
+        self.assertEqual(lab.slug, "lab-techniques")
+        self.assertIn({"key": "lab-techniques-2", "name": "Lab techniques", "color": "blue"}, data["skill_groups"])
+        self.assertEqual(data["skills"][0]["group"], "lab-techniques")

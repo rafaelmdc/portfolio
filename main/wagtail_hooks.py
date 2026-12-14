@@ -10,7 +10,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
     Education, Experience, Publication,
-    Grant, Award, Language, Skill,
+    Grant, Award, Language, Skill, SkillGroup,
 )
 
 
@@ -46,9 +46,17 @@ class SkillViewSet(SnippetViewSet):
     model = Skill
     icon = "tag"
     menu_label = "Skills"
-    list_display = ("name", "order", "active")
-    list_filter = ("active",)
+    list_display = ("name", "group", "order", "active")
+    list_filter = ("active", "group")
     search_fields = ("name", "description")
+    ordering = ("group__order", "order", "name")
+
+
+class SkillGroupViewSet(SnippetViewSet):
+    model = SkillGroup
+    icon = "folder-open-inverse"
+    menu_label = "Skill groups"
+    list_display = ("name", "color", "order")
     ordering = ("order", "name")
 
 
@@ -87,6 +95,7 @@ class CVViewSetGroup(SnippetViewSetGroup):
         EducationViewSet,
         PublicationViewSet,
         SkillViewSet,
+        SkillGroupViewSet,
         GrantViewSet,
         AwardViewSet,
         LanguageViewSet,

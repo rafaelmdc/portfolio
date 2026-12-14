@@ -33,7 +33,7 @@ from cms.models import (
     BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage,
 )
 from main.management.commands.seed_demo import seed_real_cv
-from main.models import Award, Education, Experience, SiteContent, Skill
+from main.models import Award, Education, Experience, SiteContent, Skill, SkillGroup
 
 ASSETS = Path(__file__).resolve().parents[2] / "seed_assets"
 DEFAULT_BUNDLE = "/app/content-bundle.zip"
@@ -262,8 +262,9 @@ class Command(BaseCommand):
                 if x.company.startswith(key):
                     x.short_label = label
                     x.save()
+        comp, bio = SkillGroup.computational(), SkillGroup.biology()
         for s in Skill.objects.all():
-            s.group = "biology" if s.name in BIOLOGY_SKILLS else "computational"
+            s.group = bio if s.name in BIOLOGY_SKILLS else comp
             s.save()
         Award.objects.all().delete()
         Award.objects.create(title="Best Poster Communication, 18th IJUP",

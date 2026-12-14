@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SiteBundle } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
 import { fill, textOf } from "@/lib/text-defaults";
-import { neofetchRows, sortTimeline, splitSkills, yearsLabel } from "@/lib/about";
+import { groupSkills, neofetchRows, sortTimeline, yearsLabel } from "@/lib/about";
 import Win from "@/components/term/Win";
 import Typed from "@/components/term/Typed";
 import AsciiImage from "@/components/term/AsciiImage";
@@ -66,11 +66,7 @@ export default function AboutView({ bundle }: { bundle: SiteBundle }) {
   ].filter((c) => c.items.length);
   const notes = [t.about_note_1, t.about_note_2, t.about_note_3].filter(Boolean);
 
-  const skills = splitSkills(bundle.skills);
-  const groups = [
-    { id: "computational", label: t.about_group_computational, color: "var(--c-comp)", items: skills.computational },
-    { id: "biology", label: t.about_group_biology, color: "var(--c-bio)", items: skills.biology },
-  ].filter((g) => g.items.length);
+  const groups = groupSkills(bundle.skills, bundle.skill_groups).map((g) => ({ ...g, id: g.key }));
 
   const papers = bundle.has_research ? bundle.publications.groups.filter((g) => g.items.length) : [];
   const awards = bundle.awards;

@@ -67,7 +67,8 @@ test('hero: typed headline, lede, quote, prompt; columns stretch', async ({ page
 
 test('skills are grouped, awards and the uses teaser come from the CMS', async ({ page }) => {
   await page.goto('/about');
-  await expect(page.locator('[data-skill-group="computational"] h3')).toHaveText(t.about_group_computational);
+  await expect(page.locator('[data-skill-group] h3')).toHaveText(['Computational', 'Biology', 'Lab techniques']);
+  await expect(page.locator('[data-skill-group="lab-techniques"] .skill-chip .skill-name')).toHaveText(['Western blot']);
   await expect(page.locator('[data-skill-group="computational"] .skill-chip .skill-name')).toHaveText(['Nextflow', 'Python']);
   await expect(page.locator('[data-skill-group="biology"] .skill-chip .skill-name')).toHaveText(['Metagenomics']);
   await expect(page.locator('[data-about="awards"] .prompt')).toHaveText(t.about_awards_cmd);

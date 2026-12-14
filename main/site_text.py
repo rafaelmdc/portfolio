@@ -249,8 +249,6 @@ ABOUT = [
     ]),
     ("Skills, papers and awards", [
         ("about_skills_eyebrow", "skills", False),
-        ("about_group_computational", "Computational", False),
-        ("about_group_biology", "Biology", False),
         ("about_papers_eyebrow", "papers", False),
         ("about_awards_cmd", "cat awards.txt", False),
     ]),

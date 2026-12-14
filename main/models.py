@@ -658,16 +658,71 @@ class Publication(models.Model):
     ]
 
 
-SKILL_GROUP_CHOICES = [
-    ("computational", "Computational"),
-    ("biology", "Biology"),
+SKILL_GROUP_COLORS = [
+    ("blue", "Blue"),
+    ("green", "Green"),
+    ("amber", "Amber"),
+    ("red", "Red"),
+    ("purple", "Purple"),
 ]
+
+
+class SkillGroup(models.Model):
+    """A heading on the About page's skills section (e.g. Computational, Biology, Lab)."""
+
+    name = models.CharField(max_length=60, help_text="Heading shown above the group's skills.")
+    slug = models.SlugField(
+        max_length=60, unique=True, blank=True,
+        help_text="Stable id for the group; filled from the name when left empty.",
+    )
+    color = models.CharField(
+        max_length=10, choices=SKILL_GROUP_COLORS, default="blue",
+        help_text="Colour of the dot beside the heading.",
+    )
+    order = models.PositiveIntegerField(default=0, db_index=True)
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name = "Skill group"
+        verbose_name_plural = "Skill groups"
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def computational(cls):
+        return cls.objects.get_or_create(
+            slug="computational", defaults={"name": "Computational", "color": "blue", "order": 0}
+        )[0]
+
+    @classmethod
+    def biology(cls):
+        return cls.objects.get_or_create(
+            slug="biology", defaults={"name": "Biology", "color": "green", "order": 1}
+        )[0]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name)[:50] or "group"
+            slug, n = base, 2
+            while SkillGroup.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    panels = [
+        FieldPanel("name"),
+        FieldPanel("color"),
+        FieldPanel("order"),
+        FieldPanel("slug"),
+    ]
 
 
 class Skill(Timestamped):
     name = models.CharField(max_length=80)
-    group = models.CharField(
-        max_length=20, choices=SKILL_GROUP_CHOICES, default="computational",
+    group = models.ForeignKey(
+        SkillGroup, on_delete=models.PROTECT, related_name="skills",
+        help_text="Which heading this skill sits under. Add groups under CV → Skill groups.",
     )
     description = models.CharField(max_length=240, blank=True)
     order = models.PositiveIntegerField(default=0, db_index=True)

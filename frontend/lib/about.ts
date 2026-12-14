@@ -39,14 +39,44 @@ export function yearsLabel(x: Span, t: SiteText): string {
 }
 
 type Skill = SiteBundle["skills"][number];
+type SkillGroupMeta = NonNullable<SiteBundle["skill_groups"]>[number];
+export type SkillGroupView = { key: string; label: string; color: string; items: Skill[] };
 
-/** Skills by group. Anything not tagged biology counts as computational, so a
-    skill is never silently dropped. An empty group is an empty array. */
-export function splitSkills(skills: readonly Skill[]): { computational: Skill[]; biology: Skill[] } {
-  return {
-    biology: skills.filter((s) => s.group === "biology"),
-    computational: skills.filter((s) => s.group !== "biology"),
-  };
+/** CMS colour names -> theme tokens (the genome palette, so both themes work). */
+const GROUP_COLORS: Record<string, string> = {
+  blue: "var(--c-comp)",
+  green: "var(--c-bio)",
+  amber: "var(--nG)",
+  red: "var(--nT)",
+  purple: "var(--primary)",
+};
+const FALLBACK_COLORS = Object.values(GROUP_COLORS);
+
+/** Skills under the CMS skill groups, in the groups' order. A skill whose group
+    is missing or unknown joins the first group, so it is never silently
+    dropped. Groups with no skills are left out. Without a `skill_groups` list
+    (an older API) the groups are the distinct `group` keys, in first-seen order. */
+export function groupSkills(skills: readonly Skill[], groups?: readonly SkillGroupMeta[] | null): SkillGroupView[] {
+  // An older API: a skill without a group was "computational".
+  const own = (s: Skill) => s.group || (groups?.length ? "" : "computational");
+  const metas: SkillGroupMeta[] = groups?.length
+    ? [...groups]
+    : [...new Set(skills.map(own))].map((key) => ({
+        key,
+        name: key.charAt(0).toUpperCase() + key.slice(1),
+        color: "",
+      }));
+  if (!metas.length) return [];
+  const known = new Set(metas.map((g) => g.key));
+  const keyOf = (s: Skill) => (known.has(own(s)) ? own(s) : metas[0].key);
+  return metas
+    .map((g, i) => ({
+      key: g.key,
+      label: g.name,
+      color: GROUP_COLORS[g.color] ?? FALLBACK_COLORS[i % FALLBACK_COLORS.length],
+      items: skills.filter((s) => keyOf(s) === g.key),
+    }))
+    .filter((g) => g.items.length);
 }
 
 /** The CMS neofetch rows, then Uptime and Projects computed from the profile

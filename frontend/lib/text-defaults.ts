@@ -186,8 +186,6 @@ const STRINGS = {
   about_note_2: "The point where I stopped isolating compounds and started counting them.",
   about_note_3: "Biology first, then code. The order shows in how I design tools.",
   about_skills_eyebrow: "skills",
-  about_group_computational: "Computational",
-  about_group_biology: "Biology",
   about_papers_eyebrow: "papers",
   about_awards_cmd: "cat awards.txt",
   about_uses_cmd: "cat environment.yml",

@@ -17,7 +17,7 @@ import requests
 from wagtail.rich_text import expand_db_html
 
 from .models import (
-    SiteContent, SiteText, Skill, Education, Experience, Publication,
+    SiteContent, SiteText, Skill, SkillGroup, Education, Experience, Publication,
     Grant, Award, Language, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
 
@@ -241,10 +241,15 @@ class SiteBundleView(APIView):
                 "about_profile": _img(sc.about_profile) if sc else None,
                 "home_profile": _img(sc.home_profile) if sc else None,
             },
+            "skill_groups": [
+                {"key": g.slug, "name": g.name, "color": g.color}
+                for g in SkillGroup.objects.all()
+            ],
             "skills": [
                 {"name": s.name, "description": s.description, "icon": s.icon,
-                 "group": s.group}
-                for s in Skill.objects.filter(active=True).order_by("order", "id")
+                 "group": s.group.slug}
+                for s in Skill.objects.filter(active=True)
+                .select_related("group").order_by("order", "id")
             ],
             "education": [_education(e) for e in Education.objects.all()],
             "experience": [
