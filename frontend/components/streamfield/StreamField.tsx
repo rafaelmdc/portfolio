@@ -147,17 +147,19 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       );
     case "code":
       return <CodeBlock value={v} />;
-    case "button":
+    case "button": {
+      // The site's own button classes: `.prose a` would otherwise paint the
+      // label in the button's own colour (purple on purple).
+      const variant = (v.variant as string) || "primary";
+      const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
       return (
-        <p className="my-5">
-          <a
-            href={v.url as string}
-            className="inline-flex items-center gap-2 rounded-[11px] border border-primary bg-primary px-[18px] py-3 font-mono text-[13px] text-[var(--on-primary)]"
-          >
+        <p className="sf-btn">
+          <a href={v.url as string} className={cls}>
             {v.text as string}
           </a>
         </p>
       );
+    }
     case "divider":
       return <hr className="my-9 border-border" />;
     case "spacer": {

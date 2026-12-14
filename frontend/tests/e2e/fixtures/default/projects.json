@@ -64,8 +64,14 @@
         "value": {
           "title": "Features",
           "items": [
-            { "title": "Inspect decisions", "description": "Open the saved decision history." },
-            { "title": "Export a pipeline", "description": "Download Nextflow source." }
+            {
+              "title": "Inspect decisions",
+              "description": "Open the saved decision history."
+            },
+            {
+              "title": "Export a pipeline",
+              "description": "Download Nextflow source."
+            }
           ]
         }
       },
@@ -75,6 +81,15 @@
         "value": {
           "text": "<p>I lead the product and technical design.</p>",
           "alignment": "left"
+        }
+      },
+      {
+        "type": "button",
+        "id": "b-cta",
+        "value": {
+          "text": "Read the design notes",
+          "url": "https://example.org/notes",
+          "variant": "primary"
         }
       },
       {
