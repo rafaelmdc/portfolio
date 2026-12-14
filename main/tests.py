@@ -9,7 +9,7 @@ from wagtail.models import Page
 
 from cms.models import HomePage, PortfolioIndexPage, PortfolioProjectPage
 from main.models import (
-    Education, Experience, SiteContent, Skill, SkillGroup, UsesCategory, UsesItem,
+    Education, Experience, Language, SiteContent, Skill, SkillGroup, UsesCategory, UsesItem,
 )
 
 
@@ -821,3 +821,78 @@ class SecondAuditTests(TestCase):
         self.assertNotIn('name="orcid_put_code"', html)
         self.assertNotIn('name="citation_count"', html)
         self.assertIn("DOI", html)
+
+
+class DragOrderTests(TestCase):
+    """Small leftovers: lists are ordered by dragging, Order is never required."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.client.force_login(get_user_model().objects.create_superuser("d", "d@example.org", "pw"))
+
+    def test_a_new_record_goes_last(self):
+        a = Language.objects.create(name="Portuguese")
+        b = Language.objects.create(name="English")
+        self.assertEqual((a.order, b.order), (0, 1))
+        self.assertEqual(list(Language.objects.all()), [a, b])
+
+    def test_dragged_lists_offer_reordering_and_hide_the_number(self):
+        from django.urls import reverse
+
+        for name in ("skill", "skillgroup", "language", "usescategory"):
+            res = self.client.get(reverse(f"wagtailsnippets_main_{name}:list"))
+            self.assertContains(res, "?ordering=order", msg_prefix=name)
+            add = self.client.get(reverse(f"wagtailsnippets_main_{name}:add"))
+            self.assertNotContains(add, 'name="order"', msg_prefix=name)
+
+    def test_a_tie_break_left_empty_saves_as_zero(self):
+        from django.urls import reverse
+        from wagtail.test.utils.form_data import inline_formset, nested_form_data
+
+        url = reverse("wagtailsnippets_main_experience:add")
+        self.assertNotContains(self.client.get(url), 'name="bullets-__prefix__-order"')
+        data = nested_form_data({
+            "role": "Engineer", "company": "Acme", "location": "", "start_year": 2020,
+            "start_month": "", "end_year": "", "end_month": "", "blurb": "", "short_label": "",
+            "order": "",
+            "bullets": inline_formset([{"text": "First"}, {"text": "Second"}]),
+        })
+        data["bullets-0-ORDER"], data["bullets-1-ORDER"] = "2", "1"
+        res = self.client.post(url, data)
+        self.assertEqual(res.status_code, 302, res.content.decode()[:2000] if res.status_code != 302 else "")
+        x = Experience.objects.get(company="Acme")
+        self.assertEqual(x.order, 0)
+        self.assertEqual([b.text for b in x.bullets.all()], ["Second", "First"])
+
+
+class DragOrderMigrationTests(TransactionTestCase):
+    """0051 numbers the dragged lists 0, 1, 2... keeping their current order."""
+
+    def _migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        self._migrate([n for n in executor.loader.graph.leaf_nodes() if n[0] == "main"])
+
+    def test_ties_get_distinct_numbers_in_the_same_order(self):
+        old = self._migrate([("main", "0050_third_audit")])
+        G = old.get_model("main", "SkillGroup")
+        S = old.get_model("main", "Skill")
+        S.objects.all().delete()
+        G.objects.all().delete()
+        bio = G.objects.create(name="Bio", slug="bio", order=1)
+        comp = G.objects.create(name="Comp", slug="comp", order=0)
+        S.objects.create(name="PCR", group=bio, order=0)
+        S.objects.create(name="Python", group=comp, order=0)
+        S.objects.create(name="R", group=comp, order=0)
+
+        new = self._migrate([("main", "0051_drag_order")])
+        Skill = new.get_model("main", "Skill")
+        Group = new.get_model("main", "SkillGroup")
+        self.assertEqual([(g.slug, g.order) for g in Group.objects.order_by("order")], [("comp", 0), ("bio", 1)])
+        self.assertEqual([(s.name, s.order) for s in Skill.objects.order_by("order")],
+                         [("Python", 0), ("R", 1), ("PCR", 2)])

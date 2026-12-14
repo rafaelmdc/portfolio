@@ -150,3 +150,58 @@ document.addEventListener("DOMContentLoaded", function () {
   }, 150);
 });
 </script>""")
+
+
+@hooks.register("insert_global_admin_js")
+def title_inline_items_by_name():
+    """Inline items (a /uses item, an experience bullet) are headed "Item 1",
+    "Item 2"... Add the item's own name beside that, kept in step as you type."""
+    return mark_safe("""<script>
+(function () {
+  var NAME = /-(name|text|heading|title)$/;
+  function field(child) {
+    var inputs = child.querySelectorAll("input[type=text], textarea");
+    for (var i = 0; i < inputs.length; i++) if (NAME.test(inputs[i].name)) return inputs[i];
+  }
+  function update(child) {
+    var input = field(child);
+    var heading = child.querySelector("[data-panel-heading-text]");
+    if (!input || !heading) return;
+    var span = heading.querySelector(".inline-item-name");
+    if (!span) {
+      span = document.createElement("span");
+      span.className = "inline-item-name";
+      heading.appendChild(span);
+    }
+    var v = input.value.trim();
+    var text = v ? " — " + (v.length > 60 ? v.slice(0, 60) + "…" : v) : "";
+    if (span.textContent !== text) span.textContent = text;  // no-op writes would re-fire the observer
+  }
+  function all() { document.querySelectorAll("[data-inline-panel-child]").forEach(update); }
+  document.addEventListener("DOMContentLoaded", function () {
+    all();
+    document.addEventListener("input", function (e) {
+      var child = e.target.closest && e.target.closest("[data-inline-panel-child]");
+      if (child) update(child);
+    });
+    // Title items added with "Add item": watch only the inline panels' lists.
+    document.querySelectorAll('[id$="-FORMS"]').forEach(function (list) {
+      new MutationObserver(all).observe(list, { childList: true });
+    });
+  });
+})();
+</script>""")
+
+
+@hooks.register("insert_global_admin_css")
+def compact_checkbox_lists():
+    """Long checkbox lists (the projects on a /uses item) as a short,
+    scrolling, multi-column box instead of one tall column."""
+    return mark_safe("""<style>
+.w-field--checkbox_select_multiple [data-field-input] > div {
+  columns: 14rem auto; max-height: 12rem; overflow-y: auto;
+  padding: .5rem .75rem; border: 1px solid var(--w-color-border-field-default, #ccc); border-radius: .3rem;
+}
+.w-field--checkbox_select_multiple [data-field-input] > div > div { break-inside: avoid; }
+.inline-item-name { font-weight: 400; }
+</style>""")

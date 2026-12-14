@@ -62,14 +62,14 @@ HomePage (max 1)
     └── PortfolioProjectPage — individual project; cover image, external/GitHub URLs, StreamField body
 ```
 
-**StreamField blocks (defined in `cms/blocks.py`):**
+**StreamField blocks (defined in `cms/models.py`):**
 
 | Block | Description |
 |---|---|
 | `HeadingBlock` | h2/h3/h4 with configurable level |
 | `RichTextBlock` | Wagtail rich text (bold, italic, links, lists, blockquote, code) |
-| `PrettyImageBlock` | Image with caption, alignment, aspect ratio, shadow, optional link |
-| `PrettyEmbedBlock` | YouTube/media embed with caption and width options |
+| `PrettyImageBlock` | Image with caption, alignment, width, corner radius, optional link, alt text or a decorative flag |
+| `PrettyEmbedBlock` | YouTube/Vimeo embed with an optional caption |
 | `CalloutBlock` | Info/tip/warn/note callout box |
 | `CodeBlock` | Code snippet with language selector |
 | `ButtonBlock` | CTA button with text, URL, and variant |

@@ -298,3 +298,48 @@ class BundleImportLengthTests(TestCase):
         with self.assertRaisesMessage(ValueError, "pages/portfolio/b-long.json: 'subtitle' is 185 characters; the limit is 160"):
             load_bundle(data)
         self.assertFalse(PortfolioProjectPage.objects.exists())  # nothing half-imported
+
+
+class WagtailSetupTests(WagtailPageTestCase):
+    """Fifth audit, against Wagtail's own guidance."""
+
+    setUp = TerminalFieldsTests.setUp
+    project = TerminalFieldsTests.project
+
+    def test_posts_only_go_under_the_blog_and_hold_no_pages(self):
+        self.assertAllowedParentPageTypes(BlogPage, {BlogIndexPage})
+        self.assertAllowedSubpageTypes(BlogPage, {})
+        self.assertAllowedSubpageTypes(PortfolioProjectPage, {})
+
+    def test_every_page_type_says_what_it_is(self):
+        for model in (HomePage, BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage):
+            self.assertTrue(model.get_page_description(), model.__name__)
+
+    def test_a_decorative_image_gets_empty_alt(self):
+        from wagtail.images import get_image_model
+        from wagtail.images.tests.utils import get_test_image_file
+
+        from cms.models import PrettyImageBlock
+
+        img = get_image_model().objects.create(title="t", description="A cell", file=get_test_image_file())
+        block = PrettyImageBlock()
+        plain = block.get_api_representation(block.to_python({"image": img.pk}))
+        self.assertEqual(plain["image"]["alt"], "A cell")
+        deco = block.get_api_representation(block.to_python({"image": img.pk, "decorative": True}))
+        self.assertEqual(deco["image"]["alt"], "")
+
+    def test_the_scheduler_publishes_a_page_whose_time_has_come(self):
+        from django.core.management import call_command
+        from django.utils import timezone
+
+        page = self.project(live=False)
+        page.go_live_at = timezone.now() + datetime.timedelta(seconds=1)
+        page.save_revision().publish()  # a future go-live only schedules it
+        page.refresh_from_db()
+        self.assertFalse(page.live)
+
+        import time
+        time.sleep(1.2)  # let the go-live time pass
+        call_command("run_scheduler", once=True)
+        page.refresh_from_db()
+        self.assertTrue(page.live)

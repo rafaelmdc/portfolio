@@ -61,8 +61,8 @@ A failed call is only logged; it never slows the admin.
 
 - `/api/v2/pages/` — blog & portfolio pages (StreamField as JSON, image
   renditions embedded).
-- `/api/v2/site/` — landing-page bundle (copy, profile images, CV snippets,
-  GitHub stats, `has_research`).
+- `/api/v2/site/` — landing-page bundle (copy, site text, profile images, CV
+  snippets, /uses, `has_research`).
 - `/api/v2/images/`, `/cms/` (admin), `/resume/pdf/`, `/blog/feed/`, `/sitemap.xml`.
 
 ## Homelab change (the FINAL step — not yet done)
@@ -79,6 +79,12 @@ Add to the portfolio app manifests in `Rafael-Homelab/kubernetes/...`:
    frontend Service (`…/portfolio-frontend…:8000`). The backend Service stays
    cluster-internal (ClusterIP) — the frontend proxies `/api`, `/media`,
    `/documents`, `/resume` to it. Reach `/cms/` over LAN/VPN or a port-forward.
+
+Scheduled publishing (a page's go-live / expiry time) needs no CronJob: the
+backend container runs `manage.py run_scheduler` beside gunicorn, which calls
+`publish_scheduled` every 5 minutes. With more than one backend replica, set
+`RUN_SCHEDULER=0` on all but one (or on all, and add a CronJob running
+`python manage.py publish_scheduled`).
 
 Optionally schedule the CV refresh: a **CronJob** running
 `python manage.py gen_cv` (daily or weekly) on the backend image keeps the

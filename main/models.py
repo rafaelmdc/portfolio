@@ -74,6 +74,40 @@ class Timestamped(models.Model):
         abstract = True
 
 
+class DragOrder(models.Model):
+    """Ordered by dragging rows in the admin listing (the viewset's
+    sort_order_field), so editors never type a number. A new record goes last."""
+
+    sort_order_field = "order"
+    order = models.PositiveIntegerField(default=None, db_index=True, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            last = type(self)._default_manager.aggregate(m=models.Max("order"))["m"]
+            self.order = 0 if last is None else last + 1
+        super().save(*args, **kwargs)
+
+
+class TieBreak(models.Model):
+    """An optional `order` number that only settles ties (same date or year).
+    Left empty, it counts as 0."""
+
+    order = models.PositiveIntegerField(
+        default=0, blank=True,
+        help_text="Optional. Only breaks ties between entries with the same date; lower first.")
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            self.order = 0
+        super().save(*args, **kwargs)
+
+
 # ---------- CV sections ----------
 MONTH_CHOICES = [
     (1, "Jan"), (2, "Feb"), (3, "Mar"), (4, "Apr"), (5, "May"), (6, "Jun"),
@@ -117,7 +151,7 @@ def _span_panel():
     )
 
 
-class Education(SpanMixin, models.Model):
+class Education(SpanMixin, TieBreak):
     title = models.CharField(max_length=200)
     institution = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
@@ -130,8 +164,6 @@ class Education(SpanMixin, models.Model):
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "BSc Biology". Falls back to the title.',
     )
-    order = models.PositiveIntegerField(
-        default=0, help_text="Only breaks ties between entries that start in the same month; lower first.")
 
     class Meta:
         ordering = ["-start_year", "-start_month", "order", "id"]
@@ -152,7 +184,7 @@ class Education(SpanMixin, models.Model):
     ]
 
 
-class Experience(SpanMixin, ClusterableModel):
+class Experience(SpanMixin, TieBreak, ClusterableModel):
     role = models.CharField(max_length=200)
     company = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
@@ -165,8 +197,6 @@ class Experience(SpanMixin, ClusterableModel):
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "i3S · polyQ". Falls back to the company.',
     )
-    order = models.PositiveIntegerField(
-        default=0, help_text="Only breaks ties between entries that start in the same month; lower first.")
 
     class Meta:
         ordering = ["-start_year", "-start_month", "order", "id"]
@@ -195,6 +225,10 @@ class ExperienceBullet(models.Model):
     text = models.CharField(max_length=300)
     order = models.PositiveIntegerField(default=0)
 
+    # Drag (or the arrows) in the inline editor sets `order`.
+    sort_order_field = "order"
+    panels = [FieldPanel("text")]
+
     class Meta:
         ordering = ["order", "id"]
         verbose_name = "Experience bullet"
@@ -213,7 +247,7 @@ LANGUAGE_LEVEL_CHOICES = [
 ]
 
 
-class Grant(SpanMixin, models.Model):
+class Grant(SpanMixin, TieBreak):
     title          = models.CharField(max_length=300)
     funder         = models.CharField(max_length=200)
     role           = models.CharField(max_length=100, blank=True, help_text="e.g. Principal Investigator, Co-Investigator.")
@@ -227,7 +261,6 @@ class Grant(SpanMixin, models.Model):
     orcid_put_code = models.CharField(
         "ORCID record id", max_length=50, blank=True, db_index=True,
         help_text="Set by the ORCID sync; it matches this entry on the next sync.")
-    order          = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-start_year", "-start_month", "order", "id"]
@@ -257,7 +290,7 @@ class Grant(SpanMixin, models.Model):
     ]
 
 
-class Award(models.Model):
+class Award(TieBreak):
     """Shown on About (awards.txt) and the CV; with a year, also a mark on the
     Home genome browser's awards track."""
 
@@ -268,8 +301,6 @@ class Award(models.Model):
         help_text="Empty keeps it off the genome browser (it still shows on About and the CV).")
     description = models.TextField(blank=True, help_text="One line under the title. Optional.")
     url         = models.URLField(blank=True, help_text="Optional link to the award or announcement.")
-    order       = models.PositiveIntegerField(
-        default=0, help_text="Tie-break within a year; lower comes first.")
 
     class Meta:
         ordering = ["-year", "order", "id"]
@@ -289,14 +320,13 @@ class Award(models.Model):
     ]
 
 
-class Language(models.Model):
+class Language(DragOrder):
     """Spoken languages, listed on the CV PDF."""
 
     name       = models.CharField(max_length=80, help_text='e.g. "Portuguese".')
     level      = models.CharField(
         max_length=20, choices=LANGUAGE_LEVEL_CHOICES, default="fluent",
         help_text="Printed beside the name on the CV.")
-    order      = models.PositiveIntegerField(default=0, help_text="Lower comes first.")
 
     class Meta:
         ordering = ["order", "id"]
@@ -309,7 +339,6 @@ class Language(models.Model):
     panels = [
         FieldPanel("name"),
         FieldPanel("level"),
-        FieldPanel("order"),
     ]
 
 
@@ -500,11 +529,10 @@ class SiteContent(BaseGenericSetting):
         verbose_name_plural = "Profile"
 
 
-class UsesCategory(ClusterableModel):
+class UsesCategory(DragOrder, ClusterableModel):
     """A section of the /uses page (Editor, Pipelines, ...) with its items inline."""
 
     heading = models.CharField(max_length=80, help_text="e.g. Editor, Bioinformatics, Homelab.")
-    order = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         ordering = ("order", "id")
@@ -520,7 +548,7 @@ class UsesCategory(ClusterableModel):
     item_count.short_description = "Items"
 
     panels = [
-        FieldRowPanel([FieldPanel("heading"), FieldPanel("order")]),
+        FieldPanel("heading"),
         InlinePanel("items", heading="Items", label="Item"),
     ]
 
@@ -559,7 +587,7 @@ PUB_TYPE_CHOICES = [
 PUB_TYPE_ORDER = ["journal", "conference", "preprint", "thesis", "book_chapter", "other"]
 
 
-class Publication(models.Model):
+class Publication(TieBreak):
     title          = models.CharField(max_length=500)
     authors        = models.TextField(help_text="Author list as displayed, e.g. 'Correia R, Smith J, Jones A'.")
     highlight_name = models.CharField(
@@ -577,7 +605,6 @@ class Publication(models.Model):
         help_text="Set by the ORCID sync; it matches this entry on the next sync.")
     citation_count = models.IntegerField(default=0, help_text="Updated by the citation sync.")
     featured       = models.BooleanField(default=False)
-    order          = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-year", "order", "id"]
@@ -640,7 +667,7 @@ SKILL_GROUP_COLORS = [
 ]
 
 
-class SkillGroup(models.Model):
+class SkillGroup(DragOrder):
     """A heading on the About page's skills section (e.g. Computational, Biology, Lab)."""
 
     name = models.CharField(max_length=60, help_text="Heading shown above the group's skills.")
@@ -652,7 +679,6 @@ class SkillGroup(models.Model):
         max_length=10, choices=SKILL_GROUP_COLORS, default="blue",
         help_text="Colour of the dot beside the heading.",
     )
-    order = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         ordering = ("order", "id")
@@ -686,19 +712,17 @@ class SkillGroup(models.Model):
     panels = [
         FieldPanel("name"),
         FieldPanel("color"),
-        FieldPanel("order"),
         FieldPanel("slug"),
     ]
 
 
-class Skill(Timestamped):
+class Skill(DragOrder, Timestamped):
     name = models.CharField(max_length=80)
     group = models.ForeignKey(
         SkillGroup, on_delete=models.PROTECT, related_name="skills",
         help_text="Which heading this skill sits under. Add groups under CV → Skill groups.",
     )
     description = models.CharField(max_length=240, blank=True)
-    order = models.PositiveIntegerField(default=0, db_index=True)
     active = models.BooleanField(default=True)
     icon = models.CharField(
         max_length=64,
@@ -719,7 +743,6 @@ class Skill(Timestamped):
         FieldPanel("group"),
         FieldPanel("description"),
         FieldPanel("icon"),
-        FieldPanel("order"),
         FieldPanel("active"),
     ]
 

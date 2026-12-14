@@ -115,10 +115,17 @@ class PrettyImageBlock(blocks.StructBlock):
         help_text="Alt text for screen readers. Blank uses the image's Description "
                   "(set in Images), else its title.",
     )
+    decorative = blocks.BooleanBlock(
+        required=False, default=False,
+        help_text="Tick for an image that adds nothing for a screen-reader user "
+                  "(a mood shot, a divider): it then gets empty alt text.",
+    )
 
     def get_api_representation(self, value, context=None):
         rep = super().get_api_representation(value, context)
         rep["image"] = _image_api_rep(value.get("image"), value.get("alt_override"))
+        if rep["image"] and value.get("decorative"):
+            rep["image"]["alt"] = ""
         return rep
 
     class Meta:
@@ -467,6 +474,7 @@ class BlogIndexPage(HeadlessServeMixin, Page):
     max_count = 1
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["cms.BlogPage"]
+    page_description = "The /blog page. Add posts under it."
 
     content_panels = Page.content_panels + [
         HelpPanel(content="<p>This page only holds the posts. The words on /blog "
@@ -481,6 +489,11 @@ class BlogIndexPage(HeadlessServeMixin, Page):
 class BlogPage(HeadlessMixin, Page):
     objects = PageManager()
 
+    # Posts live only under the blog index and hold no pages of their own.
+    parent_page_types = ["cms.BlogIndexPage"]
+    subpage_types = []
+    page_description = "A post on /blog."
+
     date = models.DateField(
         "Post date", db_index=True, default=datetime.date.today,
         help_text="Orders the posts; new posts start on today.")
@@ -489,7 +502,7 @@ class BlogPage(HeadlessMixin, Page):
     featured = models.BooleanField(
         default=False,
         db_index=True,
-        help_text="Mark as featured (useful for homepage / blog index highlights).",
+        help_text="Shown as the large card at the top of /blog. With several ticked, the newest wins.",
     )
 
     kind = models.CharField(
@@ -648,6 +661,7 @@ class PortfolioIndexPage(HeadlessServeMixin, Page):
     max_count = 1
     parent_page_types = ["cms.HomePage"]
     subpage_types = ["cms.PortfolioProjectPage"]
+    page_description = "The /work page. Add projects under it."
 
     content_panels = Page.content_panels + [
         HelpPanel(content="<p>This page only holds the projects. The words on /work "
@@ -698,6 +712,7 @@ class _CoverVideoField(serializers.Field):
 class PortfolioProjectPage(HeadlessMixin, Page):
     parent_page_types = ["cms.PortfolioIndexPage"]
     subpage_types = []
+    page_description = "A project on /work, with its card, links and write-up."
 
     subtitle = models.CharField(max_length=160, blank=True)
 
@@ -923,7 +938,9 @@ class HomePage(HeadlessMixin, Page):
     the projects and posts, so this page holds no content of its own."""
 
     max_count = 1
+    parent_page_types = ["wagtailcore.Page"]
     subpage_types = ["cms.BlogIndexPage", "cms.PortfolioIndexPage"]
+    page_description = "The site root (the Home page)."
 
     content_panels = Page.content_panels + [
         HelpPanel(content=(
