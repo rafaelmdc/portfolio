@@ -9,6 +9,7 @@
 # The old category column is dropped in 0026 (Postgres refuses to ALTER a
 # table with pending FK trigger events in the same transaction).
 import re
+from collections import Counter
 
 import django.db.models.deletion
 from django.db import migrations, models
@@ -17,7 +18,12 @@ SEPARATOR = re.compile(r"\s*[,·]\s*")
 
 
 def _split(text):
-    return [t for t in SEPARATOR.split(text or "") if t]
+    out, seen = [], set()
+    for t in SEPARATOR.split(text or ""):
+        if t and t.casefold() not in seen:  # "D3 · d3" is one chip
+            seen.add(t.casefold())
+            out.append(t)
+    return out
 
 
 def forwards(apps, schema_editor):
@@ -53,8 +59,12 @@ def forwards(apps, schema_editor):
                 through.objects.get_or_create(usesitem_id=item, portfolioprojectpage_id=project_pk)
         return ", ".join(left)[:300]
 
-    for name in sorted({(p.category_text or "").strip() for p in Project.objects.all()} - {""},
-                       key=str.casefold):
+    # One category per name, case ignored; of its spellings the most used
+    # wins ("Tools" on two pages beats "tools" on one), so the merge is
+    # the same on every run.
+    counts = Counter((p.category_text or "").strip() for p in Project.objects.all())
+    counts.pop("", None)
+    for name in sorted(counts, key=lambda n: (n.casefold(), -counts[n], n)):
         category(name)
 
     for p in Project.objects.all():
@@ -71,7 +81,12 @@ def forwards(apps, schema_editor):
             content["category"] = category(content.pop("category_text", None) or content.get("category"))
             changed = True
         if "tech_stack" in content:
-            content["other_tech"] = other_tech(None, content.pop("tech_stack"))
+            # A /uses name only a draft has is linked too (as an import does),
+            # or publishing that draft would lose the chip.
+            pk = int(rev.object_id) if str(rev.object_id).isdigit() else None
+            if pk and not Project.objects.filter(pk=pk).exists():
+                pk = None
+            content["other_tech"] = other_tech(pk, content.pop("tech_stack"))
             changed = True
         if changed:
             Revision.objects.filter(pk=rev.pk).update(content=content)

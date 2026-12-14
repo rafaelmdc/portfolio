@@ -746,8 +746,14 @@ TECH_SEPARATOR = re.compile(r"\s*[,·]\s*")
 
 
 def split_tech(text):
-    """ "Python, Docker · Postgres" -> ["Python", "Docker", "Postgres"]."""
-    return [t for t in TECH_SEPARATOR.split(text or "") if t]
+    """ "Python, Docker · Postgres" -> ["Python", "Docker", "Postgres"]: one
+    of each, case ignored ("D3 · d3" is one chip)."""
+    out, seen = [], set()
+    for t in TECH_SEPARATOR.split(text or ""):
+        if t and t.casefold() not in seen:
+            seen.add(t.casefold())
+            out.append(t)
+    return out
 
 
 class ProjectCategory(DragOrder):

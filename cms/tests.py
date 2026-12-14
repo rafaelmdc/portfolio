@@ -424,6 +424,18 @@ class BlockUpgradeTests(TestCase):
             {"type": "paragraph", "value": {"text": "<p>In</p>"}}]})
         self.assertEqual(upgrade_stream(new), new)  # current data is left alone
 
+    def test_old_embed_settings_are_dropped(self):
+        from cms.block_upgrade import upgrade_stream
+
+        old = [{"type": "embed", "value": {"url": "https://youtu.be/x", "caption": "c",
+                                           "width": "wide", "align": "center", "style": "card"}}]
+        self.assertEqual(upgrade_stream(old)[0]["value"], {"url": "https://youtu.be/x", "caption": "c"})
+
+    def test_tech_names_differing_only_in_case_are_one_chip(self):
+        from cms.models import split_tech
+
+        self.assertEqual(split_tech("D3 · d3, React,react"), ["D3", "React"])
+
     def test_a_bundle_written_for_the_old_blocks_still_imports(self):
         TerminalFieldsTests.setUp(self)
         page, _ = upsert_page({
@@ -521,6 +533,8 @@ class ProjectMigrationTests(TransactionTestCase):
         index = home.add_child(instance=PortfolioIndexPage(title="Work", slug="work-p"))
         proj = index.add_child(instance=PortfolioProjectPage(title="P", slug="p-p"))
         proj.save_revision()
+        others = [index.add_child(instance=PortfolioProjectPage(title=f"T{i}", slug=f"t-{i}"))
+                  for i in range(3)]
 
         old = self._migrate([("cms", "0023_frontend_urls"), ("main", "0051_drag_order")])
         OldProject = old.get_model("cms", "PortfolioProjectPage")
@@ -531,9 +545,13 @@ class ProjectMigrationTests(TransactionTestCase):
             body=json.dumps(OLD_BODY), category="Genomes", tech_stack="Python · Rust")
         cat = OldCat.objects.create(heading="Lang", order=0)
         OldItem.objects.create(category=cat, name="python", sort_order=0)
+        OldItem.objects.create(category=cat, name="Docker", sort_order=1)
+        # "tools" comes first, but "Tools" is on more pages, so it is the name.
+        for page, spelling in zip(others, ["tools", "Tools", "Tools"]):
+            OldProject.objects.filter(pk=page.pk).update(category=spelling)
         rev = Revision.objects.filter(object_id=str(proj.pk)).latest("pk")
         rev.content = {**rev.content, "body": json.dumps(OLD_BODY), "category": "genomes",
-                       "tech_stack": "Rust"}
+                       "tech_stack": "Rust · docker"}
         rev.save()
 
         new = self._migrate([("cms", "0026_drop_category_text"), ("main", "0051_drag_order")])
@@ -550,3 +568,7 @@ class ProjectMigrationTests(TransactionTestCase):
         self.assertEqual(content["category"], p.category_id)  # "genomes" joins "Genomes"
         self.assertEqual(content["other_tech"], "Rust")
         self.assertNotIn("tech_stack", content)
+        # Docker is only in the draft: linked, so publishing it keeps the chip.
+        self.assertEqual([x.pk for x in Item.objects.get(name="Docker").projects.all()], [proj.pk])
+        self.assertEqual(list(Category.objects.filter(name__iexact="tools").values_list("name", flat=True)),
+                         ["Tools"])

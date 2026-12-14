@@ -10,6 +10,7 @@ What changed:
 - image: one `size` (column / small) instead of alignment, width % and
   corner radius; old keys (style, aspect, shadow…) dropped.
 - quote: {text, attribution} instead of a bare string.
+- embed: just the video and its caption (width, align, style dropped).
 - spacer: removed (the site spaces blocks itself).
 - section: no background.
 - code: the "card" style looked like "default", so it is "default".
@@ -20,6 +21,7 @@ import copy
 
 IMAGE_KEYS = {"image", "caption", "size", "link_page", "link_url", "open_in_new",
               "alt_override", "decorative"}
+EMBED_KEYS = {"url", "caption"}
 
 
 def _image(value):
@@ -49,6 +51,8 @@ def upgrade_block(block):
         out["value"] = {k: v for k, v in value.items() if k != "level"}
     elif kind == "image" and isinstance(value, dict):
         out["value"] = _image(value)
+    elif kind == "embed" and isinstance(value, dict):
+        out["value"] = {k: v for k, v in value.items() if k in EMBED_KEYS}
     elif kind == "quote":
         if isinstance(value, str):
             out["value"] = {"text": value, "attribution": ""}
