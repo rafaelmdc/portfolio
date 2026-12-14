@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortTimeline, yearsLabel, splitSkills, neofetchRows } from "@/lib/about";
+import { sortTimeline, yearsLabel, groupSkills, neofetchRows } from "@/lib/about";
 import { TEXT_DEFAULTS as t } from "@/lib/text-defaults";
 
 const e = (start_year: number, end_year: number | null, name = "x") => ({ start_year, end_year, name });
@@ -17,16 +17,48 @@ describe("about helpers", () => {
   });
 
   it("labels years from the CMS template, with the Present word when ongoing", () => {
-    expect(yearsLabel(2025, null, t)).toBe("2025 — Present");
-    expect(yearsLabel(2022, 2025, t)).toBe("2022 — 2025");
+    expect(yearsLabel(e(2025, null), t)).toBe("2025 — Present");
+    expect(yearsLabel(e(2022, 2025), t)).toBe("2022 — 2025");
   });
 
-  it("groups skills; an unknown or missing group counts as computational; empty groups are dropped", () => {
+  it("adds the month name when a month is set (#54)", () => {
+    expect(yearsLabel({ start_year: 2022, start_month: 3, end_year: 2025, end_month: 6 }, t)).toBe("Mar 2022 — Jun 2025");
+    expect(yearsLabel({ start_year: 2024, start_month: 9, end_year: null }, t)).toBe("Sep 2024 — Present");
+    expect(yearsLabel({ start_year: 2020, end_year: 2021, end_month: 1 }, t)).toBe("2020 — Jan 2021");
+  });
+
+  it("sorts by month inside a year", () => {
+    const out = sortTimeline([
+      { start_year: 2025, start_month: 2, end_year: 2025, name: "feb" },
+      { start_year: 2025, start_month: 10, end_year: 2025, name: "oct" },
+      { start_year: 2025, end_year: 2025, name: "none" },
+    ]);
+    expect(out.map((x) => x.name)).toEqual(["oct", "feb", "none"]);
+  });
+
+  it("groups skills under the CMS groups, in their order; unknown or missing groups join the first (#52)", () => {
     const s = (name: string, group?: string) => ({ name, description: "", icon: "", group });
-    const g = splitSkills([s("a", "biology"), s("b", "computational"), s("c"), s("d", "weird")]);
-    expect(g.biology.map((x) => x.name)).toEqual(["a"]);
-    expect(g.computational.map((x) => x.name)).toEqual(["b", "c", "d"]);
-    expect(splitSkills([s("a", "computational")]).biology).toEqual([]);
+    const groups = [
+      { key: "lab", name: "Lab", color: "amber" },
+      { key: "computational", name: "Computational", color: "blue" },
+      { key: "empty", name: "Empty", color: "red" },
+    ];
+    const g = groupSkills([s("a", "computational"), s("b", "lab"), s("c"), s("d", "weird")], groups);
+    expect(g.map((x) => [x.key, x.label, x.items.map((i) => i.name)])).toEqual([
+      ["lab", "Lab", ["b", "c", "d"]],
+      ["computational", "Computational", ["a"]],
+    ]);
+    expect(g[0].color).toBe("var(--nG)");
+  });
+
+  it("without a skill_groups list, groups by the skills' own keys", () => {
+    const s = (name: string, group?: string) => ({ name, description: "", icon: "", group });
+    const g = groupSkills([s("a", "biology"), s("b", "computational"), s("c")], undefined);
+    expect(g.map((x) => [x.label, x.items.map((i) => i.name)])).toEqual([
+      ["Biology", ["a"]],
+      ["Computational", ["b", "c"]],
+    ]);
+    expect(groupSkills([], [])).toEqual([]);
   });
 
   it("appends the computed rows after the CMS rows, skipping the ones without data", () => {

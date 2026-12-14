@@ -17,6 +17,9 @@ const INTERNAL_API_URL = (
 
 const REVALIDATE = Number(process.env.API_REVALIDATE ?? 300); // seconds (ISR); 0 in e2e
 
+/** Every CMS fetch carries this tag, so /api/revalidate can drop them all at once. */
+export const CMS_TAG = "cms";
+
 /**
  * Browser-facing asset URL (images, CV, documents). These are served
  * same-origin and proxied to the backend by next.config `rewrites()`, so a
@@ -43,7 +46,7 @@ export function assetUrl(path: string | null | undefined): string {
 async function getJSON<T>(path: string): Promise<T> {
   // Server-side fetch goes straight to the internal backend (no proxy hop).
   const res = await fetch(`${INTERNAL_API_URL}${path}`, {
-    next: { revalidate: REVALIDATE },
+    next: { revalidate: REVALIDATE, tags: [CMS_TAG] },
   });
   if (!res.ok) {
     throw new Error(`API ${path} -> ${res.status}`);
@@ -61,7 +64,7 @@ const BLOG_DETAIL_FIELDS =
   "intro,date,featured,hero_image,hero_lqip,hero_caption,reading_time_minutes,tag_names,body,kind,notes,related_project,seo_title,search_description";
 const PROJECT_FIELDS =
   "subtitle,date,cover_thumb,card_thumb,card_lqip,tag_names," +
-  "kind,category,status,flagship,end_date,card_caption";
+  "kind,category,category_order,status,flagship,end_date,card_caption";
 const PROJECT_DETAIL_FIELDS =
   "subtitle,date,result_metric,tech_list,problem,approach,outcome," +
   "cover_image,cover_lqip,external_url,github_url,tag_names,body," +
@@ -129,11 +132,9 @@ export function related<T extends NavItem>(list: T[], item: T, n = 3): T[] {
 }
 
 // Detail fields requested per page type when rendering a CMS draft preview.
-const HOME_DETAIL_FIELDS = "intro,sections";
 const PREVIEW_FIELDS: Record<string, string> = {
   "cms.blogpage": BLOG_DETAIL_FIELDS,
   "cms.portfolioprojectpage": PROJECT_DETAIL_FIELDS,
-  "cms.homepage": HOME_DETAIL_FIELDS,
 };
 
 /**

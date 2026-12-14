@@ -37,32 +37,28 @@
         "type": "paragraph",
         "id": "blog-p1",
         "value": {
-          "text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>",
-          "alignment": "left"
+          "text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>"
         }
       },
       {
         "type": "paragraph",
         "id": "blog-p2",
         "value": {
-          "text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>",
-          "alignment": "left"
+          "text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>"
         }
       },
       {
         "type": "heading",
         "id": "blog-h1",
         "value": {
-          "text": "A pipeline is a set of decisions",
-          "level": "h2"
+          "text": "A pipeline is a set of decisions"
         }
       },
       {
         "type": "paragraph",
         "id": "blog-p3",
         "value": {
-          "text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>",
-          "alignment": "left"
+          "text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>"
         }
       },
       {
@@ -96,33 +92,32 @@
             "alt": "A clade tree"
           },
           "caption": "Fig. 1 · a caption in a post",
-          "alignment": "center",
-          "width_pct": 100,
-          "radius": "lg",
           "link_url": "",
-          "open_in_new": false
+          "open_in_new": false,
+          "size": "column"
         }
       },
       {
         "type": "heading",
         "id": "blog-h2",
         "value": {
-          "text": "What outlive means in practice",
-          "level": "h2"
+          "text": "What outlive means in practice"
         }
       },
       {
         "type": "paragraph",
         "id": "blog-p4",
         "value": {
-          "text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2] A [^3] marker out of range stays text.</p>",
-          "alignment": "left"
+          "text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2] A [^3] marker out of range stays text.</p>"
         }
       },
       {
         "type": "quote",
         "id": "blog-quote",
-        "value": "The product is not a screenshot of a graph."
+        "value": {
+          "text": "The product is not a screenshot of a graph.",
+          "attribution": ""
+        }
       }
     ],
     "kind": "essay",
@@ -204,8 +199,7 @@
         "type": "paragraph",
         "id": "p-polyq-intro",
         "value": {
-          "text": "<p>Choose how to handle interruptions before comparing repeat counts.</p>",
-          "alignment": "left"
+          "text": "<p>Choose how to handle interruptions before comparing repeat counts.</p>"
         }
       }
     ],

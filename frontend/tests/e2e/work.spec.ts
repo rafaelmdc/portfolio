@@ -270,3 +270,14 @@ test('a collapsed section without title or summary still has an accessible name'
   await toggle.click();
   await expect(page.locator('#b-anon-p')).toBeVisible();
 });
+
+test('a Button block in a case study is readable: label colour differs from its fill (#49)', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const btn = page.locator('.case-body .prose a', { hasText: 'Read the design notes' });
+  await expect(btn).toBeVisible();
+  const { color, bg } = await btn.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { color: cs.color, bg: cs.backgroundColor };
+  });
+  expect(color).not.toBe(bg);
+});

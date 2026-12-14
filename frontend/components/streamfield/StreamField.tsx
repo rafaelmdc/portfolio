@@ -19,22 +19,13 @@ function embedSrc(url: string): string | null {
   return null;
 }
 
-const RADIUS: Record<string, string> = {
-  none: "rounded-none",
-  sm: "rounded",
-  md: "rounded-lg",
-  lg: "rounded-2xl",
-};
-
 /* ---------- block components ---------- */
 function ImageBlock({ value }: { value: Record<string, unknown> }) {
   const img = value.image as ImageRendition | null;
   if (!img) return null;
-  const alignment = (value.alignment as string) || "center";
-  const widthPct = (value.width_pct as number) || 100;
-  const radius = RADIUS[(value.radius as string) || "lg"] ?? "rounded-2xl";
+  // The editor picks only the size; corners and spacing are the site's.
+  const small = value.size === "small";
   const caption = value.caption as string;
-  const full = alignment === "full" || alignment === "wide";
 
   const el = (
     /* eslint-disable-next-line @next/next/no-img-element */
@@ -43,14 +34,14 @@ function ImageBlock({ value }: { value: Record<string, unknown> }) {
       alt={img.alt}
       width={img.width}
       height={img.height}
-      className={`mx-auto block h-auto w-full border border-border ${radius}`}
+      className="mx-auto block h-auto w-full rounded-2xl border border-border"
     />
   );
 
   return (
     <figure
       className="my-7"
-      style={{ maxWidth: full ? "100%" : `${widthPct}%`, marginInline: "auto" }}
+      style={{ maxWidth: small ? "66%" : "100%", marginInline: "auto" }}
     >
       {value.link_url ? (
         <a
@@ -72,13 +63,14 @@ function ImageBlock({ value }: { value: Record<string, unknown> }) {
   );
 }
 
-function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode {
+function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): React.ReactNode {
   const v = b.value as Record<string, unknown>;
   switch (b.type) {
     case "heading": {
-      const Tag = ((v.level as string) || "h2") as "h2" | "h3" | "h4";
-      const size =
-        Tag === "h2" ? "text-[30px]" : Tag === "h3" ? "text-[24px]" : "text-[20px]";
+      // The level follows from where the heading sits, so the outline never
+      // skips one: a main heading in the body, a sub-heading in a section.
+      const Tag = nested ? "h3" : "h2";
+      const size = nested ? "text-[24px]" : "text-[30px]";
       return (
         <Tag id={`h-${b.id}`} className={`mb-3 mt-8 font-display font-medium ${size}`}>
           {v.text as string}
@@ -89,7 +81,6 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       return (
         <div
           className="rich my-2"
-          style={{ textAlign: (v.alignment as CanvasTextAlign) || "left" }}
           dangerouslySetInnerHTML={{
             __html: notes
               ? splitFootnotes(v.text as string, notes.count, { seen: notes.seen, label: notes.label }).html
@@ -99,12 +90,16 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       );
     case "image":
       return <ImageBlock value={v} />;
-    case "quote":
+    case "quote": {
+      const text = typeof b.value === "string" ? b.value : (v.text as string);
+      const by = typeof b.value === "string" ? "" : ((v.attribution as string) || "");
       return (
-        <blockquote className="my-7 border-l-[3px] border-peach pl-5 font-display text-[22px] italic leading-[1.4]">
-          {typeof b.value === "string" ? b.value : (v.quote as string)}
-        </blockquote>
+        <figure className="my-7 border-l-[3px] border-peach pl-5">
+          <blockquote className="font-display text-[22px] italic leading-[1.4]">{text}</blockquote>
+          {by ? <figcaption className="mt-2 font-mono text-[12px] text-muted">— {by}</figcaption> : null}
+        </figure>
       );
+    }
     case "embed": {
       const url = (v.url as string) || (b.value as string);
       const src = embedSrc(url);
@@ -147,23 +142,21 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       );
     case "code":
       return <CodeBlock value={v} />;
-    case "button":
+    case "button": {
+      // The site's own button classes: `.prose a` would otherwise paint the
+      // label in the button's own colour (purple on purple).
+      const variant = (v.variant as string) || "primary";
+      const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
       return (
-        <p className="my-5">
-          <a
-            href={v.url as string}
-            className="inline-flex items-center gap-2 rounded-[11px] border border-primary bg-primary px-[18px] py-3 font-mono text-[13px] text-[var(--on-primary)]"
-          >
+        <p className="sf-btn">
+          <a href={v.url as string} className={cls}>
             {v.text as string}
           </a>
         </p>
       );
+    }
     case "divider":
       return <hr className="my-9 border-border" />;
-    case "spacer": {
-      const h = b.value === "lg" ? "h-16" : b.value === "sm" ? "h-4" : "h-9";
-      return <div className={h} />;
-    }
     case "features": {
       const items = (v.items as { title: string; description: string }[]) || [];
       if (!items.length) return null;
@@ -205,21 +198,15 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes): React.ReactNode 
       if (v.collapsed) {
         return (
           <Technical id={`section-${b.id}`} title={title} summary={summary}>
-            <StreamField blocks={inner} text={t} notes={notes} />
+            <StreamField blocks={inner} text={t} notes={notes} nested />
           </Technical>
         );
       }
-      const bg =
-        v.background === "soft"
-          ? "bg-surface"
-          : v.background === "contrast"
-            ? "bg-hl"
-            : "";
       return (
-        <div className={`my-6 rounded-2xl ${bg} ${bg ? "p-6" : ""}`}>
+        <div className="my-6">
           {title ? <h2 className="t-section mb-2">{title}</h2> : null}
           {summary ? <p className="t-small mb-3">{summary}</p> : null}
-          <StreamField blocks={inner} text={t} notes={notes} />
+          <StreamField blocks={inner} text={t} notes={notes} nested />
         </div>
       );
     }
@@ -280,17 +267,20 @@ export default function StreamField({
   blocks,
   text,
   notes,
+  nested = false,
 }: {
   blocks: StreamBlock[];
   text: SiteText;
   notes?: Footnotes;
+  /** Inside a section: headings become sub-headings (h3). */
+  nested?: boolean;
 }) {
   if (!blocks?.length) return null;
   return (
     <>
       {blocks.map((b) => (
         <div key={b.id} id={b.id}>
-          {block(b, text, notes)}
+          {block(b, text, notes, nested)}
         </div>
       ))}
     </>

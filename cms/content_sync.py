@@ -21,6 +21,9 @@ from wagtail.documents import get_document_model
 from wagtail.documents.blocks import DocumentChooserBlock
 from wagtail.images import get_image_model
 from wagtail.images.blocks import ImageChooserBlock
+from wagtail.models import Page
+
+from cms.block_upgrade import upgrade_stream
 
 
 class RefResolver:
@@ -83,6 +86,30 @@ class RefResolver:
             return self._to_ref(self._documents, "document", value)
         return self._to_pk(self._documents, "document", value)
 
+    def page(self, value):
+        """A page chooser in a block: {"slug", "type"} in files, a pk in the
+        DB. Slugs are only unique among siblings (a post and a project can
+        share one), so the type picks between them; a file without it (older
+        bundles) takes the first page with that slug."""
+        if value is None:
+            return None
+        if self.direction == "export":
+            page = Page.objects.filter(pk=value).select_related("content_type").first()
+            if page is None:
+                return None
+            ct = page.content_type
+            return {"slug": page.slug, "type": f"{ct.app_label}.{ct.model}"}
+        slug = value.get("slug") if isinstance(value, dict) else None
+        pages = Page.objects.filter(slug=slug).order_by("pk")
+        kind = value.get("type") if isinstance(value, dict) else None
+        if kind and "." in kind:
+            app_label, model = kind.lower().split(".", 1)
+            pages = pages.filter(content_type__app_label=app_label, content_type__model=model)
+        page = pages.first() if slug else None
+        if slug and page is None:
+            self.warn(f"page {slug!r} not found; the link imports empty")
+        return page.pk if page else None
+
 
 def transform_stream(stream_block, raw, resolver):
     """Walk raw StreamField JSON guided by the block definitions, translating
@@ -130,6 +157,8 @@ def transform_value(block_def, value, resolver):
             else:  # legacy plain-list format
                 result.append(transform_value(block_def.child_block, item, resolver))
         return result
+    if isinstance(block_def, blocks.PageChooserBlock):
+        return resolver.page(value)
     if isinstance(block_def, ImageChooserBlock):
         return resolver.image(value)
     if isinstance(block_def, DocumentChooserBlock):
@@ -142,10 +171,10 @@ def transform_value(block_def, value, resolver):
 # ---------------------------------------------------------------------------
 
 PORTFOLIO_FIELDS = [
-    "subtitle", "result_metric", "tech_stack",
+    "subtitle", "result_metric",
     "problem", "approach", "outcome",
     "external_url", "github_url",
-    "kind", "category", "status", "status_note", "role", "flagship",
+    "kind", "status", "status_note", "role", "flagship",
     "card_caption", "cover_video_label",
 ]
 
@@ -207,6 +236,11 @@ def page_to_dict(page, page_type, resolver=None):
         data[f] = transform_stream(
             type(page)._meta.get_field(f).stream_block, getattr(page, f).raw_data, resolver
         )
+    if page_type == "portfolio":
+        # The tech chips as one list (/uses items first); importing it links
+        # the /uses items again and keeps the rest as Other tech.
+        data["tech_stack"] = ", ".join(page.tech_list)
+        data["category"] = page.category.name if page.category_id else ""
     data["tags"] = sorted(t.name for t in page.tags.all())
     data["body"] = transform_stream(body_block, page.body.raw_data, resolver)
     return data
@@ -245,11 +279,20 @@ def apply_dict_to_page(page, data, warn, resolver=None):
         if f in data:
             block = type(page)._meta.get_field(f).stream_block
             setattr(page, f, json.dumps(transform_stream(block, data[f], resolver)))
+    if page_type == "portfolio":
+        from cms.models import ProjectCategory
+
+        if "category" in data:
+            page.category = ProjectCategory.named(data["category"])
+        if "tech_stack" in data or "other_tech" in data:
+            # Linked to /uses once the page is saved (see link_tech).
+            page._pending_tech = data.get("tech_stack") or data.get("other_tech") or ""
     if "tags" in data:
         page.tags.set(data["tags"] or [])
     if "body" in data:
+        # Files written for older blocks (spacers, image widths…) still import.
         page.body = json.dumps(
-            transform_stream(body_block, data["body"], resolver)
+            transform_stream(body_block, upgrade_stream(data["body"]), resolver)
         )
     return page
 
@@ -292,6 +335,31 @@ def validate_page_data(data):
             raise ValueError(f"missing required field {key!r}")
     if page_type == "blog" and not data.get("date"):
         raise ValueError("blog posts require a 'date' (YYYY-MM-DD)")
+    # Text longer than its database column would crash the save with a raw
+    # database error; say which field and by how much instead.
+    model = page_models()[page_type][0]
+    for key, value in data.items():
+        try:
+            field = model._meta.get_field(key)
+        except Exception:
+            continue
+        limit = getattr(field, "max_length", None)
+        if limit and isinstance(value, str) and len(value) > limit:
+            raise ValueError(
+                f"{key!r} is {len(value)} characters; the limit is {limit} "
+                f"(shorten it by {len(value) - limit})"
+            )
+    # The category is a link to a named category now, so the loop above
+    # can't see its length: check the name it would create.
+    if page_type == "portfolio" and isinstance(data.get("category"), str):
+        from cms.models import ProjectCategory
+
+        name, limit = data["category"].strip(), ProjectCategory._meta.get_field("name").max_length
+        if len(name) > limit:
+            raise ValueError(
+                f"'category' is {len(name)} characters; the limit is {limit} "
+                f"(shorten it by {len(name) - limit})"
+            )
     return page_type
 
 
@@ -319,6 +387,14 @@ def upsert_page(data, publish, warn, resolver=None):
     else:
         page = existing.get_latest_revision_as_object()
         apply_dict_to_page(page, data, warn, resolver)
+
+    pending = getattr(page, "_pending_tech", None)
+    if pending is not None:
+        from cms.models import link_tech_to_uses, split_tech
+
+        # Names that match a /uses item link it (that link is live at once:
+        # it is stored on the /uses item); the rest become Other tech.
+        page.other_tech = ", ".join(link_tech_to_uses(page, split_tech(pending)))[:300]
 
     revision = page.save_revision()
     if publish:

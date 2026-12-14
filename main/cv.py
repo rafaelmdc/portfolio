@@ -21,9 +21,13 @@ from django.utils import timezone
 from wagtail.documents import get_document_model
 
 from .models import (
+    TIMELINE_ORDERING,
     Education, Experience, Skill, Publication, Grant, Award, Language,
     SiteContent, PUB_TYPE_CHOICES, PUB_TYPE_ORDER,
 )
+
+# Newest first, as on the site; Order only breaks ties.
+TIMELINE_ORDER = TIMELINE_ORDERING
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +54,8 @@ def _resume_context(sc):
         "linkedin":    (sc.linkedin_url if sc else "").replace("https://", "").replace("http://", ""),
         "skills":      Skill.objects.filter(active=True).order_by("order", "id"),
         "languages":   Language.objects.all(),
-        "experiences": Experience.objects.prefetch_related("bullets").all(),
-        "educations":  Education.objects.all(),
+        "experiences": Experience.objects.prefetch_related("bullets").order_by(*TIMELINE_ORDER),
+        "educations":  Education.objects.order_by(*TIMELINE_ORDER),
         "grants":      Grant.objects.all(),
         "awards":      Award.objects.all(),
         "pub_groups":  pub_groups,

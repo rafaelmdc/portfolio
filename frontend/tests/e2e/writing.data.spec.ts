@@ -30,6 +30,16 @@ test('empty blog shows the no-commits state, no minimap, no featured card', asyn
   expect(errors).toEqual([]);
 });
 
+test('an empty blog fills the window: the footer sits at the bottom (#56)', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await open(page, baseURL, 'empty', '/blog');
+  const vh = page.viewportSize()!.height;
+  const footer = await page.locator('footer.vf').boundingBox();
+  expect(footer).not.toBeNull();
+  // The footer starts at or below the fold, not halfway up an empty window.
+  expect(footer!.y).toBeGreaterThanOrEqual(vh - footer!.height - 40);
+});
+
 test('the feed is valid with 0 items when there are no posts', async ({ page, baseURL }) => {
   await open(page, baseURL, 'empty', '/blog');
   const res = await page.request.get('/blog/feed.xml');

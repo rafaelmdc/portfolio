@@ -1,5 +1,15 @@
 # main/models.py
+from django import forms
 from django.db import models
+
+# Newest first, as on the site: a year with no month sorts after its dated
+# entries (the site reads it as January; Postgres would put NULL first).
+TIMELINE_ORDERING = [
+    models.F("start_year").desc(nulls_last=True),
+    models.F("start_month").desc(nulls_last=True),
+    "order",
+    "id",
+]
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 
@@ -7,11 +17,12 @@ import os, uuid
 from .validators import validate_image_file
 
 from modelcluster.models import ClusterableModel
-from modelcluster.fields import ParentalKey
+from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from wagtail import blocks
 from wagtail.blocks import PageChooserBlock
 from wagtail.admin.panels import (
     FieldPanel,
+    FieldRowPanel,
     MultiFieldPanel,
     InlinePanel,
     ObjectList,
@@ -19,6 +30,7 @@ from wagtail.admin.panels import (
 )
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
+from wagtail.models import Orderable
 
 
 class UsesItemBlock(blocks.StructBlock):
@@ -71,22 +83,99 @@ class Timestamped(models.Model):
         abstract = True
 
 
+class DragOrder(models.Model):
+    """Ordered by dragging rows in the admin listing (the viewset's
+    sort_order_field), so editors never type a number. A new record goes last."""
+
+    sort_order_field = "order"
+    order = models.PositiveIntegerField(default=None, db_index=True, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            last = type(self)._default_manager.aggregate(m=models.Max("order"))["m"]
+            self.order = 0 if last is None else last + 1
+        super().save(*args, **kwargs)
+
+
+class TieBreak(models.Model):
+    """An optional `order` number that only settles ties (same date or year).
+    Left empty, it counts as 0."""
+
+    order = models.PositiveIntegerField(
+        default=0, blank=True,
+        help_text="Optional. Only breaks ties between entries with the same date; lower first.")
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            self.order = 0
+        super().save(*args, **kwargs)
+
+
 # ---------- CV sections ----------
-class Education(models.Model):
+MONTH_CHOICES = [
+    (1, "Jan"), (2, "Feb"), (3, "Mar"), (4, "Apr"), (5, "May"), (6, "Jun"),
+    (7, "Jul"), (8, "Aug"), (9, "Sep"), (10, "Oct"), (11, "Nov"), (12, "Dec"),
+]
+
+
+def _month_field(which):
+    return models.PositiveSmallIntegerField(
+        null=True, blank=True, choices=MONTH_CHOICES,
+        help_text=f"Optional. Leave empty to show the {which} year only.",
+    )
+
+
+class SpanMixin:
+    """Start/end as display strings: "Mar 2022", or "2022" when no month is set."""
+
+    @staticmethod
+    def _fmt(year, month):
+        if not year:
+            return ""
+        return f"{MONTH_CHOICES[month - 1][1]} {year}" if month else str(year)
+
+    @property
+    def start_label(self):
+        return self._fmt(self.start_year, self.start_month)
+
+    @property
+    def end_label(self):
+        return self._fmt(self.end_year, self.end_month)
+
+
+def _span_panel():
+    return MultiFieldPanel(
+        [
+            FieldRowPanel([FieldPanel("start_month"), FieldPanel("start_year")]),
+            FieldRowPanel([FieldPanel("end_month"), FieldPanel("end_year")]),
+        ],
+        heading="Dates",
+        help_text="Months are optional. An empty end year means ongoing (shown as Present).",
+    )
+
+
+class Education(SpanMixin, TieBreak):
     title = models.CharField(max_length=200)
     institution = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
     start_year = models.PositiveIntegerField()
+    start_month = _month_field("start")
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
+    end_month = _month_field("end")
     blurb = models.TextField(blank=True)
     short_label = models.CharField(
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "BSc Biology". Falls back to the title.',
     )
-    order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "-start_year"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Education"
         verbose_name_plural = "Education entries"
 
@@ -97,31 +186,29 @@ class Education(models.Model):
         FieldPanel("title"),
         FieldPanel("institution"),
         FieldPanel("location"),
-        MultiFieldPanel(
-            [FieldPanel("start_year"), FieldPanel("end_year")],
-            heading="Years",
-        ),
+        _span_panel(),
         FieldPanel("blurb"),
         FieldPanel("short_label"),
         FieldPanel("order"),
     ]
 
 
-class Experience(ClusterableModel):
+class Experience(SpanMixin, TieBreak, ClusterableModel):
     role = models.CharField(max_length=200)
     company = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
     start_year = models.PositiveIntegerField()
+    start_month = _month_field("start")
     end_year = models.PositiveIntegerField(null=True, blank=True)  # null => Present
+    end_month = _month_field("end")
     blurb = models.TextField(blank=True)
     short_label = models.CharField(
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "i3S · polyQ". Falls back to the company.',
     )
-    order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "-start_year"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Experience"
         verbose_name_plural = "Experience entries"
 
@@ -132,10 +219,7 @@ class Experience(ClusterableModel):
         FieldPanel("role"),
         FieldPanel("company"),
         FieldPanel("location"),
-        MultiFieldPanel(
-            [FieldPanel("start_year"), FieldPanel("end_year")],
-            heading="Years",
-        ),
+        _span_panel(),
         FieldPanel("blurb"),
         InlinePanel("bullets", heading="Bullet points", label="Bullet"),
         FieldPanel("short_label"),
@@ -149,6 +233,10 @@ class ExperienceBullet(models.Model):
     )
     text = models.CharField(max_length=300)
     order = models.PositiveIntegerField(default=0)
+
+    # Drag (or the arrows) in the inline editor sets `order`.
+    sort_order_field = "order"
+    panels = [FieldPanel("text")]
 
     class Meta:
         ordering = ["order", "id"]
@@ -168,20 +256,23 @@ LANGUAGE_LEVEL_CHOICES = [
 ]
 
 
-class Grant(models.Model):
+class Grant(SpanMixin, TieBreak):
     title          = models.CharField(max_length=300)
     funder         = models.CharField(max_length=200)
     role           = models.CharField(max_length=100, blank=True, help_text="e.g. Principal Investigator, Co-Investigator.")
     amount         = models.CharField(max_length=60, blank=True, help_text="e.g. €50,000")
     start_year     = models.PositiveIntegerField(null=True, blank=True)
+    start_month    = _month_field("start")
     end_year       = models.PositiveIntegerField(null=True, blank=True)
+    end_month      = _month_field("end")
     description    = models.TextField(blank=True)
     url            = models.URLField(blank=True)
-    orcid_put_code = models.CharField(max_length=50, blank=True, db_index=True)
-    order          = models.PositiveIntegerField(default=0)
+    orcid_put_code = models.CharField(
+        "ORCID record id", max_length=50, blank=True, db_index=True,
+        help_text="Set by the ORCID sync; it matches this entry on the next sync.")
 
     class Meta:
-        ordering = ["-start_year", "order", "id"]
+        ordering = TIMELINE_ORDERING
         verbose_name = "Grant"
         verbose_name_plural = "Grants"
 
@@ -195,27 +286,30 @@ class Grant(models.Model):
                 FieldPanel("funder"),
                 FieldPanel("role"),
                 FieldPanel("amount"),
-                FieldPanel("start_year"),
-                FieldPanel("end_year"),
             ],
             heading="Grant",
         ),
+        _span_panel(),
         MultiFieldPanel(
             [FieldPanel("description"), FieldPanel("url")],
             heading="Details",
         ),
-        FieldPanel("orcid_put_code"),
         FieldPanel("order"),
+        FieldPanel("orcid_put_code", read_only=True),
     ]
 
 
-class Award(models.Model):
-    title       = models.CharField(max_length=300)
-    issuer      = models.CharField(max_length=200)
-    year        = models.PositiveIntegerField(null=True, blank=True)
-    description = models.TextField(blank=True)
-    url         = models.URLField(blank=True)
-    order       = models.PositiveIntegerField(default=0)
+class Award(TieBreak):
+    """Shown on About (awards.txt) and the CV; with a year, also a mark on the
+    Home genome browser's awards track."""
+
+    title       = models.CharField(max_length=300, help_text='e.g. "Best Poster Communication, IJUP".')
+    issuer      = models.CharField(max_length=200, help_text="Who gave it, e.g. University of Porto.")
+    year        = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Empty keeps it off the genome browser (it still shows on About and the CV).")
+    description = models.TextField(blank=True, help_text="One line under the title. Optional.")
+    url         = models.URLField(blank=True, help_text="Optional link to the award or announcement.")
 
     class Meta:
         ordering = ["-year", "order", "id"]
@@ -235,10 +329,13 @@ class Award(models.Model):
     ]
 
 
-class Language(models.Model):
-    name       = models.CharField(max_length=80)
-    level      = models.CharField(max_length=20, choices=LANGUAGE_LEVEL_CHOICES, default="fluent")
-    order      = models.PositiveIntegerField(default=0)
+class Language(DragOrder):
+    """Spoken languages, listed on the CV PDF."""
+
+    name       = models.CharField(max_length=80, help_text='e.g. "Portuguese".')
+    level      = models.CharField(
+        max_length=20, choices=LANGUAGE_LEVEL_CHOICES, default="fluent",
+        help_text="Printed beside the name on the CV.")
 
     class Meta:
         ordering = ["order", "id"]
@@ -251,7 +348,6 @@ class Language(models.Model):
     panels = [
         FieldPanel("name"),
         FieldPanel("level"),
-        FieldPanel("order"),
     ]
 
 
@@ -260,103 +356,58 @@ class Language(models.Model):
 #  migrated into SiteContent below; site_upload_to is kept for old migrations.)
 @register_setting
 class SiteContent(BaseGenericSetting):
-    """
-    Single global home for the editable copy + profile images that used to live
-    in the SiteCopy / SiteAsset key-value tables. Edited under Wagtail
-    Settings → Site content. Profile images are Wagtail images (renditions).
-    """
+    """Profile: who you are and what is true now (name, contact, photos, Now,
+    the neofetch card, the CV). Every *word* of the site lives in Site text.
+    Edited under Profile in the admin menu."""
 
-    about_title          = models.CharField(max_length=200, blank=True, default="About")
-    about_lead           = models.TextField(blank=True)
-    about_intro_headline = models.CharField(max_length=300, blank=True)
-    about_intro_body     = models.TextField(blank=True)
-    about_quote          = models.TextField(blank=True)
-    skills_title         = models.CharField(max_length=200, blank=True, default="Skills")
-    skills_lead          = models.TextField(blank=True)
-
-    # Personal / contact identity — feeds the CV PDF and the contact section.
+    # ---- Identity: feeds the hero, contact links, the CV PDF and JSON-LD ----
     full_name    = models.CharField(max_length=120, blank=True, default="Rafael Correia")
     role_title   = models.CharField(
         max_length=160, blank=True, default="Software Developer & Researcher",
-        help_text="Headline role, shown on the CV.",
+        help_text="Your role: the hero's first line and the CV headline.",
     )
     email        = models.EmailField(blank=True, default="rafaelmdcorreia@gmail.com")
     linkedin_url = models.URLField(
         blank=True,
         default="https://linkedin.com/in/rafael-alexandre-correia-2b8a33213",
     )
-
-    github_username      = models.CharField(
+    github_username = models.CharField(
         max_length=100, blank=True,
-        help_text="GitHub username, used to show live repo/stars stats.",
+        help_text="Links to your GitHub profile on the site and the CV.",
+    )
+    primary_domain = models.CharField(
+        max_length=120, blank=True,
+        help_text="Your main field, e.g. 'genomics · pipelines'. Only used in the "
+                  "search-engine data (what Google reads), not shown on the page.",
     )
 
-    # ---- Hero copy (all editable, with sensible defaults) ----
-    hero_eyebrow   = models.CharField(
-        max_length=200, blank=True, default="MSc Bioinformatics · biology ∩ data")
-    hero_headline  = models.CharField(
-        max_length=200, blank=True,
-        default="I turn biological questions into reproducible code.",
-        help_text="Leave blank to restore the default headline.")
-    hero_highlight = models.CharField(
-        max_length=100, blank=True, default="reproducible code.",
-        help_text="Part of the headline to highlight (must appear in the headline). Leave blank to restore the default.")
-    hero_cta_primary   = models.CharField(
-        max_length=60, blank=True, default="cd ~/work",
-        help_text="Leave blank to hide this button.")
-    hero_cta_secondary = models.CharField(
-        max_length=60, blank=True, default="cat cv.pdf",
-        help_text="Leave blank to hide this button.")
+    # ---- which contact links show ----
+    contact_show_email    = models.BooleanField(default=True, verbose_name="Show email")
+    contact_show_github   = models.BooleanField(default=True, verbose_name="Show GitHub")
+    contact_show_linkedin = models.BooleanField(default=True, verbose_name="Show LinkedIn")
 
-    # ---- Contact copy + which buttons show ----
-    # deprecated: moved to SiteText.home_contact_*; drop in a follow-up release
+    # deprecated: moved to SiteText (0047/0048); drop in a follow-up release
     contact_headline = models.CharField(
         max_length=200, blank=True,
         default="Let's turn biology into something runnable.")
     contact_note = models.CharField(
         max_length=200, blank=True,
         default="always happy to talk research, code, or collaboration")
-    contact_show_email    = models.BooleanField(default=True)
-    contact_show_github   = models.BooleanField(default=True)
-    contact_show_linkedin = models.BooleanField(default=True)
-    contact_show_blog     = models.BooleanField(default=True)
 
-    # ---- About "at a glance" stats — each row toggleable ----
-    about_focus = models.CharField(
-        max_length=120, blank=True, default="bioinformatics · genomics",
-        help_text="Value shown for the 'focus' row.")
-    stat_focus        = models.BooleanField(default=True, verbose_name="Show focus")
-    stat_repos        = models.BooleanField(default=False, verbose_name="Show public repos")
-    stat_stars        = models.BooleanField(default=True, verbose_name="Show total stars")
-    stat_language     = models.BooleanField(default=True, verbose_name="Show top language")
-    stat_followers    = models.BooleanField(default=False, verbose_name="Show followers")
-    stat_commits      = models.BooleanField(default=True, verbose_name="Show commits")
-    stat_publications = models.BooleanField(default=True, verbose_name="Show publications")
-    stat_honors       = models.BooleanField(default=False, verbose_name="Show honors")
-
-    # Extra at-a-glance rows
     building_since = models.PositiveSmallIntegerField(
         null=True, blank=True,
-        help_text="Year you started building/coding. Shown as a 'building since' row.")
-    current_status = models.CharField(
-        max_length=120, blank=True,
-        help_text="Short status line, e.g. 'MSc Bioinformatics @ NOVA'. Shown as 'currently'.")
-    primary_domain = models.CharField(
-        max_length=120, blank=True,
-        help_text="Your main field, e.g. 'genomics · pipelines'. Shown as 'domain'.")
-    stat_building     = models.BooleanField(default=True, verbose_name="Show 'building since'")
-    stat_projects     = models.BooleanField(default=True, verbose_name="Show projects shipped")
-    stat_status       = models.BooleanField(default=True, verbose_name="Show current status")
-    stat_domain       = models.BooleanField(default=False, verbose_name="Show primary domain")
+        help_text="Year you started coding. Shown as the neofetch card's Uptime row "
+                  "(\"coding since 2019\"). Empty hides the row.")
 
     # ---- CV PDF (auto-generated into a Wagtail Document, cached) ----
     CV_REFRESH_CHOICES = [("daily", "Daily"), ("weekly", "Weekly")]
     cv_enabled = models.BooleanField(
-        default=True, help_text="Show the 'Open CV' button on the site.",
+        default=True, help_text="Show the CV buttons on the site and serve /resume/pdf.",
     )
     cv_refresh = models.CharField(
         max_length=10, choices=CV_REFRESH_CHOICES, default="weekly",
-        help_text="How often the CV PDF is regenerated from your CMS data.",
+        help_text="How often the CV PDF is rebuilt from your CMS data (it is also "
+                  "rebuilt whenever you edit CV data).",
     )
     cv_document = models.ForeignKey(
         "wagtaildocs.Document", null=True, blank=True,
@@ -368,10 +419,12 @@ class SiteContent(BaseGenericSetting):
     about_profile = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+",
+        help_text="Portrait on the About page.",
     )
     home_profile = models.ForeignKey(
         "wagtailimages.Image", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+",
+        help_text="Portrait in the Home hero (also printed on the CV).",
     )
 
     # ---- Now and personality ----
@@ -379,126 +432,81 @@ class SiteContent(BaseGenericSetting):
     now = models.TextField(
         max_length=280, blank=True, help_text="What you are doing now. Empty hides the Now line."
     )
-    now_updated = models.DateField(null=True, blank=True)
+    now_updated = models.DateField(
+        null=True, blank=True, help_text="Shown beside Now on the blog, as the month it was true.")
     fortunes = StreamField(
         [("fact", blocks.TextBlock())],
         blank=True, use_json_field=True,
-        help_text="Short biology facts for the fortune box. Empty hides the box.",
+        help_text="Short biology facts for the fortune box on Home. Empty hides the box.",
     )
     neofetch = StreamField(
         [("row", NeofetchRowBlock())],
         blank=True, use_json_field=True,
-        help_text="Neofetch rows. Uptime and Projects are computed automatically.",
+        help_text='Rows for the About page neofetch card, e.g. "OS: Fedora", '
+                  '"Shell: fish", "Editor: Neovim". Uptime and Projects are added automatically.',
     )
 
     # ---- /uses page ----
-    uses_intro = models.CharField(
-        max_length=250, blank=True,
-        help_text="Short intro line for the /uses page.")
+    # deprecated: /uses items moved to the UsesCategory / UsesItem snippets
+    # (migration 0046 copied them); drop in a follow-up release.
     uses = StreamField(
         [("category", UsesCategoryBlock())],
         blank=True, use_json_field=True,
-        help_text="Tools/gear grouped by category, shown on /uses.")
-    uses_updated = models.DateField(null=True, blank=True)
+        help_text="Deprecated: edit /uses under the Uses menu.")
+    uses_updated = models.DateField(
+        null=True, blank=True, help_text="Shown on /uses as \"updated Dec 2026\".")
 
-    # Grouped into tabs to keep this (large) settings model manageable.
     identity_panels = [
         MultiFieldPanel(
             [
                 FieldPanel("full_name"),
                 FieldPanel("role_title"),
+                FieldPanel("location"),
                 FieldPanel("email"),
                 FieldPanel("linkedin_url"),
                 FieldPanel("github_username"),
-            ],
-            heading="Personal / contact",
-        ),
-        MultiFieldPanel(
-            [FieldPanel("about_profile"), FieldPanel("home_profile")],
-            heading="Profile images",
-        ),
-    ]
-
-    hero_panels = [
-        MultiFieldPanel(
-            [
-                FieldPanel("hero_eyebrow"),
-                FieldPanel("hero_headline"),
-                FieldPanel("hero_highlight"),
-                FieldPanel("hero_cta_primary"),
-                FieldPanel("hero_cta_secondary"),
-            ],
-            heading="Hero copy",
-        ),
-    ]
-
-    about_panels = [
-        MultiFieldPanel(
-            [
-                FieldPanel("about_title"),
-                FieldPanel("about_lead"),
-                FieldPanel("about_intro_headline"),
-                FieldPanel("about_intro_body"),
-                FieldPanel("about_quote"),
-            ],
-            heading="About copy",
-        ),
-        MultiFieldPanel(
-            [
-                FieldPanel("about_focus"),
-                FieldPanel("stat_focus"),
-                FieldPanel("stat_repos"),
-                FieldPanel("stat_stars"),
-                FieldPanel("stat_language"),
-                FieldPanel("stat_followers"),
-                FieldPanel("stat_commits"),
-                FieldPanel("stat_publications"),
-                FieldPanel("stat_honors"),
-                FieldPanel("building_since"),
-                FieldPanel("stat_building"),
-                FieldPanel("stat_projects"),
-                FieldPanel("current_status"),
-                FieldPanel("stat_status"),
                 FieldPanel("primary_domain"),
-                FieldPanel("stat_domain"),
             ],
-            heading="About — at-a-glance stats",
+            heading="Who you are",
         ),
-        MultiFieldPanel(
-            [FieldPanel("skills_title"), FieldPanel("skills_lead")],
-            heading="Skills copy",
-        ),
-    ]
-
-    contact_panels = [
         MultiFieldPanel(
             [
                 FieldPanel("contact_show_email"),
                 FieldPanel("contact_show_github"),
                 FieldPanel("contact_show_linkedin"),
-                FieldPanel("contact_show_blog"),
             ],
-            heading="Contact section",
+            heading="Contact links shown on the site",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("home_profile"), FieldPanel("about_profile")],
+            heading="Portraits",
         ),
     ]
 
-    personality_panels = [
+    now_panels = [
         MultiFieldPanel(
-            [
-                FieldPanel("location"),
-                FieldPanel("now"),
-                FieldPanel("now_updated"),
-                FieldPanel("fortunes"),
-                FieldPanel("neofetch"),
-            ],
-            heading="Now and personality",
+            [FieldPanel("now"), FieldPanel("now_updated")],
+            heading="Now",
+        ),
+        FieldPanel("fortunes"),
+    ]
+
+    about_panels = [
+        MultiFieldPanel(
+            [FieldPanel("neofetch"), FieldPanel("building_since")],
+            heading="Neofetch card",
+            help_text="The key/value card beside the portrait on the About page. Your rows "
+                      "come first; Uptime (from 'Building since') and Projects (the "
+                      "number of live project pages) are added after them automatically.",
         ),
     ]
 
     uses_panels = [
         MultiFieldPanel(
-            [FieldPanel("uses_intro"), FieldPanel("uses_updated"), FieldPanel("uses")],
+            [FieldPanel("uses_updated")],
             heading="/uses page",
+            help_text="The tools are edited under Uses in the main menu; the page's "
+                      "words (title, intro) under Site text → Uses.",
         ),
     ]
 
@@ -510,23 +518,70 @@ class SiteContent(BaseGenericSetting):
                 FieldPanel("cv_document", read_only=True),
             ],
             heading="CV PDF",
+            help_text="The PDF is built from CV → Experience, Education, Publications, "
+                      "Skills, Grants, Awards and Languages, plus your name and portrait here.",
         ),
     ]
 
     edit_handler = TabbedInterface(
         [
             ObjectList(identity_panels, heading="Identity"),
-            ObjectList(hero_panels, heading="Hero"),
-            ObjectList(about_panels, heading="About & Skills"),
-            ObjectList(contact_panels, heading="Contact"),
-            ObjectList(personality_panels, heading="Now"),
+            ObjectList(now_panels, heading="Now"),
+            ObjectList(about_panels, heading="About"),
             ObjectList(uses_panels, heading="/uses"),
             ObjectList(cv_panels, heading="CV"),
         ]
     )
 
     class Meta:
-        verbose_name = "Site content"
+        verbose_name = "Profile"
+        verbose_name_plural = "Profile"
+
+
+class UsesCategory(DragOrder, ClusterableModel):
+    """A section of the /uses page (Editor, Pipelines, ...) with its items inline."""
+
+    heading = models.CharField(max_length=80, help_text="e.g. Editor, Bioinformatics, Homelab.")
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name = "Uses category"
+        verbose_name_plural = "Uses categories"
+
+    def __str__(self):
+        return self.heading
+
+    def item_count(self):
+        return self.items.count()
+
+    item_count.short_description = "Items"
+
+    panels = [
+        FieldPanel("heading"),
+        InlinePanel("items", heading="Items", label="Item"),
+    ]
+
+
+class UsesItem(Orderable, ClusterableModel):
+    category = ParentalKey(UsesCategory, on_delete=models.CASCADE, related_name="items")
+    name = models.CharField(max_length=120, help_text="Tool / app / piece of gear.")
+    detail = models.CharField(max_length=200, blank=True, help_text="Optional short note.")
+    url = models.URLField("URL", blank=True, help_text="Optional link.")
+    projects = ParentalManyToManyField(
+        "cms.PortfolioProjectPage", blank=True, related_name="+",
+        help_text="Projects that use this item (the filter chips on /uses).",
+    )
+    this_site = models.BooleanField(default=False, help_text="Used to build this site.")
+
+    panels = [
+        FieldRowPanel([FieldPanel("name"), FieldPanel("detail")]),
+        FieldPanel("url"),
+        FieldPanel("projects", widget=forms.CheckboxSelectMultiple),
+        FieldPanel("this_site"),
+    ]
+
+    def __str__(self):
+        return self.name
 
 
 PUB_TYPE_CHOICES = [
@@ -541,7 +596,7 @@ PUB_TYPE_CHOICES = [
 PUB_TYPE_ORDER = ["journal", "conference", "preprint", "thesis", "book_chapter", "other"]
 
 
-class Publication(models.Model):
+class Publication(TieBreak):
     title          = models.CharField(max_length=500)
     authors        = models.TextField(help_text="Author list as displayed, e.g. 'Correia R, Smith J, Jones A'.")
     highlight_name = models.CharField(
@@ -550,14 +605,15 @@ class Publication(models.Model):
     )
     venue          = models.CharField(max_length=300, help_text="Journal or conference name.")
     year           = models.PositiveIntegerField()
-    pub_type       = models.CharField(max_length=20, choices=PUB_TYPE_CHOICES, default="journal")
-    doi            = models.CharField(max_length=150, blank=True)
-    url            = models.URLField(blank=True)
+    pub_type       = models.CharField("Type", max_length=20, choices=PUB_TYPE_CHOICES, default="journal")
+    doi            = models.CharField("DOI", max_length=150, blank=True, help_text="e.g. 10.1093/nar/gkab123. Links the title.")
+    url            = models.URLField("URL", blank=True, help_text="Used when there is no DOI.")
     abstract       = models.TextField(blank=True)
-    orcid_put_code = models.CharField(max_length=50, blank=True, db_index=True)
-    citation_count = models.IntegerField(default=0)
+    orcid_put_code = models.CharField(
+        "ORCID record id", max_length=50, blank=True, db_index=True,
+        help_text="Set by the ORCID sync; it matches this entry on the next sync.")
+    citation_count = models.IntegerField(default=0, help_text="Updated by the citation sync.")
     featured       = models.BooleanField(default=False)
-    order          = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-year", "order", "id"]
@@ -599,29 +655,83 @@ class Publication(models.Model):
         MultiFieldPanel(
             [
                 FieldPanel("abstract"),
-                FieldPanel("citation_count"),
                 FieldPanel("featured"),
                 FieldPanel("order"),
             ],
             heading="Details",
         ),
-        FieldPanel("orcid_put_code"),
+        MultiFieldPanel(
+            [FieldPanel("citation_count", read_only=True), FieldPanel("orcid_put_code", read_only=True)],
+            heading="Synced (read-only)",
+        ),
     ]
 
 
-SKILL_GROUP_CHOICES = [
-    ("computational", "Computational"),
-    ("biology", "Biology"),
+SKILL_GROUP_COLORS = [
+    ("blue", "Blue"),
+    ("green", "Green"),
+    ("amber", "Amber"),
+    ("red", "Red"),
+    ("purple", "Purple"),
 ]
 
 
-class Skill(Timestamped):
+class SkillGroup(DragOrder):
+    """A heading on the About page's skills section (e.g. Computational, Biology, Lab)."""
+
+    name = models.CharField(max_length=60, help_text="Heading shown above the group's skills.")
+    slug = models.SlugField(
+        max_length=60, unique=True, blank=True,
+        help_text="Stable id for the group; filled from the name when left empty.",
+    )
+    color = models.CharField(
+        max_length=10, choices=SKILL_GROUP_COLORS, default="blue",
+        help_text="Colour of the dot beside the heading.",
+    )
+
+    class Meta:
+        ordering = ("order", "id")
+        verbose_name = "Skill group"
+        verbose_name_plural = "Skill groups"
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def computational(cls):
+        return cls.objects.get_or_create(
+            slug="computational", defaults={"name": "Computational", "color": "blue", "order": 0}
+        )[0]
+
+    @classmethod
+    def biology(cls):
+        return cls.objects.get_or_create(
+            slug="biology", defaults={"name": "Biology", "color": "green", "order": 1}
+        )[0]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name)[:50] or "group"
+            slug, n = base, 2
+            while SkillGroup.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    panels = [
+        FieldPanel("name"),
+        FieldPanel("color"),
+        FieldPanel("slug"),
+    ]
+
+
+class Skill(DragOrder, Timestamped):
     name = models.CharField(max_length=80)
-    group = models.CharField(
-        max_length=20, choices=SKILL_GROUP_CHOICES, default="computational",
+    group = models.ForeignKey(
+        SkillGroup, on_delete=models.PROTECT, related_name="skills",
+        help_text="Which heading this skill sits under. Add groups under CV → Skill groups.",
     )
     description = models.CharField(max_length=240, blank=True)
-    order = models.PositiveIntegerField(default=0, db_index=True)
     active = models.BooleanField(default=True)
     icon = models.CharField(
         max_length=64,
@@ -642,7 +752,6 @@ class Skill(Timestamped):
         FieldPanel("group"),
         FieldPanel("description"),
         FieldPanel("icon"),
-        FieldPanel("order"),
         FieldPanel("active"),
     ]
 

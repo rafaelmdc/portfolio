@@ -209,13 +209,22 @@ def load_bundle(data, publish=False, warn=None):
         installer = _FileInstaller(zf, _warn)
         resolver = RefResolver("import", warn=_warn, file_source=installer.source)
 
+        # Check every page first, so a bad one stops the import before any
+        # page is touched (not half-way through).
+        pages = []
         for name in page_names:
             try:
                 page_data = json.loads(zf.read(name))
             except json.JSONDecodeError as e:
                 raise ValueError(f"{name}: invalid JSON — {e}")
             page_data.setdefault("type", name.split("/")[1])
-            validate_page_data(page_data)  # raises ValueError with a clear message
+            try:
+                validate_page_data(page_data)
+            except ValueError as e:
+                raise ValueError(f"{name}: {e}")
+            pages.append(page_data)
+
+        for page_data in pages:
             _, was_created = upsert_page(page_data, publish, _warn, resolver=resolver)
             created += was_created
             updated += not was_created

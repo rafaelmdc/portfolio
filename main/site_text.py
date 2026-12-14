@@ -14,7 +14,9 @@ from decimal import Decimal
 from django.db import models
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
-from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from django.contrib.contenttypes.fields import GenericRelation
+from wagtail.contrib.settings.models import BaseGenericSetting
+from wagtail.models import RevisionMixin
 from wagtail.fields import StreamField
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
@@ -26,6 +28,11 @@ HOME = [
         ("hero_greeting", "Hi, I’m", False),
         ("hero_now_label", "Now", False),
         ("hero_portrait_mode", "RGB", False),
+        ("hero_eyebrow", "MSc Bioinformatics · biology ∩ data", False),
+        ("hero_headline", "I turn biological questions into reproducible code.", False),
+        ("hero_highlight", "reproducible code.", False),
+        ("hero_cta_primary", "cd ~/work", False),
+        ("hero_cta_secondary", "cat cv.pdf", False),
     ]),
     ("Species hover card", [
         ("species_label", "species:", False),
@@ -224,6 +231,11 @@ WRITING = [
 ABOUT = [
     ("Introduction", [
         ("about_cmd", "cat about.md", False),
+        ("about_title", "About", False),
+        ("about_intro_headline", "", False),
+        ("about_lead", "", True),
+        ("about_intro_body", "", True),
+        ("about_quote", "", True),
         ("about_highlight", "clean, interpretable code.", False),
         ("about_cv", "cat cv.pdf", False),
         ("about_mail", "mail {name}", False),
@@ -249,8 +261,6 @@ ABOUT = [
     ]),
     ("Skills, papers and awards", [
         ("about_skills_eyebrow", "skills", False),
-        ("about_group_computational", "Computational", False),
-        ("about_group_biology", "Biology", False),
         ("about_papers_eyebrow", "papers", False),
         ("about_awards_cmd", "cat awards.txt", False),
     ]),
@@ -273,6 +283,7 @@ USES = [
         ("uses_cmd", "cat environment.yml", False),
         ("uses_title", "What I use, and where it earned its place", False),
         ("uses_highlight", "", False),
+        ("uses_intro", "", False),
     ]),
     ("The environment file", [
         ("uses_window_title", "environment.yml", False),
@@ -432,8 +443,19 @@ SITE = [
 
 # Help shown under fields whose format is not obvious.
 HELP = {
+    "hero_eyebrow": "Shown after your role in the hero line on wide screens.",
+    "hero_headline": "The big Home headline. Leave blank to restore the default.",
+    "hero_highlight": "The part of the headline drawn highlighted (must appear in the headline). Leave blank to restore the default.",
+    "hero_cta_primary": "The first hero button (goes to Work). Leave blank to hide it.",
+    "hero_cta_secondary": "The second hero button (opens the CV). Leave blank to hide it.",
+    "about_title": "The About headline when the intro headline below is empty.",
+    "about_intro_headline": "The About page headline. Blank uses the About title above.",
+    "about_lead": "The paragraph under the About headline.",
+    "about_intro_body": "The longer About text beside the portrait.",
+    "about_quote": "A quote on the About page. Empty hides it.",
+    "uses_intro": "A short line under the /uses title; also the body of the /uses card on About. Empty hides the line.",
     "site_name": "The site's name: link previews (Open Graph site name), the preview image wordmark and the fallback name in search-engine data. "
-                 "The person's name in search-engine data comes from Site content.",
+                 "The person's name in search-engine data comes from Profile.",
     "site_title": "The browser tab title of the home page, and the title of link previews.",
     "site_title_template": "How other pages' titles are wrapped. Placeholder: {title} is the page's title, e.g. rafael@porto:{title} with titles like ~/work.",
     "site_description": "The description search engines and link previews show when a page has none of its own.",
@@ -441,7 +463,7 @@ HELP = {
     "twitter_title": "The title of the Twitter/X card. Blank uses the preview title.",
     "twitter_description": "The description of the Twitter/X card. Blank uses the description above.",
     "og_domain": "The web address printed on link preview images.",
-    "og_home_role": "Shown on the home preview image when Site content has no role title.",
+    "og_home_role": "Shown on the home preview image when Profile has no role title.",
     "og_home_tagline": "Shown on the home preview image when the hero headline is empty.",
     "og_post_label": "The small label on a post's preview image when it has no tag.",
     "og_project_label": "The small label on a project's preview image when it lists no technology.",
@@ -477,7 +499,7 @@ HELP = {
     "error_404_body": "Placeholder: {key} is replaced by the search shortcut key. Leave it out to omit the key.",
     "history_highlight": "A phrase inside the history title that gets the highlight.",
     "home_work_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
-    "location_label": "Blank uses the location from Site content.",
+    "location_label": "Blank uses the location from Profile.",
     "compass_n": "Compass letters in the coordinates, e.g. use O for west in Portuguese.",
     "site_handle": "Lowercase first name used in the navigation bar and as a fallback.",
     "hero_greeting": "Shown before the name in the hero line.",
@@ -489,11 +511,11 @@ HELP = {
     "work_empty": "Shown when a filter matches nothing. Placeholder: {category} is the filter name.",
     "work_meta_title": "The browser tab title of the Work page.",
     "work_meta_description": "The description search engines and link previews show for the Work page.",
-    "about_highlight": "A phrase inside the About headline (Site content, About & Skills) that gets the highlight. Blank for none.",
+    "about_highlight": "A phrase inside the About headline (About title / intro headline above) that gets the highlight. Blank for none.",
     "about_mail": "The mail button. Placeholder: {name} is the first name, lowercase.",
     "about_neofetch_host": "Placeholder: {name} is the first name, lowercase.",
     "about_neofetch_uptime_key": "Label of the computed row after your own neofetch rows. Hidden when 'Building since' is empty.",
-    "about_neofetch_uptime_value": "Placeholder: {year} is 'Building since' from Site content.",
+    "about_neofetch_uptime_value": "Placeholder: {year} is 'Building since' from Profile.",
     "about_neofetch_projects_key": "Label of the computed row. Hidden when there are no live projects.",
     "about_neofetch_projects_value": "Placeholder: {n} is the number of live projects.",
     "about_years": "A timeline entry's dates. Placeholders: {start}, {end}. An entry with no end year shows the 'Present' word as {end}.",
@@ -503,9 +525,9 @@ HELP = {
     "about_note_3": "Margin note beside the timeline on desktop. Blank hides it.",
     "about_papers_eyebrow": "The heading of the papers section, which only shows when you have publications.",
     "about_awards_cmd": "The heading of the awards card, which only shows when you have awards.",
-    "about_uses_body": "Used when the Uses page has no intro of its own (Site content, Uses).",
+    "about_uses_body": "Used when the Uses intro (Site text → Uses) is empty.",
     "about_uses_link": "The link to the Uses page; an arrow follows it.",
-    "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Site content (optional).",
+    "about_meta_title": "The browser tab title of the About page. Placeholder: {name} is the full name from Profile (optional).",
     "about_meta_description": "The description search engines and link previews show for the About page.",
     "uses_highlight": "A phrase inside the title that gets the highlight. Blank for none.",
     "uses_yml_name_value": "The value after 'name:' in the file, e.g. the handle.",
@@ -535,7 +557,7 @@ HELP = {
     "writing_year_tag": "The word before the year on each year header (tag v2026).",
     "writing_empty": "Shown when there are no posts at all.",
     "writing_empty_kind": "Shown when a filter matches nothing. Placeholder: {kind} is the tag's label.",
-    "writing_now_heading": "The date of the Now note (from Site content) follows it.",
+    "writing_now_heading": "The date of the Now note (from Profile) follows it.",
     "writing_feed_note": "Sits before the Subscribe link, which goes to the RSS feed.",
     "writing_count": "Placeholder: {n} is the number of posts shown.",
     "writing_count_one": "Used when exactly one post is shown. Placeholder: {n}.",
@@ -600,19 +622,55 @@ def _field(default, multiline):
     return models.CharField(max_length=300, blank=True, default=default)
 
 
+def _help(name, default):
+    """The field's help, else its default text so the field can be recognised
+    on the site (a fresh site shows exactly the defaults)."""
+    if name in HELP:
+        return HELP[name]
+    return f"Default: “{default}”" if default else "Empty by default (hidden)."
+
+
+def find_text(query):
+    """Where a word of the site is edited: every Site text field whose label,
+    current value, default or help contains `query` (case ignored), as
+    (tab, section, field name, label, current value), in admin order."""
+    q = (query or "").strip().casefold()
+    if not q:
+        return []
+    st = SiteText.objects.first() or SiteText()
+    out = []
+    for tab, groups in TABS:
+        for section, rows in groups:
+            for name, default, _ in rows:
+                label = SiteText._meta.get_field(name).verbose_name
+                value = getattr(st, name) or ""
+                hay = " ".join([label, name, value, default, HELP.get(name, "")]).casefold()
+                if q in hay:
+                    out.append((tab, section, name, label, value))
+    return out
+
+
 def _panels(groups):
     return [
         MultiFieldPanel(
-            [FieldPanel(n, help_text=HELP[n]) if n in HELP else FieldPanel(n) for n, _, _ in rows],
+            [FieldPanel(n, help_text=_help(n, d)) for n, d, _ in rows],
             heading=heading,
         )
         for heading, rows in groups
     ]
 
 
-@register_setting
-class SiteText(BaseGenericSetting):
-    """The public site's words. Settings → Site text."""
+class SiteText(RevisionMixin, BaseGenericSetting):
+    """The public site's words: one record, edited from the Site text menu
+    item. Not a registered setting but a snippet with revisions, so every save
+    is kept in History and an earlier version can be restored (Wagtail
+    settings keep no history). BaseGenericSetting still gives load()."""
+
+    _revisions = GenericRelation("wagtailcore.Revision", related_query_name="sitetext")
+
+    @property
+    def revisions(self):
+        return self._revisions
 
     # One field per row of TEXT (blank allowed: a blank field shows nothing).
     locals().update({name: _field(d, m) for name, d, m in TEXT})

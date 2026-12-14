@@ -24,3 +24,32 @@ def rebuild_cv_on_change(sender, instance=None, update_fields=None, raw=False, *
     from .cv import regenerate_cv_in_background
 
     transaction.on_commit(regenerate_cv_in_background)
+
+
+# ---- frontend refresh: anything the public site shows ----
+from wagtail.images import get_image_model  # noqa: E402
+from wagtail.signals import page_published, page_unpublished, post_page_move  # noqa: E402
+
+from . import revalidate  # noqa: E402
+from .models import SkillGroup, UsesCategory, UsesItem  # noqa: E402
+from .site_text import SiteText  # noqa: E402
+
+_SITE_MODELS = _CV_MODELS + (SiteText, SkillGroup, UsesCategory, UsesItem)
+
+
+@receiver(post_save)
+@receiver(post_delete)
+def refresh_frontend_on_change(sender, raw=False, update_fields=None, **kwargs):
+    if raw:
+        return
+    if sender is SiteContent and update_fields and set(update_fields) <= {"cv_document", "cv_generated_at"}:
+        return  # the CV rebuild bookkeeping, nothing on the page changed
+    if sender in _SITE_MODELS or sender is get_image_model() or sender._meta.label == "cms.ProjectCategory":
+        revalidate.schedule()
+
+
+@receiver(page_published)
+@receiver(page_unpublished)
+@receiver(post_page_move)
+def refresh_frontend_on_page_change(sender, **kwargs):
+    revalidate.schedule()

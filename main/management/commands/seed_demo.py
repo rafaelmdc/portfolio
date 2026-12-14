@@ -15,7 +15,7 @@ from wagtail.models import Collection
 from wagtail.documents import get_document_model
 
 from main.models import (
-    SiteContent, Skill, Education, Experience, ExperienceBullet,
+    SiteContent, SiteText, Skill, SkillGroup, Education, Experience, ExperienceBullet,
     Award, Language,
 )
 from cms.models import BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage
@@ -60,23 +60,24 @@ EXPERIENCE = [
 def seed_real_cv(write=print):
     """The owner's real CV data: site copy, skills, education, experience,
     awards and languages. Shared with `seed_dev`. Recreates the snippets."""
-    # ---- Site content / copy ----
+    # ---- Profile + the About words (Site text) ----
     sc = SiteContent.objects.first() or SiteContent()
-    sc.about_title = "About"
-    sc.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
-    sc.about_intro_headline = "Pipelines that connect biology with clean code."
-    sc.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
-    sc.about_quote = "At the intersection of biology and data, curiosity leads the way."
-    sc.skills_title = "Skills"
-    sc.skills_lead = "A mix of computational and wet-lab biology."
     sc.github_username = "rafaelmdc"
     sc.save()
-    write("· SiteContent updated")
+    st = SiteText.objects.first() or SiteText()
+    st.about_title = "About"
+    st.about_lead = "I'm a bioinformatics student interested in using data and code to study biological systems."
+    st.about_intro_headline = "Pipelines that connect biology with clean code."
+    st.about_intro_body = "My work focuses on data-driven biology — integrating informatics and evolutionary insight into structured, reproducible analyses."
+    st.about_quote = "At the intersection of biology and data, curiosity leads the way."
+    st.save()
+    write("· Profile and About text updated")
 
     # ---- Snippets ----
     Skill.objects.all().delete()
+    comp = SkillGroup.computational()
     for i, (name, desc) in enumerate(SKILLS):
-        Skill.objects.create(name=name, description=desc, order=i, active=True)
+        Skill.objects.create(name=name, description=desc, order=i, active=True, group=comp)
 
     Education.objects.all().delete()
     for i, (title, inst, loc, sy, ey) in enumerate(EDUCATION):
@@ -142,8 +143,8 @@ class Command(BaseCommand):
         proj.subtitle = "A web atlas for exploring homorepeats, codon usage and taxonomy across annotated genomes."
         proj.github_url = "https://github.com/rafaelmdc"
         proj.body = [
-            ("paragraph", {"text": "<p>A web atlas platform for exploring homorepeats, codon usage, taxonomy, provenance, and repeat-length statistics across annotated genomes, powered by pipeline infrastructure.</p>", "alignment": "left"}),
-            ("image", {"image": img, "caption": "Atlas overview", "alignment": "wide", "style": "plain", "width_pct": 100, "radius": "lg", "shadow": "sm", "aspect": "auto"}),
+            ("paragraph", {"text": "<p>A web atlas platform for exploring homorepeats, codon usage, taxonomy, provenance, and repeat-length statistics across annotated genomes, powered by pipeline infrastructure.</p>"}),
+            ("image", {"image": img, "caption": "Atlas overview", "size": "column"}),
         ]
         rev = proj.save_revision()
         rev.publish()
@@ -164,20 +165,19 @@ class Command(BaseCommand):
             reading_time_minutes=4,
             featured=True,
             body=[
-                ("heading", {"level": "h2", "text": "Headings and text"}),
-                ("paragraph", {"text": "<p>This paragraph has <b>bold</b>, <i>italic</i> and a <a href='https://example.com'>link</a>, plus a list:</p><ul><li>One</li><li>Two</li></ul>", "alignment": "left"}),
-                ("quote", "Curiosity leads the way."),
+                ("heading", {"text": "Headings and text"}),
+                ("paragraph", {"text": "<p>This paragraph has <b>bold</b>, <i>italic</i> and a <a href='https://example.com'>link</a>, plus a list:</p><ul><li>One</li><li>Two</li></ul>"}),
+                ("quote", {"text": "Curiosity leads the way."}),
                 ("callout", {"style": "tip", "title": "Tip", "text": "<p>Callouts highlight asides.</p>"}),
                 ("code", {"title": "pipeline.py", "language": "python", "style": "terminal", "code": "def detect_polyq(seq):\n    return seq.count('Q')"}),
-                ("image", {"image": img, "caption": "An inline image", "alignment": "center", "style": "plain", "width_pct": 80, "radius": "lg", "shadow": "sm", "aspect": "auto"}),
-                ("gallery", {"title": "Gallery", "width_pct": 100, "autoplay": True, "images": [img, img]}),
-                ("embed", {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "caption": "A video", "width": "md", "align": "center", "style": "card"}),
+                ("image", {"image": img, "caption": "An inline image", "size": "small"}),
+                ("gallery", {"images": [img, img]}),
+                ("embed", {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "caption": "A video"}),
                 ("button", {"text": "Read the paper", "url": "https://example.com", "variant": "primary"}),
                 ("divider", None),
-                ("spacer", "md"),
-                ("section", {"background": "soft", "inner": [
-                    ("heading", {"level": "h3", "text": "Nested section"}),
-                    ("paragraph", {"text": "<p>Blocks can nest inside a section.</p>", "alignment": "left"}),
+                ("section", {"inner": [
+                    ("heading", {"text": "Nested section"}),
+                    ("paragraph", {"text": "<p>Blocks can nest inside a section.</p>"}),
                 ]}),
                 ("pdfs", {"title": "Downloads", "description": "Supporting files", "documents": [
                     {"document": doc, "label": "Poster", "note": "IJUP 2025", "open_in_new": True},

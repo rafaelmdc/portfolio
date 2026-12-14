@@ -64,8 +64,14 @@
         "value": {
           "title": "Features",
           "items": [
-            { "title": "Inspect decisions", "description": "Open the saved decision history." },
-            { "title": "Export a pipeline", "description": "Download Nextflow source." }
+            {
+              "title": "Inspect decisions",
+              "description": "Open the saved decision history."
+            },
+            {
+              "title": "Export a pipeline",
+              "description": "Download Nextflow source."
+            }
           ]
         }
       },
@@ -73,15 +79,22 @@
         "type": "paragraph",
         "id": "b-intro",
         "value": {
-          "text": "<p>I lead the product and technical design.</p>",
-          "alignment": "left"
+          "text": "<p>I lead the product and technical design.</p>"
+        }
+      },
+      {
+        "type": "button",
+        "id": "b-cta",
+        "value": {
+          "text": "Read the design notes",
+          "url": "https://example.org/notes",
+          "variant": "primary"
         }
       },
       {
         "type": "section",
         "id": "b-arch",
         "value": {
-          "background": "none",
           "title": "The architecture",
           "summary": "Mendel, Wiener and the registry, for readers who want the internals.",
           "collapsed": true,
@@ -90,8 +103,7 @@
               "type": "paragraph",
               "id": "b-arch-p",
               "value": {
-                "text": "<p>I split construction from execution.</p>",
-                "alignment": "left"
+                "text": "<p>I split construction from execution.</p>"
               }
             },
             {
@@ -112,7 +124,6 @@
         "type": "section",
         "id": "b-status",
         "value": {
-          "background": "none",
           "title": "Current status",
           "summary": "",
           "collapsed": false,
@@ -121,8 +132,7 @@
               "type": "paragraph",
               "id": "b-status-p",
               "value": {
-                "text": "<p>COMENI is alpha, pre-MVP software.</p>",
-                "alignment": "left"
+                "text": "<p>COMENI is alpha, pre-MVP software.</p>"
               }
             }
           ]
@@ -132,7 +142,6 @@
         "type": "section",
         "id": "b-anon",
         "value": {
-          "background": "none",
           "title": "",
           "summary": "",
           "collapsed": true,
@@ -141,8 +150,7 @@
               "type": "paragraph",
               "id": "b-anon-p",
               "value": {
-                "text": "<p>Untitled detail.</p>",
-                "alignment": "left"
+                "text": "<p>Untitled detail.</p>"
               }
             }
           ]

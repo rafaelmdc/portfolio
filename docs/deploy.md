@@ -39,12 +39,30 @@ backend (notably `/cms/`) is **not** proxied — reach the CMS over LAN/VPN.
 
 No CORS config needed — the browser only ever talks to the frontend origin.
 
+### Instant refresh after an edit (optional, recommended)
+
+The frontend caches CMS data for `API_REVALIDATE` seconds (300 by default), so
+without this an edit can take five minutes to show. With it, Django tells the
+frontend to drop its cache as soon as a page is published or site data
+(Profile, Site text, CV, Uses, images) is saved.
+
+Set the same long random secret on both sides:
+
+- Frontend: `REVALIDATE_SECRET=<secret>`. It enables `POST /api/revalidate`
+  (404 without it, 403 with a wrong secret).
+- Backend: `REVALIDATE_SECRET=<secret>` and
+  `FRONTEND_REVALIDATE_URL=http://<frontend-service>:8000/api/revalidate`
+  (the in-cluster frontend URL; it does not need to be public).
+
+Leave either unset and nothing changes: the 300-second window still applies.
+A failed call is only logged; it never slows the admin.
+
 ## What the API exposes (already live on this branch)
 
 - `/api/v2/pages/` — blog & portfolio pages (StreamField as JSON, image
   renditions embedded).
-- `/api/v2/site/` — landing-page bundle (copy, profile images, CV snippets,
-  GitHub stats, `has_research`).
+- `/api/v2/site/` — landing-page bundle (copy, site text, profile images, CV
+  snippets, /uses, `has_research`).
 - `/api/v2/images/`, `/cms/` (admin), `/resume/pdf/`, `/blog/feed/`, `/sitemap.xml`.
 
 ## Homelab change (the FINAL step — not yet done)
@@ -61,6 +79,12 @@ Add to the portfolio app manifests in `Rafael-Homelab/kubernetes/...`:
    frontend Service (`…/portfolio-frontend…:8000`). The backend Service stays
    cluster-internal (ClusterIP) — the frontend proxies `/api`, `/media`,
    `/documents`, `/resume` to it. Reach `/cms/` over LAN/VPN or a port-forward.
+
+Scheduled publishing (a page's go-live / expiry time) needs no CronJob: the
+backend container runs `manage.py run_scheduler` beside gunicorn, which calls
+`publish_scheduled` every 5 minutes. With more than one backend replica, set
+`RUN_SCHEDULER=0` on all but one (or on all, and add a CronJob running
+`python manage.py publish_scheduled`).
 
 Optionally schedule the CV refresh: a **CronJob** running
 `python manage.py gen_cv` (daily or weekly) on the backend image keeps the

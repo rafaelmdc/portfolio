@@ -7,7 +7,7 @@ through Wagtail.
 
 ## Tech Stack
 
-- **Backend:** Python 3.12, Django >=5.2,<6.0, Wagtail >=7.4,<8.0
+- **Backend:** Python 3.12, Django >=5.2,<6.0, Wagtail >=8.1.1,<9.0
 - **Database:** PostgreSQL 16
 - **Frontend:** Next.js 16 (App Router, React 19) in `frontend/`, a
   "full terminal" design; Django is headless for it (content API + CMS)

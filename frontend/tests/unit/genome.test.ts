@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { axisTicks, buildTracks, fractionalYear, layoutTracks, type Track } from "@/lib/genome";
+import { axisTicks, buildTracks, fractionalYear, layoutTracks, spanLabel, type Track } from "@/lib/genome";
 
 const track = (name: Track["name"], features: Track["features"]): Track => ({
   name,
@@ -83,6 +83,18 @@ describe("buildTracks", () => {
     expect(p.features).toHaveLength(1);
     expect(p.features[0].href).toBe("/portfolio/a");
     expect(t.find((x) => x.name === "awards")!.features).toHaveLength(1);
+  });
+  it("a span ending in December is labelled with its own end year", () => {
+    const b = { ...bundle, experience: [{ role: "R", company: "C", start_year: 2021, start_month: 9,
+      end_year: 2022, end_month: 12, short_label: "C" }] };
+    const f = buildTracks(b as never, [] as never).find((x) => x.name === "research")!.features[0];
+    expect(spanLabel(f)).toBe("2021–2022");
+  });
+  it("an end year before a month-dated start in the same year reads as one year", () => {
+    const b = { ...bundle, experience: [{ role: "R", company: "C", start_year: 2022, start_month: 3,
+      end_year: 2022, end_month: null, short_label: "C" }] };
+    const f = buildTracks(b as never, [] as never).find((x) => x.name === "research")!.features[0];
+    expect(spanLabel(f)).toBe("2022");
   });
 });
 

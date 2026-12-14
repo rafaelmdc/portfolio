@@ -26,44 +26,28 @@ export type SiteBundle = {
     about_intro_headline: string;
     about_intro_body: string;
     about_quote: string;
-    skills_title: string;
-    skills_lead: string;
     hero_eyebrow: string;
     hero_headline: string;
     hero_highlight: string;
     hero_cta_primary: string;
     hero_cta_secondary: string;
-    about_focus: string;
-  };
-  stats: {
-    stat_focus: boolean;
-    stat_repos: boolean;
-    stat_stars: boolean;
-    stat_language: boolean;
-    stat_followers: boolean;
-    stat_commits: boolean;
-    stat_publications: boolean;
-    stat_honors: boolean;
-    stat_building: boolean;
-    stat_projects: boolean;
-    stat_status: boolean;
-    stat_domain: boolean;
   };
   about_extra: {
     building_since: number | null;
     projects_count: number;
-    current_status: string;
     primary_domain: string;
   };
   images: {
     about_profile: ImageRendition | null;
     home_profile: ImageRendition | null;
   };
+  /** CMS skill groups, in display order (absent on an older API). */
+  skill_groups?: { key: string; name: string; color: string }[];
   skills: {
     name: string;
     description: string;
     icon: string;
-    group?: string; // computational | biology
+    group?: string; // a skill_groups key
   }[];
   education: Education[];
   experience: Experience[];
@@ -71,10 +55,8 @@ export type SiteBundle = {
   grants: Grant[];
   awards: Award[];
   languages: { name: string; level: string; level_display: string }[];
-  github: GithubStats | null;
   orcid_id: string;
   has_research: boolean;
-  sections: HomeSection[];
   contact: {
     email: string;
     linkedin_url: string;
@@ -84,7 +66,6 @@ export type SiteBundle = {
     show_email: boolean;
     show_github: boolean;
     show_linkedin: boolean;
-    show_blog: boolean;
   };
   uses: Uses;
   location?: string;
@@ -108,43 +89,14 @@ export type Uses = {
   categories: UsesCategory[];
 };
 
-/* CMS-controlled homepage sections (ordered). Marker sections only carry an
-   optional title override; gallery/carousel carry their own content. */
-export type HomeSectionType =
-  | "about"
-  | "skills"
-  | "timeline"
-  | "work"
-  | "research"
-  | "contact"
-  | "gallery"
-  | "carousel";
-
-export type GalleryItem = { image: ImageRendition | null; caption: string };
-export type CarouselSlide = {
-  image: ImageRendition | null;
-  caption: string;
-  link: string;
-};
-
-export type HomeSection = {
-  id: string;
-  type: HomeSectionType;
-  value: {
-    title?: string;
-    intro?: string;
-    autoplay?: boolean;
-    items?: GalleryItem[];
-    slides?: CarouselSlide[];
-  };
-};
-
 export type Education = {
   title: string;
   institution: string;
   location: string;
   start_year: number;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   blurb: string;
   short_label?: string;
 };
@@ -155,6 +107,8 @@ export type Experience = {
   location: string;
   start_year: number;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   blurb: string;
   bullets: string[];
   short_label?: string;
@@ -183,6 +137,8 @@ export type Grant = {
   amount: string;
   start_year: number | null;
   end_year: number | null;
+  start_month?: number | null;
+  end_month?: number | null;
   description: string;
   url: string;
 };
@@ -193,15 +149,6 @@ export type Award = {
   year: number | null;
   description: string;
   url: string;
-};
-
-export type GithubStats = {
-  username: string;
-  public_repos: number | null;
-  followers: number | null;
-  total_stars: number;
-  top_language: string | null;
-  total_commits: number | null;
 };
 
 /* ---- Wagtail pages API ---- */
@@ -258,6 +205,8 @@ export type ProjectListItem = {
   tag_names: string[];
   kind?: string;
   category?: string;
+  /** The category's place in the CMS's dragged order (null: no category). */
+  category_order?: number | null;
   status?: string;
   flagship?: boolean;
   end_date?: string | null;

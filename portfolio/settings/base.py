@@ -89,9 +89,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 WAGTAIL_SITE_NAME = "Portfolio"
 
+# A one-person site: no moderation workflows, and no upgrade banner on the
+# dashboard (Dependabot opens the upgrade pull requests).
+WAGTAIL_WORKFLOW_ENABLED = False
+WAGTAIL_ENABLE_UPDATE_CHECK = False
+
 # Allow the headless frontend to fetch the full blog/portfolio list in one call.
 WAGTAILAPI_LIMIT_MAX = 100
 WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAIL_BASE_URL", "http://localhost:3000")
+
+# The image form labels Description as the alt text the site uses.
+WAGTAILIMAGES_IMAGE_FORM_BASE = "cms.forms.ImageForm"
 
 # Open PDFs (e.g. the generated CV) inline in the browser instead of downloading.
 WAGTAILDOCS_INLINE_CONTENT_TYPES = ["application/pdf"]
@@ -105,6 +113,12 @@ WAGTAIL_HEADLESS_PREVIEW = {
     "REDIRECT_ON_PREVIEW": True,
     "ENFORCE_TRAILING_SLASH": False,
 }
+
+# On-demand refresh: after a publish or a settings/CV save, Django POSTs to the
+# frontend's /api/revalidate so the change shows in seconds instead of at the
+# next ISR window (API_REVALIDATE, 300 s). Empty URL or secret = off.
+FRONTEND_REVALIDATE_URL = os.environ.get("FRONTEND_REVALIDATE_URL", "").strip()
+REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET", "").strip()
 
 # Optional: ORCID public profile ID (e.g. "0000-0001-2345-6789")
 ORCID_ID             = os.environ.get("ORCID_ID", "")

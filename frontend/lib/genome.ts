@@ -1,11 +1,18 @@
 import type { ProjectListItem, SiteBundle } from "@/lib/types";
 import { TEXT_DEFAULTS } from "@/lib/text-defaults";
+import { yearMonth } from "@/lib/about";
+
+/** A span's end: the end of its month when one is set, else the year as before. */
+const endOf = (year: number, month?: number | null) => (month ? year + month / 12 : year);
 
 export type Feature = {
   label: string;
   info: string;
   start: number;
   end: number | null;
+  /** The year the label prints as the end: a span ending in December ends
+      at year + 1 on the axis but still reads "…–2022". */
+  endYear?: number;
   href?: string;
 };
 
@@ -149,8 +156,9 @@ export function buildTracks(
       features: bundle.education.map((e) => ({
         label: e.short_label || e.title,
         info: dot(e.title, e.institution),
-        start: e.start_year,
-        end: e.end_year,
+        start: yearMonth(e.start_year, e.start_month),
+        end: e.end_year === null ? null : endOf(e.end_year, e.end_month),
+        endYear: e.end_year ?? undefined,
       })),
     },
     {
@@ -159,8 +167,9 @@ export function buildTracks(
       features: bundle.experience.map((e) => ({
         label: e.short_label || e.company,
         info: dot(e.role, e.company),
-        start: e.start_year,
-        end: e.end_year,
+        start: yearMonth(e.start_year, e.start_month),
+        end: e.end_year === null ? null : endOf(e.end_year, e.end_month),
+        endYear: e.end_year ?? undefined,
       })),
     },
     {
@@ -190,6 +199,6 @@ export const spanLabel = (f: Feature, present: string = TEXT_DEFAULTS.genome_pre
   const a = Math.floor(f.start);
   if (f.end === f.start) return String(a);
   if (f.end == null) return `${a}–${present}`;
-  const b = Math.floor(f.end);
+  const b = Math.max(f.endYear ?? Math.floor(f.end), a);
   return a === b ? String(a) : `${a}–${b}`;
 };

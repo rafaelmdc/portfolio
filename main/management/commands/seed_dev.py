@@ -30,10 +30,13 @@ from wagtail.models import Collection, Page, Site
 
 from cms.content_bundle import load_bundle
 from cms.models import (
-    BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage,
+    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage, ProjectCategory,
 )
 from main.management.commands.seed_demo import seed_real_cv
-from main.models import Award, Education, Experience, SiteContent, Skill
+from main.models import (
+    Award, Education, Experience, SiteContent, SiteText, Skill, SkillGroup, UsesCategory,
+    UsesItem,
+)
 
 ASSETS = Path(__file__).resolve().parents[2] / "seed_assets"
 DEFAULT_BUNDLE = "/app/content-bundle.zip"
@@ -146,15 +149,15 @@ POSTS = [
         notes=["A registry is a service; a pipeline is a recipe.", "Pin digests, not tags."],
         related="comeni",
         body=[
-            ("paragraph", {"text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>", "alignment": "left"}),
-            ("paragraph", {"text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>", "alignment": "left"}),
-            ("heading", {"text": "A pipeline is a set of decisions", "level": "h2"}),
-            ("paragraph", {"text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>Every pipeline I have inherited came with a story nobody wrote down. Why this aligner? Why this quality threshold? Somebody knew, once. By the time I opened the repository, the only record left was the code itself.</p>"}),
+            ("paragraph", {"text": "<p>When I started building COMENI, I gave myself one rule: the output has to make sense without COMENI.[^1][^2] If the tool disappeared tomorrow, a researcher should still be able to read the pipeline.</p>"}),
+            ("heading", {"text": "A pipeline is a set of decisions"}),
+            ("paragraph", {"text": "<p>We talk about pipelines as code, but most of their value is in the decisions: which tool, which version, which parameters, and what evidence justified each one.</p>"}),
             ("code", {"title": "", "language": "text", "style": "terminal", "caption": "The same workflow, with every edge annotated by the rule that chose it.", "code": "$ jq '.steps[] | {tool, because}' decisions.json\n{ \"tool\": \"STAR_ALIGN\", \"because\": \"splice-aware aligner required\" }"}),
             ("callout", {"style": "info", "title": "", "text": "<p>A decision record does not need to be clever. A small JSON file next to main.nf is enough.[^1]</p>"}),
-            ("heading", {"text": "What outlive means in practice", "level": "h2"}),
-            ("paragraph", {"text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2]</p>", "alignment": "left"}),
-            ("quote", "The product is not a screenshot of a graph."),
+            ("heading", {"text": "What outlive means in practice"}),
+            ("paragraph", {"text": "<p>Three things: the emitted code is ordinary Nextflow, the decisions travel with it, and nothing in either refers back to the tool.[^2]</p>"}),
+            ("quote", {"text": "The product is not a screenshot of a graph."}),
         ],
     ),
     dict(
@@ -165,7 +168,7 @@ POSTS = [
         tags=["microbiome", "16S"],
         notes=["Cohort metadata was missing in 11 of 33 studies."],
         body=[
-            ("paragraph", {"text": "<p>Reprocessing public 16S cohorts is mostly a metadata exercise. The sequences are fine; the sample sheets are where studies diverge.[^1]</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>Reprocessing public 16S cohorts is mostly a metadata exercise. The sequences are fine; the sample sheets are where studies diverge.[^1]</p>"}),
         ],
     ),
     dict(
@@ -175,7 +178,7 @@ POSTS = [
         intro="A til on polyQ tracts.", card="post-polyq.png",
         tags=["polyQ", "repeats"], notes=[],
         body=[
-            ("paragraph", {"text": "<p>A run of glutamines is not one tract if a single interrupting residue splits it. Decide the interruption rule first, then count.</p>", "alignment": "left"}),
+            ("paragraph", {"text": "<p>A run of glutamines is not one tract if a single interrupting residue splits it. Decide the interruption rule first, then count.</p>"}),
         ],
     ),
 ]
@@ -243,13 +246,32 @@ class Command(BaseCommand):
         return img
 
     # -- structure ------------------------------------------------------
+    def home(self):
+        """The site root is a HomePage, as in production. A fresh database has
+        Wagtail's "Welcome" placeholder there instead: replace it."""
+        site = Site.objects.filter(is_default_site=True).first() or Site.objects.first()
+        if site and isinstance(site.root_page.specific, HomePage):
+            return site.root_page
+        home = HomePage.objects.first()
+        if home is None:
+            home = Page.get_first_root_node().add_child(
+                instance=HomePage(title="Home", slug="home-seed"))
+        if site:
+            old = site.root_page
+            site.root_page = home
+            site.save()
+            # Drop the placeholder only if it is the bare default page.
+            if type(old.specific) is Page and not old.get_children().exists():
+                old.delete()
+        else:
+            Site.objects.create(hostname="localhost", root_page=home, is_default_site=True)
+        return home
+
     def index(self, model, title, slug):
         found = model.objects.first()
         if found:
             return found
-        site = Site.objects.filter(is_default_site=True).first() or Site.objects.first()
-        root = site.root_page if site else Page.get_first_root_node()
-        return root.add_child(instance=model(title=title, slug=slug))
+        return self.home().add_child(instance=model(title=title, slug=slug))
 
     # -- cv + copy ------------------------------------------------------
     def seed_cv(self):
@@ -262,8 +284,9 @@ class Command(BaseCommand):
                 if x.company.startswith(key):
                     x.short_label = label
                     x.save()
+        comp, bio = SkillGroup.computational(), SkillGroup.biology()
         for s in Skill.objects.all():
-            s.group = "biology" if s.name in BIOLOGY_SKILLS else "computational"
+            s.group = bio if s.name in BIOLOGY_SKILLS else comp
             s.save()
         Award.objects.all().delete()
         Award.objects.create(title="Best Poster Communication, 18th IJUP",
@@ -280,28 +303,28 @@ class Command(BaseCommand):
         sc.now_updated = D(2026, 12, 1)
         sc.fortunes = [("fact", f) for f in FORTUNES]
         sc.neofetch = [("row", {"key": k, "value": v}) for k, v in NEOFETCH]
-        sc.uses_intro = "The tools I reach for."
         sc.uses_updated = D(2026, 12, 2)
         if not sc.about_profile_id:
             sc.about_profile = self.image("portrait.jpg", "Portrait")
         if not sc.home_profile_id:
             sc.home_profile = self.image("portrait.jpg", "Portrait")
         sc.save()
-        self.stdout.write("· SiteContent: location, now, fortunes, neofetch, portrait")
+        st = SiteText.objects.first() or SiteText()
+        st.uses_intro = "The tools I reach for."
+        st.save()
+        self.stdout.write("· Profile: location, now, fortunes, neofetch, portrait; uses intro")
 
     def seed_uses(self):
-        sc = SiteContent.objects.first()
         by_slug = {p.slug: p for p in PortfolioProjectPage.objects.all()}
-        sc.uses = [
-            ("category", {"heading": heading, "items": [
-                {"name": n, "detail": d, "url": u,
-                 "projects": [by_slug[s] for s in slugs if s in by_slug],
-                 "this_site": site}
-                for n, d, u, slugs, site in items]})
-            for heading, items in USES
-        ]
-        sc.save()
-        self.stdout.write("· SiteContent: /uses")
+        UsesCategory.objects.all().delete()
+        for order, (heading, items) in enumerate(USES):
+            cat = UsesCategory(heading=heading, order=order)
+            for i, (n, d, u, slugs, site) in enumerate(items):
+                item = UsesItem(name=n, detail=d, url=u, this_site=site, sort_order=i)
+                item.projects = [by_slug[s] for s in slugs if s in by_slug]
+                cat.items.add(item)
+            cat.save()
+        self.stdout.write("· Uses: categories and items")
 
     # -- pages ----------------------------------------------------------
     def publish(self, page):
@@ -310,7 +333,7 @@ class Command(BaseCommand):
     def design_fields(self, spec):
         """Values for the new design fields, as model kwargs."""
         return dict(
-            kind=spec["kind"], category=spec["category"],
+            kind=spec["kind"], category=ProjectCategory.named(spec["category"]),
             status=spec.get("status", ""), status_note=spec.get("status_note", ""),
             role=spec.get("role", ""), card_caption=spec.get("card_caption", ""),
             end_date=spec["end_date"],
@@ -348,7 +371,7 @@ class Command(BaseCommand):
                 page = page.get_latest_revision_as_object()
             values = dict(
                 subtitle=spec["subtitle"], date=spec["date"],
-                tech_stack=spec["tech"], result_metric=spec.get("result_metric", ""),
+                other_tech=spec["tech"], result_metric=spec.get("result_metric", ""),
                 github_url=spec.get("github_url", ""),
                 problem=f"<p>{spec['problem']}</p>",
                 approach=f"<p>{spec['approach']}</p>",
@@ -385,18 +408,18 @@ class Command(BaseCommand):
 
     def comeni_body(self):
         return [
-            ("paragraph", {"text": "<p>I lead the product and technical design.</p>", "alignment": "left"}),
-            ("section", {"background": "none", "title": "The architecture",
+            ("paragraph", {"text": "<p>I lead the product and technical design.</p>"}),
+            ("section", {"title": "The architecture",
                          "summary": "Mendel, Wiener and the registry, for readers who want the internals.",
                          "collapsed": True, "inner": [
-                ("paragraph", {"text": "<p>I split construction from execution.</p>", "alignment": "left"}),
+                ("paragraph", {"text": "<p>I split construction from execution.</p>"}),
                 ("code", {"title": "", "language": "bash", "style": "terminal",
                           "caption": "Fig. 2 · contracts become edges",
                           "code": "comeni resolve goals/rnaseq-counts.yaml --registry ./registry"}),
             ]}),
-            ("section", {"background": "none", "title": "Current status", "summary": "",
+            ("section", {"title": "Current status", "summary": "",
                          "collapsed": False, "inner": [
-                ("paragraph", {"text": "<p>COMENI is alpha, pre-MVP software.</p>", "alignment": "left"}),
+                ("paragraph", {"text": "<p>COMENI is alpha, pre-MVP software.</p>"}),
             ]}),
         ]
 

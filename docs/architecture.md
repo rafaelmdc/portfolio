@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Django 5.2 + Wagtail 7.4 portfolio site served via Gunicorn behind Nginx. It has two distinct content systems that exist in parallel:
+This is a Django 5.2 + Wagtail 8.1 portfolio site served via Gunicorn behind Nginx. It has two distinct content systems that exist in parallel:
 
 - **`main` app** — traditional Django views and admin; manages CV data (education, experience, skills) and static site copy/assets
 - **`cms` app** — Wagtail CMS; manages blog posts and portfolio projects with a flexible block-based editor
@@ -62,22 +62,27 @@ HomePage (max 1)
     └── PortfolioProjectPage — individual project; cover image, external/GitHub URLs, StreamField body
 ```
 
-**StreamField blocks (defined in `cms/blocks.py`):**
+**StreamField blocks (defined in `cms/models.py`):**
 
 | Block | Description |
 |---|---|
-| `HeadingBlock` | h2/h3/h4 with configurable level |
-| `RichTextBlock` | Wagtail rich text (bold, italic, links, lists, blockquote, code) |
-| `PrettyImageBlock` | Image with caption, alignment, aspect ratio, shadow, optional link |
-| `PrettyEmbedBlock` | YouTube/media embed with caption and width options |
+| `HeadingBlock` | A heading; its level follows from where it sits (h2 in the body, h3 in a section) |
+| `AlignedParagraphBlock` | Rich text (bold, italic, links, lists, code); internal links are expanded for the API |
+| `PrettyImageBlock` | Image with caption, size (column / small), optional page or URL link, alt text or decorative flag |
+| `QuoteBlock` | A pull quote with an optional attribution |
+| `PrettyEmbedBlock` | YouTube/Vimeo embed with an optional caption |
 | `CalloutBlock` | Info/tip/warn/note callout box |
-| `CodeBlock` | Code snippet with language selector |
-| `ButtonBlock` | CTA button with text, URL, and variant |
+| `CodeBlock` | Code snippet with language, default or terminal style |
+| `ButtonBlock` | Button to one of your pages or a URL, with a variant |
 | `DividerBlock` | `<hr>` |
-| `SpacerBlock` | Vertical spacing (sm/md/lg) |
-| `GalleryBlock` | 2- or 3-column image grid |
+| `GalleryBlock` | Image grid |
 | `PdfDownloadsBlock` | 1–4 downloadable PDFs with labels |
-| `SectionBlock` | Container with optional background (none/soft/contrast); accepts inner blocks |
+| `SectionBlock` | A titled part of the write-up, optionally collapsed; holds the blocks above |
+
+Blocks carry content, not layout: corners, spacing and alignment are the
+site's. `cms/block_upgrade.py` converts data written for the older blocks
+(spacers, image widths, paragraph alignment…); the content importer runs it,
+so old bundles still import.
 
 **Signals (`cms/signals.py`):** Validate document uploads on Wagtail `Document` save — whitelist extensions (pdf, docx, txt, xlsx, pptx), max 10 MB.
 
