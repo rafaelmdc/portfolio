@@ -20,7 +20,7 @@ class ExperienceViewSet(SnippetViewSet):
     menu_label = "Experience"
     list_display = ("role", "company", "start_year", "end_year", "order")
     search_fields = ("role", "company", "blurb")
-    ordering = ("order", "-start_year")
+    ordering = ("-start_year", "-start_month", "order")
 
 
 class EducationViewSet(SnippetViewSet):
@@ -29,7 +29,7 @@ class EducationViewSet(SnippetViewSet):
     menu_label = "Education"
     list_display = ("title", "institution", "start_year", "end_year", "order")
     search_fields = ("title", "institution", "blurb")
-    ordering = ("order", "-start_year")
+    ordering = ("-start_year", "-start_month", "order")
 
 
 class PublicationViewSet(SnippetViewSet):

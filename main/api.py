@@ -28,7 +28,7 @@ def _img(image, spec_full="width-1200", spec_thumb="fill-600x400"):
     thumb = image.get_rendition(spec_thumb)
     return {
         "url": full.url, "width": full.width, "height": full.height,
-        "thumb": thumb.url, "alt": image.title,
+        "thumb": thumb.url, "alt": image.default_alt_text,
     }
 
 

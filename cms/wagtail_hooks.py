@@ -3,8 +3,10 @@ Admin layout: the Content bundle page, Profile / Site text / Find text as
 top-level menu items, a dashboard of shortcuts, and no menus this site never
 uses (Reports; Workflows are off in settings).
 """
+from django.conf import settings
 from django.urls import path, reverse
 from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
@@ -79,6 +81,8 @@ class ShortcutsPanel(Component):
         ("CV: experience", "wagtailsnippets_main_experience:list"),
         ("CV: skills", "wagtailsnippets_main_skill:list"),
         ("Uses", "wagtailsnippets_main_usescategory:list"),
+        ("View the site ↗", "site"),
+        ("View the CV PDF ↗", "cv"),
     ]
 
     def _url(self, key):
@@ -97,11 +101,22 @@ class ShortcutsPanel(Component):
             return _setting_url("sitetext")
         if key == "find_text":
             return reverse("find_text")
+        if key == "site":
+            return settings.FRONTEND_BASE_URL + "/"
+        if key == "cv":
+            from main.models import SiteContent
+
+            sc = SiteContent.objects.first()
+            return settings.FRONTEND_BASE_URL + "/resume/pdf" if sc and sc.cv_enabled else None
         return reverse(key)
 
     def render_html(self, parent_context=None):
         links = [(label, url) for label, key in self.LINKS if (url := self._url(key))]
-        items = format_html_join("", '<li><a href="{}">{}</a></li>', ((u, l) for l, u in links))
+        items = format_html_join(
+            "", '<li><a href="{}"{}>{}</a></li>',
+            ((u, mark_safe(' target="_blank" rel="noopener"') if u.startswith("http") else "", l)
+             for l, u in links),
+        )
         return format_html(
             '<section class="panel" style="margin-bottom:2em">'
             '<h2 class="w-h2">Edit the site</h2>'
@@ -115,3 +130,23 @@ class ShortcutsPanel(Component):
 @hooks.register("construct_homepage_panels")
 def add_shortcuts_panel(request, panels):
     panels.insert(0, ShortcutsPanel())
+
+
+@hooks.register("insert_global_admin_js")
+def focus_field_from_find_text():
+    """Find text links carry ?focus=<field>: open that field's tab, scroll to
+    it and focus it (the #tab-… hash alone only opens the tab)."""
+    return mark_safe("""<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var name = new URLSearchParams(location.search).get("focus");
+  var el = name && document.getElementById("id_" + name);
+  if (!el) return;
+  var panel = el.closest("[role=tabpanel]");
+  var tab = panel && document.querySelector('[role=tab][href="#' + panel.id + '"]');
+  if (tab) tab.click();
+  setTimeout(function () {
+    el.scrollIntoView({ block: "center" });
+    el.focus({ preventScroll: true });
+  }, 150);
+});
+</script>""")

@@ -130,10 +130,11 @@ class Education(SpanMixin, models.Model):
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "BSc Biology". Falls back to the title.',
     )
-    order = models.PositiveIntegerField(default=0)
+    order = models.PositiveIntegerField(
+        default=0, help_text="Only breaks ties between entries that start in the same month; lower first.")
 
     class Meta:
-        ordering = ["order", "-start_year", "-start_month"]
+        ordering = ["-start_year", "-start_month", "order", "id"]
         verbose_name = "Education"
         verbose_name_plural = "Education entries"
 
@@ -164,10 +165,11 @@ class Experience(SpanMixin, ClusterableModel):
         max_length=40, blank=True,
         help_text='Genome-browser label, e.g. "i3S · polyQ". Falls back to the company.',
     )
-    order = models.PositiveIntegerField(default=0)
+    order = models.PositiveIntegerField(
+        default=0, help_text="Only breaks ties between entries that start in the same month; lower first.")
 
     class Meta:
-        ordering = ["order", "-start_year", "-start_month"]
+        ordering = ["-start_year", "-start_month", "order", "id"]
         verbose_name = "Experience"
         verbose_name_plural = "Experience entries"
 
@@ -222,7 +224,9 @@ class Grant(SpanMixin, models.Model):
     end_month      = _month_field("end")
     description    = models.TextField(blank=True)
     url            = models.URLField(blank=True)
-    orcid_put_code = models.CharField(max_length=50, blank=True, db_index=True)
+    orcid_put_code = models.CharField(
+        "ORCID record id", max_length=50, blank=True, db_index=True,
+        help_text="Set by the ORCID sync; it matches this entry on the next sync.")
     order          = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -248,8 +252,8 @@ class Grant(SpanMixin, models.Model):
             [FieldPanel("description"), FieldPanel("url")],
             heading="Details",
         ),
-        FieldPanel("orcid_put_code"),
         FieldPanel("order"),
+        FieldPanel("orcid_put_code", read_only=True),
     ]
 
 
@@ -564,12 +568,14 @@ class Publication(models.Model):
     )
     venue          = models.CharField(max_length=300, help_text="Journal or conference name.")
     year           = models.PositiveIntegerField()
-    pub_type       = models.CharField(max_length=20, choices=PUB_TYPE_CHOICES, default="journal")
-    doi            = models.CharField(max_length=150, blank=True)
-    url            = models.URLField(blank=True)
+    pub_type       = models.CharField("Type", max_length=20, choices=PUB_TYPE_CHOICES, default="journal")
+    doi            = models.CharField("DOI", max_length=150, blank=True, help_text="e.g. 10.1093/nar/gkab123. Links the title.")
+    url            = models.URLField("URL", blank=True, help_text="Used when there is no DOI.")
     abstract       = models.TextField(blank=True)
-    orcid_put_code = models.CharField(max_length=50, blank=True, db_index=True)
-    citation_count = models.IntegerField(default=0)
+    orcid_put_code = models.CharField(
+        "ORCID record id", max_length=50, blank=True, db_index=True,
+        help_text="Set by the ORCID sync; it matches this entry on the next sync.")
+    citation_count = models.IntegerField(default=0, help_text="Updated by the citation sync.")
     featured       = models.BooleanField(default=False)
     order          = models.PositiveIntegerField(default=0)
 
@@ -613,13 +619,15 @@ class Publication(models.Model):
         MultiFieldPanel(
             [
                 FieldPanel("abstract"),
-                FieldPanel("citation_count"),
                 FieldPanel("featured"),
                 FieldPanel("order"),
             ],
             heading="Details",
         ),
-        FieldPanel("orcid_put_code"),
+        MultiFieldPanel(
+            [FieldPanel("citation_count", read_only=True), FieldPanel("orcid_put_code", read_only=True)],
+            heading="Synced (read-only)",
+        ),
     ]
 
 

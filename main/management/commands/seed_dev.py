@@ -30,7 +30,7 @@ from wagtail.models import Collection, Page, Site
 
 from cms.content_bundle import load_bundle
 from cms.models import (
-    BlogIndexPage, BlogPage, PortfolioIndexPage, PortfolioProjectPage,
+    BlogIndexPage, BlogPage, HomePage, PortfolioIndexPage, PortfolioProjectPage,
 )
 from main.management.commands.seed_demo import seed_real_cv
 from main.models import (
@@ -246,13 +246,32 @@ class Command(BaseCommand):
         return img
 
     # -- structure ------------------------------------------------------
+    def home(self):
+        """The site root is a HomePage, as in production. A fresh database has
+        Wagtail's "Welcome" placeholder there instead: replace it."""
+        site = Site.objects.filter(is_default_site=True).first() or Site.objects.first()
+        if site and isinstance(site.root_page.specific, HomePage):
+            return site.root_page
+        home = HomePage.objects.first()
+        if home is None:
+            home = Page.get_first_root_node().add_child(
+                instance=HomePage(title="Home", slug="home-seed"))
+        if site:
+            old = site.root_page
+            site.root_page = home
+            site.save()
+            # Drop the placeholder only if it is the bare default page.
+            if type(old.specific) is Page and not old.get_children().exists():
+                old.delete()
+        else:
+            Site.objects.create(hostname="localhost", root_page=home, is_default_site=True)
+        return home
+
     def index(self, model, title, slug):
         found = model.objects.first()
         if found:
             return found
-        site = Site.objects.filter(is_default_site=True).first() or Site.objects.first()
-        root = site.root_page if site else Page.get_first_root_node()
-        return root.add_child(instance=model(title=title, slug=slug))
+        return self.home().add_child(instance=model(title=title, slug=slug))
 
     # -- cv + copy ------------------------------------------------------
     def seed_cv(self):

@@ -34,10 +34,10 @@ class BundleTests(TestCase):
         Skill.objects.create(name="PCR", group=SkillGroup.biology(), order=1)
         data = bundle(self.client)
         self.assertEqual(
-            [e["short_label"] for e in data["education"]], ["BSc Biology", "MSc Bioinf"]
+            [e["short_label"] for e in data["education"]], ["MSc Bioinf", "BSc Biology"]  # newest first
         )
         self.assertEqual(
-            [x["short_label"] for x in data["experience"]], ["i3S", "lab"]
+            [x["short_label"] for x in data["experience"]], ["lab", "i3S"]
         )
         self.assertEqual(
             [(s["name"], s["group"]) for s in data["skills"]],
@@ -382,6 +382,14 @@ class SeedDevTests(TestCase):
         with override_settings(MEDIA_ROOT=media):
             call_command("seed_dev", "--force", "--bundle", "/nonexistent.zip",
                          stdout=StringIO())
+
+    def test_the_site_root_is_a_home_page(self):
+        from wagtail.models import Site
+
+        self.seed()
+        root = Site.objects.get(is_default_site=True).root_page.specific
+        self.assertIsInstance(root, HomePage)
+        self.assertEqual(PortfolioIndexPage.objects.get().get_parent().pk, root.pk)
 
     def test_runs_twice_and_fills_the_site(self):
         from cms.models import BlogPage
@@ -743,6 +751,8 @@ class AdminUsabilityTests(TestCase):
         self.assertIn("Edit the site", res)
         self.assertIn(f"/cms/pages/add/cms/blogpage/{self.blog.pk}/", res)
         self.assertIn("Find text", res)
+        self.assertIn("View the site", res)
+        self.assertIn("/resume/pdf", res)
         self.assertIn('"Profile"', res)
         self.assertNotIn('"Reports"', res)
         self.assertNotIn("Wagtail upgrade available", res)
@@ -750,7 +760,7 @@ class AdminUsabilityTests(TestCase):
     def test_find_text_finds_site_text_and_profile(self):
         res = self.client.get("/cms/find-text/", {"q": "git log"}).content.decode()
         self.assertIn("Site text → Writing", res)
-        self.assertIn("#tab-writing", res)
+        self.assertIn("?focus=writing_cmd#tab-writing", res)
         SiteContent.objects.update_or_create(id=SiteContent.load().id, defaults={"location": "Braga, PT"})
         res = self.client.get("/cms/find-text/", {"q": "braga"}).content.decode()
         self.assertIn("Profile", res)
@@ -763,3 +773,37 @@ class AdminUsabilityTests(TestCase):
         self.post.reading_time_minutes = 9
         self.post.save_revision().publish()
         self.assertEqual(self.client.get(url).json()["reading_time_minutes"], 9)
+
+
+class SecondAuditTests(TestCase):
+    """#55, second audit: alt text from the image Description, the CV in date
+    order, the publication sync fields read-only, the seed's site root."""
+
+    def test_alt_text_prefers_the_description(self):
+        from main.api import _img
+        from wagtail.images.tests.utils import get_test_image_file
+        from wagtail.images import get_image_model
+
+        img = get_image_model().objects.create(title="IMG_2041.jpg", file=get_test_image_file())
+        self.assertEqual(_img(img)["alt"], "IMG_2041.jpg")
+        img.description = "Rafael at the bench"
+        img.save()
+        self.assertEqual(_img(img)["alt"], "Rafael at the bench")
+
+    def test_cv_lists_experience_newest_first_whatever_the_order_field(self):
+        from main.cv import _resume_context
+
+        Experience.objects.create(company="Old", role="r", start_year=2019, order=0)
+        Experience.objects.create(company="New", role="r", start_year=2024, order=5)
+        ctx = _resume_context(None)
+        self.assertEqual([x.company for x in ctx["experiences"]], ["New", "Old"])
+
+    def test_publication_sync_fields_are_read_only(self):
+        from django.contrib.auth import get_user_model
+
+        self.client.force_login(get_user_model().objects.create_superuser("p", "p@example.org", "pw"))
+        html = self.client.get("/cms/snippets/main/publication/add/").content.decode()
+        self.assertIn("Synced (read-only)", html)
+        self.assertNotIn('name="orcid_put_code"', html)
+        self.assertNotIn('name="citation_count"', html)
+        self.assertIn("DOI", html)

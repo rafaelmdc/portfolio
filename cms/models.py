@@ -51,7 +51,7 @@ def _image_api_rep(image, alt_override=None):
     return {
         "id": image.id,
         "title": image.title,
-        "alt": alt_override or image.title,
+        "alt": alt_override or image.default_alt_text,
         "url": full.url,
         "width": full.width,
         "height": full.height,
@@ -111,7 +111,8 @@ class PrettyImageBlock(blocks.StructBlock):
     open_in_new = blocks.BooleanBlock(required=False, default=False)
     alt_override = blocks.CharBlock(
         required=False, max_length=160,
-        help_text="Alt text for screen readers. Blank uses the image's own title.",
+        help_text="Alt text for screen readers. Blank uses the image's Description "
+                  "(set in Images), else its title.",
     )
 
     def get_api_representation(self, value, context=None):
@@ -151,7 +152,7 @@ class AlignedParagraphBlock(blocks.StructBlock):
 
     class Meta:
         icon = "doc-full"
-        label = "Paragraph (aligned)"
+        label = "Paragraph"
 
 
 class CalloutBlock(blocks.StructBlock):
@@ -328,6 +329,7 @@ class SectionBlock(blocks.StructBlock):
     class Meta:
         icon = "placeholder"
         label = "Section"
+        label_format = "{title}"
 
 class BodyStream(blocks.StreamBlock):
     """
