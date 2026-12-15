@@ -141,6 +141,47 @@
         }
       },
       {
+        "type": "table",
+        "id": "b-table",
+        "value": {
+          "caption": "Tools the resolver can pick, and why",
+          "columns": [
+            {
+              "heading": "Tool"
+            },
+            {
+              "heading": "Step"
+            },
+            {
+              "heading": "Chosen when"
+            },
+            {
+              "heading": "Notes"
+            }
+          ],
+          "rows": [
+            [
+              "STAR",
+              "align",
+              "<p>Reads are <b>spliced</b></p>",
+              "Needs ~32 GB RAM for a human index; the resolver checks the executor's memory before it picks it."
+            ],
+            [
+              "HISAT2",
+              "align",
+              "<p>Memory is tight</p>",
+              "Smaller index"
+            ],
+            [
+              "featureCounts",
+              "count",
+              "<p>Always</p>",
+              "&lt;fast&gt;"
+            ]
+          ]
+        }
+      },
+      {
         "type": "section",
         "id": "b-anon",
         "value": {

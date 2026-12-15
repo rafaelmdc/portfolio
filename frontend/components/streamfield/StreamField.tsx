@@ -177,6 +177,40 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
         </section>
       );
     }
+    case "table": {
+      // Cells arrive as HTML: rich text already resolved, plain text escaped by the API.
+      const columns = (v.columns as { heading: string }[]) || [];
+      const rows = (v.rows as string[][]) || [];
+      if (!columns.length) return null;
+      const caption = (v.caption as string) || "";
+      return (
+        <figure className="sf-table">
+          <div className="sf-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  {columns.map((c, i) => (
+                    <th key={i} scope="col">
+                      {c.heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={r}>
+                    {columns.map((_, c) => (
+                      <td key={c} className="rich" dangerouslySetInnerHTML={{ __html: row[c] ?? "" }} />
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {caption ? <figcaption className="meta">{caption}</figcaption> : null}
+        </figure>
+      );
+    }
     case "gallery": {
       const images = (v.images as ImageRendition[]) || [];
       return (

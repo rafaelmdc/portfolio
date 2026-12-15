@@ -116,7 +116,7 @@ test('a #hash into a collapsed section opens it', async ({ page }) => {
 test('code block shows its caption as a figure line (not on phones)', async ({ page }, info) => {
   await page.goto('/portfolio/comeni');
   await page.getByRole('button', { name: /The architecture/ }).click();
-  const cap = page.locator('.prose figcaption');
+  const cap = page.locator('#b-arch-code figcaption');
   await expect(cap).toHaveText('Fig. 2 · contracts become edges');
   if (info.project.name === 'phone') await expect(cap).toBeHidden();
   else await expect(cap).toBeVisible();
@@ -324,4 +324,19 @@ test('features show their Lucide icon; an unknown name shows none', async ({ pag
   await expect(items.nth(0).locator('svg.lucide')).toHaveAttribute('aria-hidden', 'true');
   await expect(items.nth(1).locator('svg')).toHaveCount(0);
   await expect(items.nth(1).getByRole('heading', { name: 'Export a pipeline' })).toBeVisible();
+});
+
+test('a table block renders its headers, rows and caption, and scrolls inside its frame', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const table = page.locator('#b-table');
+  await expect(table.locator('thead th')).toHaveText(['Tool', 'Step', 'Chosen when', 'Notes']);
+  await expect(table.locator('thead th').first()).toHaveAttribute('scope', 'col');
+  await expect(table.locator('tbody tr')).toHaveCount(3);
+  await expect(table.locator('tbody tr').first().locator('td b')).toHaveText('spliced');
+  await expect(table.locator('tbody tr').nth(2).locator('td').last()).toHaveText('<fast>');
+  await expect(table.locator('figcaption')).toHaveText('Tools the resolver can pick, and why');
+  // a table's caption says what it lists, so phones keep it (unlike figure captions)
+  await expect(table.locator('figcaption')).toBeVisible();
+  expect(await table.locator('.sf-table-scroll').evaluate((e) => getComputedStyle(e).overflowX)).toBe('auto');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
