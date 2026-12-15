@@ -552,6 +552,7 @@ HELP = {
     "uses_meta_description": "The description search engines and link previews show for the Uses page.",
     "case_cmd": "Placeholder: {slug} is the project's URL name.",
     "case_details": "The label of a collapsed section that has no title or summary.",
+    "case_status_mode": "The coloured mode tag at the left of a project's status bar.",
     "case_status_path": "The status bar at the bottom of a project. Placeholder: {slug} is the project's URL name.",
     "case_clone": "The source button. Placeholder: {slug} is the project's URL name.",
     "writing_highlight": "A phrase inside the title that gets the highlight. Blank for none.",

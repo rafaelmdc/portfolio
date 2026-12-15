@@ -1007,7 +1007,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .sf-table td { text-align: start; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--border); min-width: 9ch; max-width: 46ch; }
 .sf-table tbody tr:first-child td { border-top: 0; }
 .sf-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
-.sf-table td.rich p { margin: 0; text-align: start; font: inherit; }
+.prose .sf-table td.rich, .sf-table td.rich p { margin: 0; text-align: start; font: inherit; }
 .prose .sf-table figcaption { margin-top: 8px; }
 /* An open section: the same frame as a collapsed one, always showing. */
 .sf-section { margin-block: 28px; padding: 22px 26px 26px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 4px; }

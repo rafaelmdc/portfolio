@@ -2,7 +2,7 @@ import { highlight } from "@/lib/highlight";
 import CopyButton from "./CopyButton";
 
 /** A code block, highlighted on the server (Shiki); only the copy button is
-    client code. The terminal style is always on the dark palette. */
+    client code. Token colours follow the site theme in both styles. */
 export default async function CodeBlock({ value }: { value: Record<string, unknown> }) {
   const terminal = value.style === "terminal";
   const code = (value.code as string) || "";

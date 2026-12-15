@@ -393,6 +393,9 @@ test('table columns keep a readable width and the frame scrolls instead', async 
   await page.goto('/portfolio/comeni');
   const firstRow = page.locator('#b-table tbody tr').first();
   expect((await firstRow.boundingBox())!.height).toBeLessThan(140);
+  // cells use the table's 14px type, not the body paragraph's 16px
+  const cell = page.locator('#b-table tbody td').first();
+  expect(await cell.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
 });
 
 test('a long git clone label wraps inside the README pane instead of being clipped', async ({ page }) => {
