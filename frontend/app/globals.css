@@ -989,6 +989,10 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .prose .rich h4 { font: 700 16px/1.35 var(--mono); margin: 1.4em 0 0.4em; color: var(--ink); }
 .prose .rich h3::before { content: "### "; color: var(--primary); font-weight: 500; }
 .prose .rich blockquote { font-size: 18px; }
+/* Highlighted code (Shiki): each token carries a light and a dark colour. */
+.code-body pre.shiki { margin: 0; overflow-x: auto; padding: 16px; background: transparent !important; font: 400 13px/1.6 var(--mono); }
+.code-body pre.shiki span { color: var(--shiki-dark); }
+:root[data-theme="light"] .code-block:not(.code-terminal) pre.shiki span { color: var(--shiki-light); }
 /* An open section: the same frame as a collapsed one, always showing. */
 .sf-section { margin-block: 28px; padding: 22px 26px 26px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
 .sf-section > .sf-section-h { margin: 0 !important; font: 700 24px/1.25 var(--mono) !important; letter-spacing: -0.02em; }

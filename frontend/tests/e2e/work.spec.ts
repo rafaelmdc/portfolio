@@ -303,3 +303,16 @@ test('empty summary columns leave no gap', async ({ page }) => {
   const cols = await trio.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
   expect(cols).toBe(1);
 });
+
+test('code blocks are syntax highlighted, and copy still copies the raw code', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/portfolio/comeni');
+  await page.getByRole('button', { name: /The architecture/ }).click();
+  const code = page.locator('#b-arch-code');
+  await expect(code.locator('pre.shiki span[style*="--shiki-dark"]').first()).toBeAttached();
+  await code.hover();
+  await code.getByRole('button', { name: site.text.code_copy_aria }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'comeni resolve goals/rnaseq-counts.yaml --registry ./registry',
+  );
+});

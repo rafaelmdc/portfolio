@@ -1,29 +1,19 @@
-"use client";
+import { highlight } from "@/lib/highlight";
+import CopyButton from "./CopyButton";
 
-import { useState } from "react";
-import { useText } from "@/components/TextContext";
-
-export default function CodeBlock({ value }: { value: Record<string, unknown> }) {
+/** A code block, highlighted on the server (Shiki); only the copy button is
+    client code. The terminal style is always on the dark palette. */
+export default async function CodeBlock({ value }: { value: Record<string, unknown> }) {
   const terminal = value.style === "terminal";
   const code = (value.code as string) || "";
   const caption = (value.caption as string) || "";
-  const t = useText();
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* clipboard unavailable — ignore */
-    }
-  }
+  const language = (value.language as string) || "text";
+  const html = await highlight(code, language);
 
   const block = (
     <div
-      className={`group relative my-7 overflow-hidden rounded-xl border border-border ${
-        terminal ? "bg-[var(--panel)] text-[var(--panel-ink)]" : "bg-surface"
+      className={`code-block group relative my-7 overflow-hidden rounded-xl border border-border ${
+        terminal ? "code-terminal bg-[var(--panel)] text-[var(--panel-ink)]" : "bg-surface"
       }`}
     >
       {Boolean(value.title || value.language) && (
@@ -32,16 +22,8 @@ export default function CodeBlock({ value }: { value: Record<string, unknown> })
           <span>{value.language as string}</span>
         </div>
       )}
-      <button
-        onClick={copy}
-        aria-label={t.code_copy_aria}
-        className="absolute right-2.5 top-2.5 z-10 rounded-md border border-border bg-bg/70 px-2 py-1 font-mono text-[11px] text-muted opacity-0 backdrop-blur transition hover:border-primary hover:text-ink focus:opacity-100 group-hover:opacity-100"
-      >
-        {copied ? `✓ ${t.code_copied}` : t.code_copy}
-      </button>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-[1.6]">
-        <code>{code}</code>
-      </pre>
+      <CopyButton code={code} />
+      <div className="code-body" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
   if (!caption) return block;
