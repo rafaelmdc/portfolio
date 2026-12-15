@@ -91,6 +91,21 @@ export default function ProjectView({
                   ))}
                 </dl>
               ) : null}
+              {project.github_url || project.external_url ? (
+                // The project's source and live links, beside what it is.
+                <div className="case-cmds">
+                  {project.github_url ? (
+                    <a className="btn" href={project.github_url} target="_blank" rel="noopener noreferrer">
+                      {fill(t.case_clone, { slug })}
+                    </a>
+                  ) : null}
+                  {project.external_url ? (
+                    <a className="btn-ghost" href={project.external_url} target="_blank" rel="noopener noreferrer">
+                      {t.case_live}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
             <figure className="case-pane case-figure">
               <ViewTransition name={`cover-${slug}`}>
@@ -134,23 +149,6 @@ export default function ProjectView({
             <StreamField blocks={project.body} text={t} />
           </article>
         </section>
-      ) : null}
-
-      {project.github_url || project.external_url ? (
-      <section className="wrap case-end">
-        <div className="case-cmds">
-          {project.github_url ? (
-            <a className="btn" href={project.github_url} target="_blank" rel="noopener noreferrer">
-              {fill(t.case_clone, { slug })}
-            </a>
-          ) : null}
-          {project.external_url ? (
-            <a className="btn-ghost" href={project.external_url} target="_blank" rel="noopener noreferrer">
-              {t.case_live}
-            </a>
-          ) : null}
-        </div>
-      </section>
       ) : null}
 
       {related && related.length > 0 ? (

@@ -94,6 +94,15 @@
         }
       },
       {
+        "type": "button",
+        "id": "b-cta2",
+        "value": {
+          "text": "Try the demo",
+          "url": "https://example.org/demo",
+          "variant": "outline"
+        }
+      },
+      {
         "type": "section",
         "id": "b-arch",
         "value": {

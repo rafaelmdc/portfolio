@@ -6,6 +6,7 @@ import Callout from "./Callout";
 import FeatureIcon from "./FeatureIcon";
 import { splitFootnotes } from "@/lib/footnotes";
 import { fill, type SiteText } from "@/lib/text-defaults";
+import { groupButtons, type ButtonRow } from "@/lib/stream";
 
 /** Footnotes of a post: how many notes it has (so `[^n]` markers can link) and
     the screen-reader label of a marker. `seen` is shared by every nested list. */
@@ -21,6 +22,29 @@ function embedSrc(url: string): string | null {
 }
 
 /* ---------- block components ---------- */
+/** One button block as a link with the site's button classes (`.prose a`
+    would otherwise paint the label in the button's own colour). */
+function ButtonLink({ value }: { value: Record<string, unknown> }) {
+  const variant = (value.variant as string) || "primary";
+  const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
+  return (
+    <a href={value.url as string} className={cls}>
+      {value.text as string}
+    </a>
+  );
+}
+
+/** A run of consecutive button blocks, side by side. */
+function Buttons({ row }: { row: ButtonRow }) {
+  return (
+    <div className="sf-btns">
+      {row.items.map((b) => (
+        <ButtonLink key={b.id} value={b.value as Record<string, unknown>} />
+      ))}
+    </div>
+  );
+}
+
 function ImageBlock({ value }: { value: Record<string, unknown> }) {
   const img = value.image as ImageRendition | null;
   if (!img) return null;
@@ -143,19 +167,6 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
       );
     case "code":
       return <CodeBlock value={v} />;
-    case "button": {
-      // The site's own button classes: `.prose a` would otherwise paint the
-      // label in the button's own colour (purple on purple).
-      const variant = (v.variant as string) || "primary";
-      const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
-      return (
-        <p className="sf-btn">
-          <a href={v.url as string} className={cls}>
-            {v.text as string}
-          </a>
-        </p>
-      );
-    }
     case "divider":
       return <hr className="my-9 border-border" />;
     case "features": {
@@ -314,9 +325,9 @@ export default function StreamField({
   if (!blocks?.length) return null;
   return (
     <>
-      {blocks.map((b) => (
+      {groupButtons(blocks).map((b) => (
         <div key={b.id} id={b.id}>
-          {block(b, text, notes, nested)}
+          {b.type === "buttons" ? <Buttons row={b as ButtonRow} /> : block(b as StreamBlock, text, notes, nested)}
         </div>
       ))}
     </>

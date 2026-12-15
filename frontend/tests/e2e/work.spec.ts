@@ -161,7 +161,7 @@ test('case study body and links align with the summary', async ({ page }) => {
   const summary = page.locator('.case-facts');
   await expect(summary).toBeVisible();
   const bounds = (await summary.boundingBox())!;
-  for (const selector of ['.case-body', '.case-end']) {
+  for (const selector of ['.case-body']) {
     const section = page.locator(selector);
     await expect(section).toBeVisible();
     const box = (await section.boundingBox())!;
@@ -339,4 +339,27 @@ test('a table block renders its headers, rows and caption, and scrolls inside it
   await expect(table.locator('figcaption')).toBeVisible();
   expect(await table.locator('.sf-table-scroll').evaluate((e) => getComputedStyle(e).overflowX)).toBe('auto');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('consecutive buttons share one row (wrapping on phones)', async ({ page }, info) => {
+  await page.goto('/portfolio/comeni');
+  const row = page.locator('.sf-btns');
+  await expect(row).toHaveCount(1);
+  const a = (await row.getByRole('link', { name: 'Read the design notes' }).boundingBox())!;
+  const b = (await row.getByRole('link', { name: 'Try the demo' }).boundingBox())!;
+  if (info.project.name === 'phone') {
+    expect(b.y).toBeGreaterThan(a.y);
+  } else {
+    expect(b.y).toBeCloseTo(a.y);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+  }
+});
+
+test('git clone sits in the README pane, not at the end of the page', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const clone = page.locator('.case-intro').getByRole('link', { name: 'git clone comeni' });
+  await expect(clone).toHaveAttribute('href', 'https://github.com/example/comeni');
+  await expect(page.locator('.case-end')).toHaveCount(0);
+  await page.goto('/portfolio/cladewright');
+  await expect(page.getByRole('link', { name: /git clone/ })).toHaveCount(0);
 });
