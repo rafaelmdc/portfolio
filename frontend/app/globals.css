@@ -958,7 +958,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .case-facts { padding-block: 40px 20px; }
 /* problem → built → result as a three-stage pipeline. `.home .card` sets
    flex-column, so the grid needs the same specificity plus one. */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.trio { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-block: 1px solid var(--border); }
 .trio-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 22px 28px 24px; }
 .trio-col:first-child { padding-left: 0; }
 .trio-col:last-child { padding-right: 0; }
@@ -974,6 +974,27 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .prose { color: var(--soft); }
 .prose p, .prose .rich { font: 400 16px/1.8 var(--mono); color: var(--soft); }
 .prose .rich p { margin-block: 0 1.1em; }
+/* Body text is justified, like a printed page; hyphenation keeps the
+   monospace word gaps even. Short labels (captions, cards, tables) stay ragged. */
+.prose .rich p, .prose .rich li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose .callout-body .rich p, .prose .project-feature-grid p { text-align: start; hyphens: manual; }
+/* Everything the paragraph editor can produce */
+.rich strong, .rich b { font-weight: 700; color: var(--ink); }
+.rich em, .rich i { font-style: italic; }
+.rich s, .rich del { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.75; }
+.rich sup, .rich sub { font-size: 0.72em; line-height: 0; }
+.rich code { font: 500 0.9em var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--border); padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+.rich hr { border: 0; border-top: 1px dashed var(--border); margin: 1.8em 0; }
+.prose .rich h3 { font: 700 20px/1.3 var(--mono); margin: 1.6em 0 0.5em; }
+.prose .rich h4 { font: 700 16px/1.35 var(--mono); margin: 1.4em 0 0.4em; color: var(--ink); }
+.prose .rich h3::before { content: "### "; color: var(--primary); font-weight: 500; }
+.prose .rich blockquote { font-size: 18px; }
+/* An open section: the same frame as a collapsed one, always showing. */
+.sf-section { margin-block: 28px; padding: 22px 26px 26px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.sf-section > .sf-section-h { margin: 0 !important; font: 700 24px/1.25 var(--mono) !important; letter-spacing: -0.02em; }
+.sf-section > .sf-section-h::before { content: none !important; }
+.sf-section > .sf-section-s { margin: 0 0 10px; }
+@media (max-width: 720px) { .sf-section { padding: 16px 18px 20px; } .sf-section > .sf-section-h { font-size: 19px !important; } }
 .prose h2:not(.tech-h) { font: 700 clamp(24px, 2.8vw, 34px)/1.1 var(--mono); letter-spacing: -0.03em; color: var(--ink); margin: 1.4em 0 0.5em; }
 .prose h2:not(.tech-h)::before { content: "## "; color: var(--primary); font-weight: 500; }
 .prose h3, .prose h4 { font-family: var(--mono); color: var(--ink); letter-spacing: -0.02em; }

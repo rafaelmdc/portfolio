@@ -262,9 +262,8 @@ test('phones hide case-study captions only, not a blog post caption', async ({ p
 
 test('a collapsed section without title or summary still has an accessible name', async ({ page }) => {
   await page.goto('/portfolio/comeni');
-  const toggle = page
-    .getByRole('button', { name: new RegExp(site.text.case_show) })
-    .filter({ hasNotText: 'The architecture' });
+  // its name is the fallback label (case_details), not the Show/Hide toggle text
+  const toggle = page.getByRole('button', { name: site.text.case_details, exact: true });
   await expect(toggle).toHaveCount(1);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
@@ -280,4 +279,27 @@ test('a Button block in a case study is readable: label colour differs from its 
     return { color: cs.color, bg: cs.backgroundColor };
   });
   expect(color).not.toBe(bg);
+});
+
+test('an open section is framed like a collapsed one', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const open = page.locator('#b-status .sf-section');
+  await expect(open).toBeVisible();
+  await expect(open.getByRole('heading', { name: 'Current status' })).toBeVisible();
+  expect(await open.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('1px');
+});
+
+test('a collapsed section without a title is labelled', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const toggle = page.locator('#b-anon').getByRole('button');
+  await expect(toggle).toContainText(site.text.case_details);
+});
+
+test('empty summary columns leave no gap', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const trio = page.locator('.case-facts .trio');
+  await expect(trio).toHaveAttribute('data-cols', '1');
+  await expect(trio.locator('.trio-col')).toHaveCount(1);
+  const cols = await trio.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+  expect(cols).toBe(1);
 });

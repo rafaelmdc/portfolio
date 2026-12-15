@@ -45,7 +45,13 @@ export default function ProjectView({
       [t.case_result, project.result_metric ?? "", false],
     ] as [string, string, boolean][]
   ).filter(([, v]) => v);
-  const facts = project.problem || project.approach || project.outcome;
+  const facts: [string, string][] = (
+    [
+      [t.case_problem, project.problem],
+      [t.case_built, project.approach],
+      [t.case_outcome, project.outcome],
+    ] as [string, string][]
+  ).filter(([, html]) => html);
 
   return (
     <main className="home case">
@@ -111,12 +117,13 @@ export default function ProjectView({
         </div>
       </section>
 
-      {facts ? (
+      {facts.length ? (
         <section className="wrap case-facts">
-          <div className="trio">
-            <Fact label={t.case_problem} html={project.problem} />
-            <Fact label={t.case_built} html={project.approach} />
-            <Fact label={t.case_outcome} html={project.outcome} />
+          {/* Only the columns that have text, so an empty one leaves no gap. */}
+          <div className="trio" data-cols={facts.length} style={{ "--cols": facts.length } as React.CSSProperties}>
+            {facts.map(([label, html]) => (
+              <Fact key={label} label={label} html={html} />
+            ))}
           </div>
         </section>
       ) : null}

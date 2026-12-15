@@ -270,3 +270,31 @@ test('a [^n] marker in a callout is linked too,', async ({ page }) => {
   await expect(page.locator('.callout a.fnref[href="#fn-1"]')).toHaveCount(1);
   expect(await page.locator('[id="ref-1"]').count()).toBe(1);
 });
+
+test('body paragraphs are justified and hyphenated', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const p = page.locator('#blog-p4 .rich p').first();
+  expect(await p.evaluate((e) => getComputedStyle(e).textAlign)).toBe('justify');
+  expect(await p.evaluate((e) => getComputedStyle(e).hyphens)).toBe('auto');
+});
+
+test('rich-text marks are styled: bold, inline code, strikethrough, rule, sub-heading', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const body = page.locator('#blog-p5');
+  const style = (sel: string, prop: string) =>
+    body.locator(sel).first().evaluate((e, k) => getComputedStyle(e).getPropertyValue(k), prop);
+  const h2Color = await page.locator('.prose h2[id]').first().evaluate((e) => getComputedStyle(e).color);
+  expect(Number(await style('b', 'font-weight'))).toBeGreaterThanOrEqual(700);
+  expect(await style('b', 'color')).toBe(h2Color);
+  expect(await style('code', 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+  expect(await style('s', 'text-decoration-line')).toContain('line-through');
+  expect(await style('hr', 'border-top-style')).not.toBe('none');
+  expect((await body.locator('hr').boundingBox())!.width).toBeGreaterThan(100);
+  expect(Number.parseFloat(await style('h3', 'font-size'))).toBeGreaterThan(17);
+});
+
+test('a pull quote draws a single border', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const fig = page.locator('#blog-quote figure');
+  expect(await fig.evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
+});

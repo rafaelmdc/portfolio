@@ -94,8 +94,8 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
       const text = typeof b.value === "string" ? b.value : (v.text as string);
       const by = typeof b.value === "string" ? "" : ((v.attribution as string) || "");
       return (
-        <figure className="my-7 border-l-[3px] border-peach pl-5">
-          <blockquote className="font-display text-[22px] italic leading-[1.4]">{text}</blockquote>
+        <figure className="my-7">
+          <blockquote>{text}</blockquote>
           {by ? <figcaption className="mt-2 font-mono text-[12px] text-muted">— {by}</figcaption> : null}
         </figure>
       );
@@ -203,11 +203,11 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
         );
       }
       return (
-        <div className="my-6">
-          {title ? <h2 className="t-section mb-2">{title}</h2> : null}
-          {summary ? <p className="t-small mb-3">{summary}</p> : null}
+        <section className="sf-section" aria-label={title || undefined}>
+          {title ? <h2 className="sf-section-h">{title}</h2> : null}
+          {summary ? <p className="t-small sf-section-s">{summary}</p> : null}
           <StreamField blocks={inner} text={t} notes={notes} nested />
-        </div>
+        </section>
       );
     }
     case "pdfs": {
