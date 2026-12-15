@@ -66,11 +66,13 @@
           "items": [
             {
               "title": "Inspect decisions",
-              "description": "Open the saved decision history."
+              "description": "Open the saved decision history.",
+              "icon": "git-branch"
             },
             {
               "title": "Export a pipeline",
-              "description": "Download Nextflow source."
+              "description": "Download Nextflow source.",
+              "icon": "nope"
             }
           ]
         }

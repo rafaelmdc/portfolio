@@ -3,6 +3,7 @@ import { mediaUrl } from "@/lib/api";
 import CodeBlock from "./CodeBlock";
 import Technical from "./Technical";
 import Callout from "./Callout";
+import FeatureIcon from "./FeatureIcon";
 import { splitFootnotes } from "@/lib/footnotes";
 import { fill, type SiteText } from "@/lib/text-defaults";
 
@@ -158,7 +159,7 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
     case "divider":
       return <hr className="my-9 border-border" />;
     case "features": {
-      const items = (v.items as { title: string; description: string }[]) || [];
+      const items = (v.items as { title: string; description: string; icon?: string }[]) || [];
       if (!items.length) return null;
       const headingId = `h-${b.id}`;
       return (
@@ -167,6 +168,7 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
           <ul className="project-feature-grid" role="list">
             {items.map((item, index) => (
               <li key={index}>
+                <FeatureIcon name={item.icon} />
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
               </li>

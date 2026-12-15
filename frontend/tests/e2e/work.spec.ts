@@ -316,3 +316,12 @@ test('code blocks are syntax highlighted, and copy still copies the raw code', a
     'comeni resolve goals/rnaseq-counts.yaml --registry ./registry',
   );
 });
+
+test('features show their Lucide icon; an unknown name shows none', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const items = page.locator('.project-feature-grid li');
+  await expect(items.nth(0).locator('svg.lucide')).toHaveCount(1);
+  await expect(items.nth(0).locator('svg.lucide')).toHaveAttribute('aria-hidden', 'true');
+  await expect(items.nth(1).locator('svg')).toHaveCount(0);
+  await expect(items.nth(1).getByRole('heading', { name: 'Export a pipeline' })).toBeVisible();
+});
