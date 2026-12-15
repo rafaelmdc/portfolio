@@ -394,3 +394,29 @@ test('table columns keep a readable width and the frame scrolls instead', async 
   const firstRow = page.locator('#b-table tbody tr').first();
   expect((await firstRow.boundingBox())!.height).toBeLessThan(140);
 });
+
+test('a long git clone label wraps inside the README pane instead of being clipped', async ({ page }) => {
+  await page.goto('/portfolio/neuroplasticity-and-learning-in-the-age-of-ai');
+  const clone = page.locator('.case-intro').getByRole('link', { name: /git clone/ });
+  await expect(clone).toBeVisible();
+  const [link, pane] = await Promise.all([clone.boundingBox(), page.locator('.case-intro').boundingBox()]);
+  expect(link!.x + link!.width).toBeLessThanOrEqual(pane!.x + pane!.width + 0.5);
+  expect(await clone.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+test('summary columns keep their stage colour when an earlier one is empty', async ({ page }) => {
+  await page.goto('/portfolio/allerbiome');
+  const labels = page.locator('.case-facts .trio-label');
+  await expect(labels).toHaveText([site.text.case_built, site.text.case_outcome].map((s: string) => new RegExp(s, 'i')));
+  const colourOf = (v: string) =>
+    page.evaluate((name) => {
+      const probe = document.createElement('span');
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    }, v);
+  expect(await labels.nth(0).evaluate((e) => getComputedStyle(e).color)).toBe(await colourOf('--nA'));
+  expect(await labels.nth(1).evaluate((e) => getComputedStyle(e).color)).toBe(await colourOf('--nG'));
+});

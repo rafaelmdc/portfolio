@@ -11,11 +11,22 @@ const get = () =>
     `--shiki-light` / `--shiki-dark` colours (CSS picks one per theme). A
     language Shiki was not loaded with, or "text", is rendered as plain text. */
 export async function highlight(code: string, lang: string): Promise<string> {
-  const h = await get();
   const known = (LANGS as readonly string[]).includes(lang);
-  return h.codeToHtml(code, {
-    lang: known ? lang : "text",
-    themes: { light: "github-light", dark: "github-dark-dimmed" },
-    defaultColor: false,
-  });
+  try {
+    const h = await get();
+    return h.codeToHtml(code, {
+      lang: known ? lang : "text",
+      themes: { light: "github-light", dark: "github-dark-dimmed" },
+      defaultColor: false,
+    });
+  } catch (err) {
+    // A failed start must not stay cached (every page with code would fail
+    // until a restart): forget it, and serve the code uncoloured this time.
+    highlighter = null;
+    console.error("highlight: falling back to plain code", err);
+    return `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`;
+  }
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

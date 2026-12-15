@@ -531,9 +531,9 @@
     "tech_list": [
       "evidence synthesis"
     ],
-    "problem": "<p>Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.</p>",
-    "approach": "",
-    "outcome": "",
+    "problem": "",
+    "approach": "<p>A shared allergy cohort index.</p>",
+    "outcome": "<p>Two papers.</p>",
     "external_url": "",
     "github_url": "",
     "body": [],
@@ -578,7 +578,7 @@
     "approach": "",
     "outcome": "",
     "external_url": "",
-    "github_url": "",
+    "github_url": "https://github.com/example/neuroplasticity-and-learning-in-the-age-of-ai",
     "body": [],
     "kind": "Essay",
     "category": "Outreach",

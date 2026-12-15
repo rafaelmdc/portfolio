@@ -10,10 +10,10 @@ import PageBar from "@/components/term/PageBar";
 import Typed from "@/components/term/Typed";
 import CoverVideo from "@/components/work/CoverVideo";
 
-function Fact({ label, html }: { label: string; html: string }) {
+function Fact({ label, html, stage }: { label: string; html: string; stage: string }) {
   if (!html) return null;
   return (
-    <div className="trio-col">
+    <div className="trio-col" style={{ "--stage": `var(${stage})` } as React.CSSProperties}>
       <span className="meta trio-label">{label}</span>
       <div className="rich" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
@@ -46,12 +46,13 @@ export default function ProjectView({
       [t.case_result, project.result_metric ?? "", false],
     ] as [string, string, boolean][]
   ).filter(([, v]) => v);
-  const facts: [string, string][] = (
+  // Each fact keeps its own pipeline-stage colour, whichever columns are shown.
+  const facts: [string, string, string][] = (
     [
-      [t.case_problem, project.problem],
-      [t.case_built, project.approach],
-      [t.case_outcome, project.outcome],
-    ] as [string, string][]
+      [t.case_problem, project.problem, "--nC"],
+      [t.case_built, project.approach, "--nA"],
+      [t.case_outcome, project.outcome, "--nG"],
+    ] as [string, string, string][]
   ).filter(([, html]) => html);
 
   return (
@@ -137,8 +138,8 @@ export default function ProjectView({
         <section className="wrap case-facts">
           {/* Only the columns that have text, so an empty one leaves no gap. */}
           <div className="trio" data-cols={facts.length} style={{ "--cols": facts.length } as React.CSSProperties}>
-            {facts.map(([label, html]) => (
-              <Fact key={label} label={label} html={html} />
+            {facts.map(([label, html, stage]) => (
+              <Fact key={label} label={label} html={html} stage={stage} />
             ))}
           </div>
         </section>

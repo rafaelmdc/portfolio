@@ -971,9 +971,6 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .trio-col:first-child { padding-left: 0; }
 .trio-col:last-child { padding-right: 0; }
 .trio-col + .trio-col { border-left: 1px solid var(--border); }
-.trio-col:nth-child(1) { --stage: var(--nC); }
-.trio-col:nth-child(2) { --stage: var(--nA); }
-.trio-col:nth-child(3) { --stage: var(--nG); }
 .trio-label { color: var(--stage); font-size: 13px; text-transform: lowercase; }
 .trio-col:not(:last-child) .trio-label::after { content: " →"; }
 .trio .rich { font-size: 15.5px; line-height: 1.7; color: var(--soft); }
@@ -1060,7 +1057,9 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .tech-body { padding: 0 26px 26px; display: flex; flex-direction: column; gap: 16px; }
 .tech-body[hidden] { display: none; }
 
-.case-cmds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.case-cmds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; min-width: 0; }
+/* a long slug wraps inside the pane rather than being clipped by it */
+.case-cmds a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; min-height: 44px; height: auto; padding-block: 10px; line-height: 1.35; }
 .related { padding-block: 56px; }
 .related-label { margin-bottom: 18px; }
 .related-title { padding: 14px 18px; font: 700 20px/1.25 var(--mono); letter-spacing: -0.02em; margin: 0; }
