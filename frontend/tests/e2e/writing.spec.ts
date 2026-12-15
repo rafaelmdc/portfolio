@@ -271,10 +271,11 @@ test('a [^n] marker in a callout is linked too,', async ({ page }) => {
   expect(await page.locator('[id="ref-1"]').count()).toBe(1);
 });
 
-test('body paragraphs are justified and hyphenated', async ({ page }) => {
+test('body paragraphs are justified and hyphenated (ragged on phones, where lines are too short)', async ({ page }, info) => {
   await page.goto(`/blog/${FIRST}`);
   const p = page.locator('#blog-p4 .rich p').first();
-  expect(await p.evaluate((e) => getComputedStyle(e).textAlign)).toBe('justify');
+  const align = await p.evaluate((e) => getComputedStyle(e).textAlign);
+  expect(align).toBe(info.project.name === 'phone' ? 'start' : 'justify');
   expect(await p.evaluate((e) => getComputedStyle(e).hyphens)).toBe('auto');
 });
 

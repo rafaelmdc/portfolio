@@ -986,6 +986,8 @@ a.card:hover .prev.readme::after { opacity: 1; }
    monospace word gaps even. Short labels (captions, cards, tables) stay ragged. */
 .prose .rich p, .prose .rich li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .prose .callout-body .rich p, .prose .project-feature-grid p { text-align: start; hyphens: manual; }
+/* Phone lines hold ~35 monospace characters: too few to justify without rivers. */
+@media (max-width: 720px) { .prose .rich p, .prose .rich li { text-align: start; } }
 /* Everything the paragraph editor can produce */
 .rich strong, .rich b { font-weight: 700; color: var(--ink); }
 .rich em, .rich i { font-style: italic; }
@@ -1000,12 +1002,12 @@ a.card:hover .prev.readme::after { opacity: 1; }
 /* Highlighted code (Shiki): each token carries a light and a dark colour. */
 .code-body pre.shiki { margin: 0; overflow-x: auto; padding: 16px; background: transparent !important; font: 400 13px/1.6 var(--mono); }
 .code-body pre.shiki span { color: var(--shiki-dark); }
-:root[data-theme="light"] .code-block:not(.code-terminal) pre.shiki span { color: var(--shiki-light); }
+:root[data-theme="light"] .code-body pre.shiki span { color: var(--shiki-light); }
 /* Table block: framed, scrolls sideways inside its frame on narrow screens. */
 .sf-table-scroll { overflow-x: auto; border: 1px solid var(--border); background: var(--surface); }
-.sf-table table { width: 100%; border-collapse: collapse; font: 400 14px/1.6 var(--mono); color: var(--soft); }
+.sf-table table { width: max-content; min-width: 100%; border-collapse: collapse; font: 400 14px/1.6 var(--mono); color: var(--soft); }
 .sf-table th { text-align: start; font: 600 13px var(--mono); color: var(--ink); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); border-bottom: 1px solid var(--border); padding: 10px 14px; white-space: nowrap; }
-.sf-table td { text-align: start; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--border); min-width: 9ch; }
+.sf-table td { text-align: start; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--border); min-width: 9ch; max-width: 46ch; }
 .sf-table tbody tr:first-child td { border-top: 0; }
 .sf-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
 .sf-table td.rich p { margin: 0; text-align: start; font: inherit; }

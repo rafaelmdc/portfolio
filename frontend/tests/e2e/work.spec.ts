@@ -372,3 +372,25 @@ test('a project has the read status line with its path', async ({ page }, info) 
   await expect(bar.locator('.pb-path')).toHaveText(site.text.case_status_path.replace('{slug}', 'comeni'));
   await expect(bar.locator('.pb-mode')).toHaveText(site.text.case_status_mode);
 });
+
+test('terminal code is readable in the light theme: tokens follow the theme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/portfolio/comeni');
+  await page.getByRole('button', { name: /The architecture/ }).click();
+  const token = page.locator('#b-arch-code pre.shiki span[style*="--shiki-light"]').first();
+  const [color, want] = await token.evaluate((e) => {
+    const probe = document.createElement('span');
+    probe.style.color = getComputedStyle(e).getPropertyValue('--shiki-light');
+    document.body.append(probe);
+    const w = getComputedStyle(probe).color;
+    probe.remove();
+    return [getComputedStyle(e).color, w];
+  });
+  expect(color).toBe(want);
+});
+
+test('table columns keep a readable width and the frame scrolls instead', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const firstRow = page.locator('#b-table tbody tr').first();
+  expect((await firstRow.boundingBox())!.height).toBeLessThan(140);
+});
