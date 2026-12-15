@@ -13,6 +13,8 @@ export default function Technical({ id, title, summary, children }: { id?: strin
   const root = useRef<HTMLDivElement>(null);
   const target = useRef<string | null>(null);
   const body = useId();
+  // With neither a title nor a summary the card would be a bare button.
+  const label = title || (summary ? "" : t.case_details);
 
   useEffect(() => {
     const reveal = () => {
@@ -40,11 +42,11 @@ export default function Technical({ id, title, summary, children }: { id?: strin
       <h2 className="tech-h">
         <button type="button" className="tech-btn" aria-expanded={open} aria-controls={body} onClick={() => setOpen((o) => !o)}>
           <span className="tech-t">
-            {title ? <span className="tech-title">{title}</span> : null}
+            {label ? <span className="tech-title">{label}</span> : null}
             {summary ? <span className="t-small">{summary}</span> : null}
           </span>
           {/* The label is the button's name only when there is no title or summary. */}
-          <span className="btn-ghost" aria-hidden={title || summary ? true : undefined}>
+          <span className="btn-ghost" aria-hidden={label || summary ? true : undefined}>
             {open ? t.case_hide : t.case_show} {open ? "▴" : "▾"}
           </span>
         </button>

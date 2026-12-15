@@ -3,8 +3,10 @@ import { mediaUrl } from "@/lib/api";
 import CodeBlock from "./CodeBlock";
 import Technical from "./Technical";
 import Callout from "./Callout";
+import FeatureIcon from "./FeatureIcon";
 import { splitFootnotes } from "@/lib/footnotes";
 import { fill, type SiteText } from "@/lib/text-defaults";
+import { groupButtons, type ButtonRow } from "@/lib/stream";
 
 /** Footnotes of a post: how many notes it has (so `[^n]` markers can link) and
     the screen-reader label of a marker. `seen` is shared by every nested list. */
@@ -20,6 +22,29 @@ function embedSrc(url: string): string | null {
 }
 
 /* ---------- block components ---------- */
+/** One button block as a link with the site's button classes (`.prose a`
+    would otherwise paint the label in the button's own colour). */
+function ButtonLink({ value }: { value: Record<string, unknown> }) {
+  const variant = (value.variant as string) || "primary";
+  const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
+  return (
+    <a href={value.url as string} className={cls}>
+      {value.text as string}
+    </a>
+  );
+}
+
+/** A run of consecutive button blocks, side by side. */
+function Buttons({ row }: { row: ButtonRow }) {
+  return (
+    <div className="sf-btns">
+      {row.items.map((b) => (
+        <ButtonLink key={b.id} value={b.value as Record<string, unknown>} />
+      ))}
+    </div>
+  );
+}
+
 function ImageBlock({ value }: { value: Record<string, unknown> }) {
   const img = value.image as ImageRendition | null;
   if (!img) return null;
@@ -94,8 +119,8 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
       const text = typeof b.value === "string" ? b.value : (v.text as string);
       const by = typeof b.value === "string" ? "" : ((v.attribution as string) || "");
       return (
-        <figure className="my-7 border-l-[3px] border-peach pl-5">
-          <blockquote className="font-display text-[22px] italic leading-[1.4]">{text}</blockquote>
+        <figure className="my-7">
+          <blockquote>{text}</blockquote>
           {by ? <figcaption className="mt-2 font-mono text-[12px] text-muted">— {by}</figcaption> : null}
         </figure>
       );
@@ -142,23 +167,10 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
       );
     case "code":
       return <CodeBlock value={v} />;
-    case "button": {
-      // The site's own button classes: `.prose a` would otherwise paint the
-      // label in the button's own colour (purple on purple).
-      const variant = (v.variant as string) || "primary";
-      const cls = variant === "link" ? "sf-btn-link" : variant === "outline" ? "btn-ghost" : "btn";
-      return (
-        <p className="sf-btn">
-          <a href={v.url as string} className={cls}>
-            {v.text as string}
-          </a>
-        </p>
-      );
-    }
     case "divider":
       return <hr className="my-9 border-border" />;
     case "features": {
-      const items = (v.items as { title: string; description: string }[]) || [];
+      const items = (v.items as { title: string; description: string; icon?: string }[]) || [];
       if (!items.length) return null;
       const headingId = `h-${b.id}`;
       return (
@@ -167,12 +179,47 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
           <ul className="project-feature-grid" role="list">
             {items.map((item, index) => (
               <li key={index}>
+                <FeatureIcon name={item.icon} />
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
               </li>
             ))}
           </ul>
         </section>
+      );
+    }
+    case "table": {
+      // Cells arrive as HTML: rich text already resolved, plain text escaped by the API.
+      const columns = (v.columns as { heading: string }[]) || [];
+      const rows = (v.rows as string[][]) || [];
+      if (!columns.length) return null;
+      const caption = (v.caption as string) || "";
+      return (
+        <figure className="sf-table">
+          <div className="sf-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  {columns.map((c, i) => (
+                    <th key={i} scope="col">
+                      {c.heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={r}>
+                    {columns.map((_, c) => (
+                      <td key={c} className="rich" dangerouslySetInnerHTML={{ __html: row[c] ?? "" }} />
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {caption ? <figcaption className="meta">{caption}</figcaption> : null}
+        </figure>
       );
     }
     case "gallery": {
@@ -203,11 +250,11 @@ function block(b: StreamBlock, t: SiteText, notes?: Footnotes, nested = false): 
         );
       }
       return (
-        <div className="my-6">
-          {title ? <h2 className="t-section mb-2">{title}</h2> : null}
-          {summary ? <p className="t-small mb-3">{summary}</p> : null}
+        <section className="sf-section" aria-label={title || undefined}>
+          {title ? <h2 className="sf-section-h">{title}</h2> : null}
+          {summary ? <p className="t-small sf-section-s">{summary}</p> : null}
           <StreamField blocks={inner} text={t} notes={notes} nested />
-        </div>
+        </section>
       );
     }
     case "pdfs": {
@@ -278,9 +325,9 @@ export default function StreamField({
   if (!blocks?.length) return null;
   return (
     <>
-      {blocks.map((b) => (
+      {groupButtons(blocks).map((b) => (
         <div key={b.id} id={b.id}>
-          {block(b, text, notes, nested)}
+          {b.type === "buttons" ? <Buttons row={b as ButtonRow} /> : block(b as StreamBlock, text, notes, nested)}
         </div>
       ))}
     </>

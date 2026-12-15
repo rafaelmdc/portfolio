@@ -524,7 +524,10 @@ html[data-intro] .typed .hl {
 
 .minimap { position: sticky; top: 64px; align-self: start; width: 92px; padding: 8px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
 .minimap .meta { font: 500 10.5px var(--font-mono), monospace; color: var(--muted); margin-bottom: 4px; }
-.mm-bars { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.mm-bars { position: relative; display: flex; flex-direction: column; gap: 3px; cursor: pointer; touch-action: none; user-select: none; }
+.minimap .vp { cursor: grab; transition: background-color 0.15s ease; }
+.minimap .vp:hover { background: color-mix(in srgb, var(--primary) 26%, transparent); }
+.mm-bars:active .vp { cursor: grabbing; }
 .minimap i { display: block; height: 3px; background: var(--border); }
 .minimap i.h { background: var(--primary); height: 4px; margin-top: 5px; }
 .minimap i.f { height: 18px; background: var(--sky); }
@@ -544,6 +547,8 @@ html[data-intro] .typed .hl {
 .pagebar .pb-meta { color: var(--panel-muted); }
 .pagebar .pb-pct { background: var(--primary); color: var(--panel-deep); font-weight: 700; min-width: 64px; justify-content: center; }
 @keyframes railaway { to { opacity: 0; } }
+/* the status line drops below the screen edge as the footer arrives, and rises back on the way up */
+@keyframes barslide { to { transform: translateY(100%); opacity: 0; visibility: hidden; } }
 /* DNA strands drifting along the window edges (board v2.17-v2.18). The fade range
    is clamped (max()) so a page too short to scroll keeps its strands. Fixed, so
    the container sits outside .site; steps aside for the footer; still under
@@ -559,7 +564,7 @@ html[data-intro] .typed .hl {
   .rails .rail-r { animation: strand-up 90s linear infinite, railaway linear forwards; animation-timeline: auto, scroll(root); animation-range: normal, max(0px, calc(100% - 520px)) max(140px, calc(100% - 380px)); }
 }
 @supports (animation-timeline: scroll()) {
-  .pagebar { animation: railaway linear forwards; animation-timeline: scroll(root); animation-range: calc(100% - 520px) calc(100% - 380px); }
+  .pagebar { animation: barslide linear forwards; animation-timeline: scroll(root); animation-range: calc(100% - 520px) calc(100% - 380px); }
 }
 
 /* ASCII-first image: the art shows, the real image cross-fades over it. */
@@ -660,9 +665,12 @@ html[data-js]:not([data-stalled]) .ascii-img:is([data-state="idle"], [data-state
   display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border-radius: 0;
   font: 600 14px var(--mono); letter-spacing: 0; text-decoration: none !important; white-space: nowrap;
 }
+.btn, .btn-ghost { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
 .btn { background: var(--primary); border: 1px solid var(--primary); color: var(--on-primary) !important; }
+.btn:hover { background: color-mix(in srgb, var(--primary) 86%, var(--ink)); transform: translateY(-1px); box-shadow: 0 3px 0 color-mix(in srgb, var(--primary) 35%, transparent); }
+.btn:active, .btn-ghost:active { transform: translateY(0); box-shadow: none; }
 .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--ink) !important; }
-.btn-ghost:hover { border-color: var(--primary); color: var(--primary) !important; }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary) !important; background: color-mix(in srgb, var(--primary) 9%, transparent); }
 .btn::before, .btn-ghost::before { content: "["; opacity: 0.7; display: inline-block; transition: transform 0.2s ease; }
 .btn::after, .btn-ghost::after { content: "]"; opacity: 0.7; display: inline-block; transition: transform 0.2s ease; }
 .btn:hover::before, .btn-ghost:hover::before { transform: translateX(-4px); }
@@ -958,14 +966,11 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .case-facts { padding-block: 40px 20px; }
 /* problem → built → result as a three-stage pipeline. `.home .card` sets
    flex-column, so the grid needs the same specificity plus one. */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.trio { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-block: 1px solid var(--border); }
 .trio-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 22px 28px 24px; }
 .trio-col:first-child { padding-left: 0; }
 .trio-col:last-child { padding-right: 0; }
 .trio-col + .trio-col { border-left: 1px solid var(--border); }
-.trio-col:nth-child(1) { --stage: var(--nC); }
-.trio-col:nth-child(2) { --stage: var(--nA); }
-.trio-col:nth-child(3) { --stage: var(--nG); }
 .trio-label { color: var(--stage); font-size: 13px; text-transform: lowercase; }
 .trio-col:not(:last-child) .trio-label::after { content: " →"; }
 .trio .rich { font-size: 15.5px; line-height: 1.7; color: var(--soft); }
@@ -974,12 +979,48 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .prose { color: var(--soft); }
 .prose p, .prose .rich { font: 400 16px/1.8 var(--mono); color: var(--soft); }
 .prose .rich p { margin-block: 0 1.1em; }
+/* Body text is justified, like a printed page; hyphenation keeps the
+   monospace word gaps even. Short labels (captions, cards, tables) stay ragged. */
+.prose .rich p, .prose .rich li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.prose .callout-body .rich p, .prose .project-feature-grid p { text-align: start; hyphens: manual; }
+/* Phone lines hold ~35 monospace characters: too few to justify without rivers. */
+@media (max-width: 720px) { .prose .rich p, .prose .rich li { text-align: start; } }
+/* Everything the paragraph editor can produce */
+.rich strong, .rich b { font-weight: 700; color: var(--ink); }
+.rich em, .rich i { font-style: italic; }
+.rich s, .rich del { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.75; }
+.rich sup, .rich sub { font-size: 0.72em; line-height: 0; }
+.rich code { font: 500 0.9em var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--border); padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+.rich hr { border: 0; border-top: 1px dashed var(--border); margin: 1.8em 0; }
+.prose .rich h3 { font: 700 20px/1.3 var(--mono); margin: 1.6em 0 0.5em; }
+.prose .rich h4 { font: 700 16px/1.35 var(--mono); margin: 1.4em 0 0.4em; color: var(--ink); }
+.prose .rich h3::before { content: "### "; color: var(--primary); font-weight: 500; }
+.prose .rich blockquote { font-size: 18px; }
+/* Highlighted code (Shiki): each token carries a light and a dark colour. */
+.code-body pre.shiki { margin: 0; overflow-x: auto; padding: 16px; background: transparent !important; font: 400 13px/1.6 var(--mono); }
+.code-body pre.shiki span { color: var(--shiki-dark); }
+:root[data-theme="light"] .code-body pre.shiki span { color: var(--shiki-light); }
+/* Table block: framed, scrolls sideways inside its frame on narrow screens. */
+.sf-table-scroll { overflow-x: auto; border: 1px solid var(--border); background: var(--surface); }
+.sf-table table { width: max-content; min-width: 100%; border-collapse: collapse; font: 400 14px/1.6 var(--mono); color: var(--soft); }
+.sf-table th { text-align: start; font: 600 13px var(--mono); color: var(--ink); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); border-bottom: 1px solid var(--border); padding: 10px 14px; white-space: nowrap; }
+.sf-table td { text-align: start; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--border); min-width: 9ch; max-width: 46ch; }
+.sf-table tbody tr:first-child td { border-top: 0; }
+.sf-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.prose .sf-table td.rich, .sf-table td.rich p { margin: 0; text-align: start; font: inherit; }
+.prose .sf-table figcaption { margin-top: 8px; }
+/* An open section: the same frame as a collapsed one, always showing. */
+.sf-section { margin-block: 28px; padding: 22px 26px 26px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.sf-section > .sf-section-h { margin: 0 !important; font: 700 24px/1.25 var(--mono) !important; letter-spacing: -0.02em; }
+.sf-section > .sf-section-h::before { content: none !important; }
+.sf-section > .sf-section-s { margin: 0 0 10px; }
+@media (max-width: 720px) { .sf-section { padding: 16px 18px 20px; } .sf-section > .sf-section-h { font-size: 19px !important; } }
 .prose h2:not(.tech-h) { font: 700 clamp(24px, 2.8vw, 34px)/1.1 var(--mono); letter-spacing: -0.03em; color: var(--ink); margin: 1.4em 0 0.5em; }
 .prose h2:not(.tech-h)::before { content: "## "; color: var(--primary); font-weight: 500; }
 .prose h3, .prose h4 { font-family: var(--mono); color: var(--ink); letter-spacing: -0.02em; }
 .prose blockquote { font-family: var(--mono); color: var(--ink); }
 .prose a { color: var(--primary); }
-.prose .sf-btn { margin-block: 1.6em; }
+.sf-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 1.8em; }
 .prose .sf-btn-link { font: 600 14px var(--mono); }
 .prose .sf-btn-link::after { content: " →"; }
 .prose .meta, .prose figcaption { font: 500 12px/1.4 var(--mono); color: var(--muted); }
@@ -994,6 +1035,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
 }
 .project-feature-grid li { padding: clamp(16px, 2.8vw, 28px); background: var(--surface); overflow-wrap: anywhere; }
 .project-feature-grid li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.feature-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-bottom: 12px; border: 1px solid var(--border); color: var(--primary); }
 .project-feature-grid h3 { margin: 0 0 6px; color: var(--primary); font-size: 16px; }
 .prose .project-feature-grid p { margin: 0; font-size: 14px; line-height: 1.65; }
 @container (max-width: 640px) {
@@ -1015,8 +1057,9 @@ a.card:hover .prev.readme::after { opacity: 1; }
 .tech-body { padding: 0 26px 26px; display: flex; flex-direction: column; gap: 16px; }
 .tech-body[hidden] { display: none; }
 
-.case-end { padding-block: 24px 56px; }
-.case-cmds { display: flex; flex-wrap: wrap; gap: 10px; }
+.case-cmds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; min-width: 0; }
+/* a long slug wraps inside the pane rather than being clipped by it */
+.case-cmds a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; min-height: 44px; height: auto; padding-block: 10px; line-height: 1.35; }
 .related { padding-block: 56px; }
 .related-label { margin-bottom: 18px; }
 .related-title { padding: 14px 18px; font: 700 20px/1.25 var(--mono); letter-spacing: -0.02em; margin: 0; }
@@ -1055,7 +1098,7 @@ a.card:hover .prev.readme::after { opacity: 1; }
   .g3.rows .prev.readme { display: none !important; }
   .case-hero { padding: 14px; }
   .case-chip { left: 22px; bottom: 22px; }
-  .case figure > figcaption { display: none; }
+  .case figure:not(.sf-table) > figcaption { display: none; }
   .prose p, .prose .rich { font-size: 15px; line-height: 1.75; }
   .tech-btn { padding: 16px 18px; min-height: 64px; }
   .tech-title { font-size: 19px; }

@@ -66,11 +66,13 @@
           "items": [
             {
               "title": "Inspect decisions",
-              "description": "Open the saved decision history."
+              "description": "Open the saved decision history.",
+              "icon": "git-branch"
             },
             {
               "title": "Export a pipeline",
-              "description": "Download Nextflow source."
+              "description": "Download Nextflow source.",
+              "icon": "nope"
             }
           ]
         }
@@ -89,6 +91,15 @@
           "text": "Read the design notes",
           "url": "https://example.org/notes",
           "variant": "primary"
+        }
+      },
+      {
+        "type": "button",
+        "id": "b-cta2",
+        "value": {
+          "text": "Try the demo",
+          "url": "https://example.org/demo",
+          "variant": "outline"
         }
       },
       {
@@ -135,6 +146,47 @@
                 "text": "<p>COMENI is alpha, pre-MVP software.</p>"
               }
             }
+          ]
+        }
+      },
+      {
+        "type": "table",
+        "id": "b-table",
+        "value": {
+          "caption": "Tools the resolver can pick, and why",
+          "columns": [
+            {
+              "heading": "Tool"
+            },
+            {
+              "heading": "Step"
+            },
+            {
+              "heading": "Chosen when"
+            },
+            {
+              "heading": "Notes"
+            }
+          ],
+          "rows": [
+            [
+              "STAR",
+              "align",
+              "<p>Reads are <b>spliced</b></p>",
+              "Needs ~32 GB RAM for a human index; the resolver checks the executor's memory before it picks it."
+            ],
+            [
+              "HISAT2",
+              "align",
+              "<p>Memory is tight</p>",
+              "Smaller index"
+            ],
+            [
+              "featureCounts",
+              "count",
+              "<p>Always</p>",
+              "&lt;fast&gt;"
+            ]
           ]
         }
       },
@@ -479,9 +531,9 @@
     "tech_list": [
       "evidence synthesis"
     ],
-    "problem": "<p>Turning scattered allergy-microbiome studies into reviewed, traceable and reusable evidence.</p>",
-    "approach": "",
-    "outcome": "",
+    "problem": "",
+    "approach": "<p>A shared allergy cohort index.</p>",
+    "outcome": "<p>Two papers.</p>",
     "external_url": "",
     "github_url": "",
     "body": [],
@@ -526,7 +578,7 @@
     "approach": "",
     "outcome": "",
     "external_url": "",
-    "github_url": "",
+    "github_url": "https://github.com/example/neuroplasticity-and-learning-in-the-age-of-ai",
     "body": [],
     "kind": "Essay",
     "category": "Outreach",

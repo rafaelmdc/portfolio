@@ -118,6 +118,13 @@
           "text": "The product is not a screenshot of a graph.",
           "attribution": ""
         }
+      },
+      {
+        "type": "paragraph",
+        "id": "blog-p5",
+        "value": {
+          "text": "<h3>Marks</h3><p>A record is <b>plain</b> text, kept in <code>decisions.json</code>, not <s>in a database</s>. Water is H<sub>2</sub>O and E = mc<sup>2</sup>.</p><hr/><p>After the rule.</p>"
+        }
       }
     ],
     "kind": "essay",

@@ -6,13 +6,14 @@ import { fill } from "@/lib/text-defaults";
 import StreamField from "@/components/streamfield/StreamField";
 import AsciiImage from "@/components/term/AsciiImage";
 import Minimap from "@/components/term/Minimap";
+import PageBar from "@/components/term/PageBar";
 import Typed from "@/components/term/Typed";
 import CoverVideo from "@/components/work/CoverVideo";
 
-function Fact({ label, html }: { label: string; html: string }) {
+function Fact({ label, html, stage }: { label: string; html: string; stage: string }) {
   if (!html) return null;
   return (
-    <div className="trio-col">
+    <div className="trio-col" style={{ "--stage": `var(${stage})` } as React.CSSProperties}>
       <span className="meta trio-label">{label}</span>
       <div className="rich" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
@@ -45,7 +46,14 @@ export default function ProjectView({
       [t.case_result, project.result_metric ?? "", false],
     ] as [string, string, boolean][]
   ).filter(([, v]) => v);
-  const facts = project.problem || project.approach || project.outcome;
+  // Each fact keeps its own pipeline-stage colour, whichever columns are shown.
+  const facts: [string, string, string][] = (
+    [
+      [t.case_problem, project.problem, "--nC"],
+      [t.case_built, project.approach, "--nA"],
+      [t.case_outcome, project.outcome, "--nG"],
+    ] as [string, string, string][]
+  ).filter(([, html]) => html);
 
   return (
     <main className="home case">
@@ -85,6 +93,21 @@ export default function ProjectView({
                   ))}
                 </dl>
               ) : null}
+              {project.github_url || project.external_url ? (
+                // The project's source and live links, beside what it is.
+                <div className="case-cmds">
+                  {project.github_url ? (
+                    <a className="btn" href={project.github_url} target="_blank" rel="noopener noreferrer">
+                      {fill(t.case_clone, { slug })}
+                    </a>
+                  ) : null}
+                  {project.external_url ? (
+                    <a className="btn-ghost" href={project.external_url} target="_blank" rel="noopener noreferrer">
+                      {t.case_live}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
             <figure className="case-pane case-figure">
               <ViewTransition name={`cover-${slug}`}>
@@ -111,12 +134,13 @@ export default function ProjectView({
         </div>
       </section>
 
-      {facts ? (
+      {facts.length ? (
         <section className="wrap case-facts">
-          <div className="trio">
-            <Fact label={t.case_problem} html={project.problem} />
-            <Fact label={t.case_built} html={project.approach} />
-            <Fact label={t.case_outcome} html={project.outcome} />
+          {/* Only the columns that have text, so an empty one leaves no gap. */}
+          <div className="trio" data-cols={facts.length} style={{ "--cols": facts.length } as React.CSSProperties}>
+            {facts.map(([label, html, stage]) => (
+              <Fact key={label} label={label} html={html} stage={stage} />
+            ))}
           </div>
         </section>
       ) : null}
@@ -127,23 +151,6 @@ export default function ProjectView({
             <StreamField blocks={project.body} text={t} />
           </article>
         </section>
-      ) : null}
-
-      {project.github_url || project.external_url ? (
-      <section className="wrap case-end">
-        <div className="case-cmds">
-          {project.github_url ? (
-            <a className="btn" href={project.github_url} target="_blank" rel="noopener noreferrer">
-              {fill(t.case_clone, { slug })}
-            </a>
-          ) : null}
-          {project.external_url ? (
-            <a className="btn-ghost" href={project.external_url} target="_blank" rel="noopener noreferrer">
-              {t.case_live}
-            </a>
-          ) : null}
-        </div>
-      </section>
       ) : null}
 
       {related && related.length > 0 ? (
@@ -174,6 +181,7 @@ export default function ProjectView({
       <div className="mm-rail">
         <Minimap root=".case" label={t.minimap_label} />
       </div>
+      <PageBar mode={t.case_status_mode} path={fill(t.case_status_path, { slug })} meta={project.status || undefined} />
     </main>
   );
 }

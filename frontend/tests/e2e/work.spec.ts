@@ -116,7 +116,7 @@ test('a #hash into a collapsed section opens it', async ({ page }) => {
 test('code block shows its caption as a figure line (not on phones)', async ({ page }, info) => {
   await page.goto('/portfolio/comeni');
   await page.getByRole('button', { name: /The architecture/ }).click();
-  const cap = page.locator('.prose figcaption');
+  const cap = page.locator('#b-arch-code figcaption');
   await expect(cap).toHaveText('Fig. 2 · contracts become edges');
   if (info.project.name === 'phone') await expect(cap).toBeHidden();
   else await expect(cap).toBeVisible();
@@ -161,7 +161,7 @@ test('case study body and links align with the summary', async ({ page }) => {
   const summary = page.locator('.case-facts');
   await expect(summary).toBeVisible();
   const bounds = (await summary.boundingBox())!;
-  for (const selector of ['.case-body', '.case-end']) {
+  for (const selector of ['.case-body']) {
     const section = page.locator(selector);
     await expect(section).toBeVisible();
     const box = (await section.boundingBox())!;
@@ -262,9 +262,8 @@ test('phones hide case-study captions only, not a blog post caption', async ({ p
 
 test('a collapsed section without title or summary still has an accessible name', async ({ page }) => {
   await page.goto('/portfolio/comeni');
-  const toggle = page
-    .getByRole('button', { name: new RegExp(site.text.case_show) })
-    .filter({ hasNotText: 'The architecture' });
+  // its name is the fallback label (case_details), not the Show/Hide toggle text
+  const toggle = page.getByRole('button', { name: site.text.case_details, exact: true });
   await expect(toggle).toHaveCount(1);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
@@ -280,4 +279,147 @@ test('a Button block in a case study is readable: label colour differs from its 
     return { color: cs.color, bg: cs.backgroundColor };
   });
   expect(color).not.toBe(bg);
+});
+
+test('an open section is framed like a collapsed one', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const open = page.locator('#b-status .sf-section');
+  await expect(open).toBeVisible();
+  await expect(open.getByRole('heading', { name: 'Current status' })).toBeVisible();
+  expect(await open.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('1px');
+});
+
+test('a collapsed section without a title is labelled', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const toggle = page.locator('#b-anon').getByRole('button');
+  await expect(toggle).toContainText(site.text.case_details);
+});
+
+test('empty summary columns leave no gap', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const trio = page.locator('.case-facts .trio');
+  await expect(trio).toHaveAttribute('data-cols', '1');
+  await expect(trio.locator('.trio-col')).toHaveCount(1);
+  const cols = await trio.evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+  expect(cols).toBe(1);
+});
+
+test('code blocks are syntax highlighted, and copy still copies the raw code', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/portfolio/comeni');
+  await page.getByRole('button', { name: /The architecture/ }).click();
+  const code = page.locator('#b-arch-code');
+  await expect(code.locator('pre.shiki span[style*="--shiki-dark"]').first()).toBeAttached();
+  await code.hover();
+  await code.getByRole('button', { name: site.text.code_copy_aria }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'comeni resolve goals/rnaseq-counts.yaml --registry ./registry',
+  );
+});
+
+test('features show their Lucide icon; an unknown name shows none', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const items = page.locator('.project-feature-grid li');
+  await expect(items.nth(0).locator('svg.lucide')).toHaveCount(1);
+  await expect(items.nth(0).locator('svg.lucide')).toHaveAttribute('aria-hidden', 'true');
+  await expect(items.nth(1).locator('svg')).toHaveCount(0);
+  await expect(items.nth(1).getByRole('heading', { name: 'Export a pipeline' })).toBeVisible();
+});
+
+test('a table block renders its headers, rows and caption, and scrolls inside its frame', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const table = page.locator('#b-table');
+  await expect(table.locator('thead th')).toHaveText(['Tool', 'Step', 'Chosen when', 'Notes']);
+  await expect(table.locator('thead th').first()).toHaveAttribute('scope', 'col');
+  await expect(table.locator('tbody tr')).toHaveCount(3);
+  await expect(table.locator('tbody tr').first().locator('td b')).toHaveText('spliced');
+  await expect(table.locator('tbody tr').nth(2).locator('td').last()).toHaveText('<fast>');
+  await expect(table.locator('figcaption')).toHaveText('Tools the resolver can pick, and why');
+  // a table's caption says what it lists, so phones keep it (unlike figure captions)
+  await expect(table.locator('figcaption')).toBeVisible();
+  expect(await table.locator('.sf-table-scroll').evaluate((e) => getComputedStyle(e).overflowX)).toBe('auto');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('consecutive buttons share one row (wrapping on phones)', async ({ page }, info) => {
+  await page.goto('/portfolio/comeni');
+  const row = page.locator('.sf-btns');
+  await expect(row).toHaveCount(1);
+  const a = (await row.getByRole('link', { name: 'Read the design notes' }).boundingBox())!;
+  const b = (await row.getByRole('link', { name: 'Try the demo' }).boundingBox())!;
+  if (info.project.name === 'phone') {
+    expect(b.y).toBeGreaterThan(a.y);
+  } else {
+    expect(b.y).toBeCloseTo(a.y);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+  }
+});
+
+test('git clone sits in the README pane, not at the end of the page', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const clone = page.locator('.case-intro').getByRole('link', { name: 'git clone comeni' });
+  await expect(clone).toHaveAttribute('href', 'https://github.com/example/comeni');
+  await expect(page.locator('.case-end')).toHaveCount(0);
+  await page.goto('/portfolio/cladewright');
+  await expect(page.getByRole('link', { name: /git clone/ })).toHaveCount(0);
+});
+
+test('a project has the read status line with its path', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the status line is desktop-only');
+  await page.goto('/portfolio/comeni');
+  const bar = page.locator('.pagebar');
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.pb-path')).toHaveText(site.text.case_status_path.replace('{slug}', 'comeni'));
+  await expect(bar.locator('.pb-mode')).toHaveText(site.text.case_status_mode);
+});
+
+test('terminal code is readable in the light theme: tokens follow the theme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/portfolio/comeni');
+  await page.getByRole('button', { name: /The architecture/ }).click();
+  const token = page.locator('#b-arch-code pre.shiki span[style*="--shiki-light"]').first();
+  const [color, want] = await token.evaluate((e) => {
+    const probe = document.createElement('span');
+    probe.style.color = getComputedStyle(e).getPropertyValue('--shiki-light');
+    document.body.append(probe);
+    const w = getComputedStyle(probe).color;
+    probe.remove();
+    return [getComputedStyle(e).color, w];
+  });
+  expect(color).toBe(want);
+});
+
+test('table columns keep a readable width and the frame scrolls instead', async ({ page }) => {
+  await page.goto('/portfolio/comeni');
+  const firstRow = page.locator('#b-table tbody tr').first();
+  expect((await firstRow.boundingBox())!.height).toBeLessThan(140);
+  // cells use the table's 14px type, not the body paragraph's 16px
+  const cell = page.locator('#b-table tbody td').first();
+  expect(await cell.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
+});
+
+test('a long git clone label wraps inside the README pane instead of being clipped', async ({ page }) => {
+  await page.goto('/portfolio/neuroplasticity-and-learning-in-the-age-of-ai');
+  const clone = page.locator('.case-intro').getByRole('link', { name: /git clone/ });
+  await expect(clone).toBeVisible();
+  const [link, pane] = await Promise.all([clone.boundingBox(), page.locator('.case-intro').boundingBox()]);
+  expect(link!.x + link!.width).toBeLessThanOrEqual(pane!.x + pane!.width + 0.5);
+  expect(await clone.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+test('summary columns keep their stage colour when an earlier one is empty', async ({ page }) => {
+  await page.goto('/portfolio/allerbiome');
+  const labels = page.locator('.case-facts .trio-label');
+  await expect(labels).toHaveText([site.text.case_built, site.text.case_outcome].map((s: string) => new RegExp(s, 'i')));
+  const colourOf = (v: string) =>
+    page.evaluate((name) => {
+      const probe = document.createElement('span');
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    }, v);
+  expect(await labels.nth(0).evaluate((e) => getComputedStyle(e).color)).toBe(await colourOf('--nA'));
+  expect(await labels.nth(1).evaluate((e) => getComputedStyle(e).color)).toBe(await colourOf('--nG'));
 });

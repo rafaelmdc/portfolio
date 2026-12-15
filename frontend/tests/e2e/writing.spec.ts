@@ -270,3 +270,55 @@ test('a [^n] marker in a callout is linked too,', async ({ page }) => {
   await expect(page.locator('.callout a.fnref[href="#fn-1"]')).toHaveCount(1);
   expect(await page.locator('[id="ref-1"]').count()).toBe(1);
 });
+
+test('body paragraphs are justified and hyphenated (ragged on phones, where lines are too short)', async ({ page }, info) => {
+  await page.goto(`/blog/${FIRST}`);
+  const p = page.locator('#blog-p4 .rich p').first();
+  const align = await p.evaluate((e) => getComputedStyle(e).textAlign);
+  expect(align).toBe(info.project.name === 'phone' ? 'start' : 'justify');
+  expect(await p.evaluate((e) => getComputedStyle(e).hyphens)).toBe('auto');
+});
+
+test('rich-text marks are styled: bold, inline code, strikethrough, rule, sub-heading', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const body = page.locator('#blog-p5');
+  const style = (sel: string, prop: string) =>
+    body.locator(sel).first().evaluate((e, k) => getComputedStyle(e).getPropertyValue(k), prop);
+  const h2Color = await page.locator('.prose h2[id]').first().evaluate((e) => getComputedStyle(e).color);
+  expect(Number(await style('b', 'font-weight'))).toBeGreaterThanOrEqual(700);
+  expect(await style('b', 'color')).toBe(h2Color);
+  expect(await style('code', 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+  expect(await style('s', 'text-decoration-line')).toContain('line-through');
+  expect(await style('hr', 'border-top-style')).not.toBe('none');
+  expect((await body.locator('hr').boundingBox())!.width).toBeGreaterThan(100);
+  expect(Number.parseFloat(await style('h3', 'font-size'))).toBeGreaterThan(17);
+});
+
+test('a pull quote draws a single border', async ({ page }) => {
+  await page.goto(`/blog/${FIRST}`);
+  const fig = page.locator('#blog-quote figure');
+  expect(await fig.evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
+});
+
+test('the minimap scrolls the page: click jumps, dragging the frame follows', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the minimap is desktop-only');
+  await page.goto(`/blog/${FIRST}`);
+  const bars = page.locator('.minimap .mm-bars');
+  const box = (await bars.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const after = await page.evaluate(() => window.scrollY);
+  const vp = (await page.locator('.minimap .vp').boundingBox())!;
+  await page.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2 + 30, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(after);
+});
+
+test('the status line slides away near the footer instead of just fading', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the status line is desktop-only');
+  await page.goto(`/blog/${FIRST}`);
+  const name = await page.locator('.pagebar').evaluate((e) => getComputedStyle(e).animationName);
+  expect(name).toBe('barslide');
+});

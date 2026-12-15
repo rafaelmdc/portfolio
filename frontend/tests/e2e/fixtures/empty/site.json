@@ -454,7 +454,10 @@
     "about_lead": "Bioinformatics student.",
     "about_intro_body": "I turn biological questions into reproducible code.",
     "about_quote": "",
-    "uses_intro": ""
+    "uses_intro": "",
+    "case_details": "Details",
+    "case_status_mode": "READ",
+    "case_status_path": "work/{slug}/README.md"
   },
   "history": [],
   "history_title": "From pipetting to pipelines, in three moves",
