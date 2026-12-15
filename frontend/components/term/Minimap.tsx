@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { TEXT_DEFAULTS } from "@/lib/text-defaults";
+import { scrollFor } from "@/lib/minimap";
+
+/** The frame's height as a share of the bars (`.minimap .vp` in globals.css). */
+const FRAME = 0.22;
 
 type Bar = { k: "h" | "f" | "c" | ""; w: number };
 
@@ -21,6 +25,28 @@ export default function Minimap({
 }) {
   const [bars, setBars] = useState<Bar[]>([]);
   const [top, setTop] = useState(0);
+  // pointer offset from the frame's centre while it is dragged; null when idle
+  const grip = useRef<number | null>(null);
+
+  const scrollTo = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: scrollFor(e.clientY - (grip.current ?? 0), r.top, r.height, FRAME, max), behavior: "instant" });
+  };
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const vp = (e.target as HTMLElement).closest(".vp")?.getBoundingClientRect();
+    grip.current = vp ? e.clientY - (vp.top + vp.height / 2) : 0;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scrollTo(e);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (grip.current !== null) scrollTo(e);
+  };
+  const onUp = () => {
+    grip.current = null;
+  };
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -65,7 +91,7 @@ export default function Minimap({
     const update = () => {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setTop(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) * 78 : 0);
+      setTop(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) * (1 - FRAME) * 100 : 0);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -83,7 +109,7 @@ export default function Minimap({
     <div className="minimap" aria-hidden="true">
       <span className="meta">{label}</span>
       {/* the frame moves over the bars only, never over the label */}
-      <div className="mm-bars">
+      <div className="mm-bars" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {bars.map((b, i) => (
           <i key={i} className={b.k} style={{ width: `${b.w}%` }} />
         ))}

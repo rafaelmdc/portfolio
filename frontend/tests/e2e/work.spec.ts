@@ -363,3 +363,12 @@ test('git clone sits in the README pane, not at the end of the page', async ({ p
   await page.goto('/portfolio/cladewright');
   await expect(page.getByRole('link', { name: /git clone/ })).toHaveCount(0);
 });
+
+test('a project has the read status line with its path', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the status line is desktop-only');
+  await page.goto('/portfolio/comeni');
+  const bar = page.locator('.pagebar');
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.pb-path')).toHaveText(site.text.case_status_path.replace('{slug}', 'comeni'));
+  await expect(bar.locator('.pb-mode')).toHaveText(site.text.case_status_mode);
+});

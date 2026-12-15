@@ -524,7 +524,10 @@ html[data-intro] .typed .hl {
 
 .minimap { position: sticky; top: 64px; align-self: start; width: 92px; padding: 8px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
 .minimap .meta { font: 500 10.5px var(--font-mono), monospace; color: var(--muted); margin-bottom: 4px; }
-.mm-bars { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.mm-bars { position: relative; display: flex; flex-direction: column; gap: 3px; cursor: pointer; touch-action: none; user-select: none; }
+.minimap .vp { cursor: grab; transition: background-color 0.15s ease; }
+.minimap .vp:hover { background: color-mix(in srgb, var(--primary) 26%, transparent); }
+.mm-bars:active .vp { cursor: grabbing; }
 .minimap i { display: block; height: 3px; background: var(--border); }
 .minimap i.h { background: var(--primary); height: 4px; margin-top: 5px; }
 .minimap i.f { height: 18px; background: var(--sky); }
@@ -544,6 +547,8 @@ html[data-intro] .typed .hl {
 .pagebar .pb-meta { color: var(--panel-muted); }
 .pagebar .pb-pct { background: var(--primary); color: var(--panel-deep); font-weight: 700; min-width: 64px; justify-content: center; }
 @keyframes railaway { to { opacity: 0; } }
+/* the status line drops below the screen edge as the footer arrives, and rises back on the way up */
+@keyframes barslide { to { transform: translateY(100%); opacity: 0; visibility: hidden; } }
 /* DNA strands drifting along the window edges (board v2.17-v2.18). The fade range
    is clamped (max()) so a page too short to scroll keeps its strands. Fixed, so
    the container sits outside .site; steps aside for the footer; still under
@@ -559,7 +564,7 @@ html[data-intro] .typed .hl {
   .rails .rail-r { animation: strand-up 90s linear infinite, railaway linear forwards; animation-timeline: auto, scroll(root); animation-range: normal, max(0px, calc(100% - 520px)) max(140px, calc(100% - 380px)); }
 }
 @supports (animation-timeline: scroll()) {
-  .pagebar { animation: railaway linear forwards; animation-timeline: scroll(root); animation-range: calc(100% - 520px) calc(100% - 380px); }
+  .pagebar { animation: barslide linear forwards; animation-timeline: scroll(root); animation-range: calc(100% - 520px) calc(100% - 380px); }
 }
 
 /* ASCII-first image: the art shows, the real image cross-fades over it. */

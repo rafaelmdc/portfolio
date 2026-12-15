@@ -6,6 +6,7 @@ import { fill } from "@/lib/text-defaults";
 import StreamField from "@/components/streamfield/StreamField";
 import AsciiImage from "@/components/term/AsciiImage";
 import Minimap from "@/components/term/Minimap";
+import PageBar from "@/components/term/PageBar";
 import Typed from "@/components/term/Typed";
 import CoverVideo from "@/components/work/CoverVideo";
 
@@ -179,6 +180,7 @@ export default function ProjectView({
       <div className="mm-rail">
         <Minimap root=".case" label={t.minimap_label} />
       </div>
+      <PageBar mode={t.case_status_mode} path={fill(t.case_status_path, { slug })} meta={project.status || undefined} />
     </main>
   );
 }

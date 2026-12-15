@@ -298,3 +298,26 @@ test('a pull quote draws a single border', async ({ page }) => {
   const fig = page.locator('#blog-quote figure');
   expect(await fig.evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
 });
+
+test('the minimap scrolls the page: click jumps, dragging the frame follows', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the minimap is desktop-only');
+  await page.goto(`/blog/${FIRST}`);
+  const bars = page.locator('.minimap .mm-bars');
+  const box = (await bars.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const after = await page.evaluate(() => window.scrollY);
+  const vp = (await page.locator('.minimap .vp').boundingBox())!;
+  await page.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2 + 30, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(after);
+});
+
+test('the status line slides away near the footer instead of just fading', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the status line is desktop-only');
+  await page.goto(`/blog/${FIRST}`);
+  const name = await page.locator('.pagebar').evaluate((e) => getComputedStyle(e).animationName);
+  expect(name).toBe('barslide');
+});
