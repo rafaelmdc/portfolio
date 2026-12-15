@@ -10,9 +10,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "icons:sync": "node scripts/lucide-names.mjs",
     "test:visual": "PW_VISUAL=1 playwright test --grep @visual --project=desktop --project=phone"
   },
   "dependencies": {
+    "lucide-react": "^1.92.0",
     "next": "16.2.11",
     "react": "19.2.4",
     "react-dom": "19.2.4"

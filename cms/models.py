@@ -32,6 +32,8 @@ from wagtail_headless_preview.models import HeadlessMixin, HeadlessServeMixin
 
 from main.models import DragOrder
 from wagtail.documents.blocks import DocumentChooserBlock
+from wagtail.contrib.typed_table_block.blocks import TypedTableBlock
+from django.utils.html import escape
 
 VIDEO_EXTENSIONS = {".mp4", ".webm"}
 VIDEO_MIME = {".mp4": "video/mp4", ".webm": "video/webm"}
@@ -189,7 +191,10 @@ class AlignedParagraphBlock(blocks.StructBlock):
     # (Kept as a struct, with the old class name, so stored data and the API
     # keep their shape: {"text": "<p>…</p>"}.)
     text = SiteRichTextBlock(
-        features=["bold", "italic", "link", "ol", "ul", "hr", "code"],
+        features=[
+            "h3", "h4", "bold", "italic", "strikethrough", "superscript", "subscript",
+            "code", "link", "ol", "ul", "blockquote", "hr",
+        ],
     )
 
     class Meta:
@@ -338,6 +343,39 @@ class PdfDownloadsBlock(blocks.StructBlock):
         icon = "doc-full-inverse"
         label = "PDF downloads"
         
+class TableBlock(TypedTableBlock):
+    """A table: the editor adds columns (each a heading and a cell type) and
+    rows. The API serves every cell as HTML: rich text with its links
+    resolved, plain text escaped."""
+
+    def __init__(self, **kwargs):
+        super().__init__([
+            ("text", blocks.CharBlock()),
+            ("rich_text", SiteRichTextBlock(features=["bold", "italic", "link", "code"])),
+        ], **kwargs)
+
+    def get_api_representation(self, table, context=None):
+        def cell(block, value):
+            if value is None or value == "":
+                return ""
+            if isinstance(block, SiteRichTextBlock):
+                return block.get_api_representation(value, context)
+            return escape(str(value))
+
+        return {
+            "caption": table.caption or "",
+            "columns": [{"heading": col["heading"]} for col in table.columns],
+            "rows": [
+                [cell(col["block"], v) for col, v in zip(table.columns, row["values"])]
+                for row in table.row_data
+            ],
+        }
+
+    class Meta:
+        icon = "table"
+        label = "Table"
+
+
 class SectionInnerStream(blocks.StreamBlock):
     """What a section holds: everything the body can, except another section."""
 
@@ -352,6 +390,7 @@ class SectionInnerStream(blocks.StreamBlock):
     divider = DividerBlock()
     gallery = GalleryBlock()
     pdfs = PdfDownloadsBlock()
+    table = TableBlock()
 
     class Meta:
         label = "Section content"
@@ -388,9 +427,42 @@ class BodyStream(SectionInnerStream):
         required = False
 
 
+def lucide_icons() -> frozenset[str]:
+    """Every Lucide icon name the frontend can draw (cms/lucide_icons.txt,
+    written by `pnpm icons:sync` in frontend/)."""
+    global _LUCIDE
+    if _LUCIDE is None:
+        path = os.path.join(os.path.dirname(__file__), "lucide_icons.txt")
+        with open(path, encoding="utf-8") as f:
+            _LUCIDE = frozenset(line.strip() for line in f if line.strip())
+    return _LUCIDE
+
+
+_LUCIDE: frozenset[str] | None = None
+
+
 class FeatureItemBlock(blocks.StructBlock):
+    icon = blocks.CharBlock(
+        required=False, max_length=60,
+        help_text="Optional Lucide icon name, e.g. git-branch (see lucide.dev/icons).",
+    )
     title = blocks.CharBlock(max_length=80)
     description = blocks.TextBlock(rows=3, max_length=280)
+
+    def clean(self, value):
+        value = super().clean(value)
+        name = (value.get("icon") or "").strip()
+        if name and name not in lucide_icons():
+            raise blocks.StructBlockValidationError(block_errors={
+                "icon": ValidationError(f'"{name}" is not a Lucide icon name; see lucide.dev/icons.'),
+            })
+        value["icon"] = name
+        return value
+
+    def get_api_representation(self, value, context=None):
+        rep = super().get_api_representation(value, context)
+        rep["icon"] = rep.get("icon") or ""
+        return rep
 
     class Meta:
         label = "Feature"

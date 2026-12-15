@@ -191,7 +191,46 @@ class TerminalFieldsTests(WagtailPageTestCase):
         project = self.project(body=[("features", features)])
         block, = self.api(project)["body"]
         self.assertEqual(block["type"], "features")
-        self.assertEqual(block["value"], features)
+        # an item saved without an icon is served with an empty one
+        want = {**features, "items": [{**i, "icon": ""} for i in features["items"]]}
+        self.assertEqual(block["value"], want)
+
+    def test_paragraph_allows_headings_quotes_and_marks(self):
+        from cms.models import AlignedParagraphBlock
+        features = set(AlignedParagraphBlock().child_blocks["text"].features)
+        self.assertLessEqual(
+            {"h3", "h4", "blockquote", "strikethrough", "superscript", "subscript",
+             "bold", "italic", "code", "hr"},
+            features,
+        )
+
+    def test_feature_icon_is_validated(self):
+        from wagtail.blocks import StructBlockValidationError
+        from cms.models import FeatureItemBlock
+        block = FeatureItemBlock()
+        ok = lambda icon: block.clean(block.to_python({"title": "t", "description": "d", "icon": icon}))
+        self.assertEqual(ok("git-branch")["icon"], "git-branch")
+        self.assertEqual(ok("")["icon"], "")
+        with self.assertRaises(StructBlockValidationError):
+            ok("not-an-icon")
+
+    def test_table_block_api(self):
+        table = {
+            "caption": "Runs",
+            "columns": [{"type": "text", "heading": "Tool"}, {"type": "rich_text", "heading": "Notes"}],
+            "rows": [{"values": ["STAR", "<p><b>fast</b></p>"]}, {"values": ["<x>", ""]}],
+        }
+        block, = self.api(self.project(body=[("table", table)]))["body"]
+        self.assertEqual(block["type"], "table")
+        self.assertEqual(block["value"], {
+            "caption": "Runs",
+            "columns": [{"heading": "Tool"}, {"heading": "Notes"}],
+            "rows": [["STAR", "<p><b>fast</b></p>"], ["&lt;x&gt;", ""]],
+        })
+
+    def test_table_allowed_inside_sections(self):
+        from cms.models import SectionInnerStream
+        self.assertIn("table", SectionInnerStream.base_blocks)
 
     def test_content_sync_round_trips_new_fields(self):
         video = make_doc("loop.mp4")

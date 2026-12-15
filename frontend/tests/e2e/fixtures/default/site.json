@@ -620,7 +620,10 @@
     "about_lead": "",
     "about_intro_body": "",
     "about_quote": "",
-    "uses_intro": ""
+    "uses_intro": "",
+    "case_details": "Details",
+    "case_status_mode": "READ",
+    "case_status_path": "work/{slug}/README.md"
   },
   "history": [
     {
